@@ -1,8 +1,8 @@
 "use client";
-import "./login.module.css";
 import strings from "../stringFiles/login.json";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import styles from "./login.module.css";
 
 export default function Login() {
   const router = useRouter();
@@ -19,8 +19,8 @@ export default function Login() {
     >
       {strings.next}
     </div>
-    <Link href="/dashboard" className="text">
-      Go to Dashboard
+    <Link href="/dashboard" >
+      <span className={styles.text}>Go to Dashboard</span>
     </Link>
   </div>
   
