@@ -8,7 +8,7 @@
 :root {
   --background: #ffffff;
   --foreground: #171717;
-  --primary :  #7b2ef7;
+  --btnPrimaryColor : #285D76 ;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -27,3 +27,6 @@ nextjs-portal {
   pointer-events: none;
 }
 
+.primary-btn{
+  background-color: var(--btnPrimaryColor);
+}
