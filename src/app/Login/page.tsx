@@ -19,8 +19,8 @@ export default function Login() {
     >
       {strings.next}
     </div>
-    <Link href="/dashboard" >
-      <span className={styles.text}>Go to Dashboard</span>
+    <Link href="/sign-up/organisation-details" >
+      <span className={styles.text}>Go to Sign uo</span>
     </Link>
   </div>
   

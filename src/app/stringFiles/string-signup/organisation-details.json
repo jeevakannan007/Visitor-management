@@ -1,0 +1,17 @@
+{
+    "signup": "Sign up",
+    "subTitle": "Provide the required data and register your organisation",
+    "organisationDetails": "Organisation details",
+    "userDetails": "Your details",
+    "verification": "Verification",
+    "name": "Name",
+    "namePlaceHolder": "Enter Organisation name",
+    "email": "Email ID",
+    "emailPlaceHolder": "Enter Organisation email address",
+    "country": "Country",
+    "select": "Select",
+    "address": "Address",
+    "addressPlaceHolder": "Enter Organisation Address",
+    "signInDescription": "Already have an account? ",
+    "signIn": "Sign In"
+}
