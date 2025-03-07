@@ -1,0 +1,20 @@
+{
+    "signup": "Sign up",
+    "subTitle": "Provide the required data and register your organisation",
+    "organisationDetails": "Organisation details",
+    "userDetails": "Your details",
+    "verification": "Verification",
+    "firstName": "First Name",
+    "lastName": "Last Name",
+    "firstNamePlaceHolder": "Enter your first name",
+    "lastNamePlaceHolder": "Enter your last name",
+    "email": "Email ID",
+    "emailPlaceHolder": "Enter your email",
+    "userName": "User Name",
+    "userNamePlaceHolder": "Enter user name",
+    "password": "Password",
+    "passwordPlaceHolder": "Enter organisation password",
+    "goBack": "Go back",
+    "signInDescription": "Already have an account? ",
+    "signIn": "Sign In"
+}

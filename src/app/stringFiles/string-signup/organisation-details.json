@@ -5,13 +5,13 @@
     "userDetails": "Your details",
     "verification": "Verification",
     "name": "Name",
-    "namePlaceHolder": "Enter Organisation name",
+    "namePlaceHolder": "Enter organisation name",
     "email": "Email ID",
-    "emailPlaceHolder": "Enter Organisation email address",
+    "emailPlaceHolder": "Enter organisation email address",
     "country": "Country",
     "select": "Select",
     "address": "Address",
-    "addressPlaceHolder": "Enter Organisation Address",
+    "addressPlaceHolder": "Enter organisation Address",
     "signInDescription": "Already have an account? ",
     "signIn": "Sign In"
 }

@@ -1,4 +1,9 @@
 @import "tailwindcss";
+@import url('https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700&display=swap');
+
+body {
+  font-family: 'Open Sans', sans-serif;
+}
 
 
 @theme {
@@ -31,4 +36,10 @@ nextjs-portal {
 
 .primary-btn{
   background-color: var(--btnPrimaryColor);
+}
+
+.banner-img{
+  background-image: url('/public/laptopScreenImage.png');
+  background-size: cover;
+  background-position: no-repeat;
 }
