@@ -1,0 +1,12 @@
+{
+    "signup": "Sign up",
+    "subTitle": "Provide the required data and register your organisation",
+    "organisationDetails": "Organisation details",
+    "userDetails": "Your details",
+    "verification": "Verification",
+    "subtitle": "An 6 digit OTP has been sent to ",
+    "pleaseVerify": "Please verify.",
+    "verifyBtn":"Verify",
+    "goBack": "Go back"
+
+}

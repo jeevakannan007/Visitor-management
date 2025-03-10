@@ -13,5 +13,7 @@
     "address": "Address",
     "addressPlaceHolder": "Enter organisation Address",
     "signInDescription": "Already have an account? ",
-    "signIn": "Sign In"
+    "signIn": "Sign In",
+    "onLoadingCountries": "Loading countries...",
+    "next": "Next"
 }

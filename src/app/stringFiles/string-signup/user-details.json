@@ -16,5 +16,6 @@
     "passwordPlaceHolder": "Enter organisation password",
     "goBack": "Go back",
     "signInDescription": "Already have an account? ",
-    "signIn": "Sign In"
+    "signIn": "Sign In",
+    "next": "Next"
 }

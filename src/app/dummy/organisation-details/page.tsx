@@ -5,11 +5,18 @@ import validateForm from "../../utils/validations/organisation-details-validatio
 import strings from "../../stringFiles/string-signup/organisation-details.json";
 import toast, { Toaster } from "react-hot-toast";
 import styles from "./sign-up.module.css";
-import { useRouter } from "next/navigation";
+import axios from "axios";
 import Link from "next/link";
+import React, { useEffect } from "react";
+import Select from "react-select";
+import Image from "next/image";
+import { Spinner } from "@nextui-org/react"; 
 
-export default function OrganisationSignup() {
-  const router = useRouter();
+export default function OrganisationDetails({
+  onNext,
+}: {
+  onNext: () => void;
+}) {
 
   const [formData, setFormData] = useState({
     organizationName: "",
@@ -25,211 +32,52 @@ export default function OrganisationSignup() {
   });
 
 
+  const [loading, setLoading] = useState(true);
+  const [countries, setCountries] = useState([]);
+  const [selectedCountry, setSelectedCountry] = useState(null);
 
+  useEffect(() => {
+    const fetchCountries = async () => {
+      try {
 
+        const response = await axios.get("https://restcountries.com/v3.1/all");
+        const countryOptions = response.data.map((country: any) => ({
+          value: country.name.common,
+          label: country.name.common,
+          flag: country.flags.png,
+        }));
+        setCountries(countryOptions);
+      } catch (error) {
+        console.error("Error fetching countries:", error);
+      }
+      finally {
+        setLoading(false);
+      }
+    };
 
-  const countries = [
-    "Afghanistan",
-    "Albania",
-    "Algeria",
-    "Andorra",
-    "Angola",
-    "Antigua and Barbuda",
-    "Argentina",
-    "Armenia",
-    "Australia",
-    "Austria",
-    "Azerbaijan",
-    "Bahamas",
-    "Bahrain",
-    "Bangladesh",
-    "Barbados",
-    "Belarus",
-    "Belgium",
-    "Belize",
-    "Benin",
-    "Bhutan",
-    "Bolivia",
-    "Bosnia and Herzegovina",
-    "Botswana",
-    "Brazil",
-    "Brunei",
-    "Bulgaria",
-    "Burkina Faso",
-    "Burundi",
-    "Cabo Verde",
-    "Cambodia",
-    "Cameroon",
-    "Canada",
-    "Central African Republic",
-    "Chad",
-    "Chile",
-    "China",
-    "Colombia",
-    "Comoros",
-    "Congo (Congo-Brazzaville)",
-    "Costa Rica",
-    "Croatia",
-    "Cuba",
-    "Cyprus",
-    "Czechia (Czech Republic)",
-    "Democratic Republic of the Congo",
-    "Denmark",
-    "Djibouti",
-    "Dominica",
-    "Dominican Republic",
-    "Ecuador",
-    "Egypt",
-    "El Salvador",
-    "Equatorial Guinea",
-    "Eritrea",
-    "Estonia",
-    "Eswatini",
-    "Ethiopia",
-    "Fiji",
-    "Finland",
-    "France",
-    "Gabon",
-    "Gambia",
-    "Georgia",
-    "Germany",
-    "Ghana",
-    "Greece",
-    "Grenada",
-    "Guatemala",
-    "Guinea",
-    "Guinea-Bissau",
-    "Guyana",
-    "Haiti",
-    "Holy See",
-    "Honduras",
-    "Hungary",
-    "Iceland",
-    "India",
-    "Indonesia",
-    "Iran",
-    "Iraq",
-    "Ireland",
-    "Israel",
-    "Italy",
-    "Jamaica",
-    "Japan",
-    "Jordan",
-    "Kazakhstan",
-    "Kenya",
-    "Kiribati",
-    "Kuwait",
-    "Kyrgyzstan",
-    "Laos",
-    "Latvia",
-    "Lebanon",
-    "Lesotho",
-    "Liberia",
-    "Libya",
-    "Liechtenstein",
-    "Lithuania",
-    "Luxembourg",
-    "Madagascar",
-    "Malawi",
-    "Malaysia",
-    "Maldives",
-    "Mali",
-    "Malta",
-    "Marshall Islands",
-    "Mauritania",
-    "Mauritius",
-    "Mexico",
-    "Micronesia",
-    "Moldova",
-    "Monaco",
-    "Mongolia",
-    "Montenegro",
-    "Morocco",
-    "Mozambique",
-    "Myanmar (formerly Burma)",
-    "Namibia",
-    "Nauru",
-    "Nepal",
-    "Netherlands",
-    "New Zealand",
-    "Nicaragua",
-    "Niger",
-    "Nigeria",
-    "North Korea",
-    "North Macedonia",
-    "Norway",
-    "Oman",
-    "Pakistan",
-    "Palau",
-    "Palestine State",
-    "Panama",
-    "Papua New Guinea",
-    "Paraguay",
-    "Peru",
-    "Philippines",
-    "Poland",
-    "Portugal",
-    "Qatar",
-    "Romania",
-    "Russia",
-    "Rwanda",
-    "Saint Kitts and Nevis",
-    "Saint Lucia",
-    "Saint Vincent and the Grenadines",
-    "Samoa",
-    "San Marino",
-    "Sao Tome and Principe",
-    "Saudi Arabia",
-    "Senegal",
-    "Serbia",
-    "Seychelles",
-    "Sierra Leone",
-    "Singapore",
-    "Slovakia",
-    "Slovenia",
-    "Solomon Islands",
-    "Somalia",
-    "South Africa",
-    "South Korea",
-    "South Sudan",
-    "Spain",
-    "Sri Lanka",
-    "Sudan",
-    "Suriname",
-    "Sweden",
-    "Switzerland",
-    "Syria",
-    "Tajikistan",
-    "Tanzania",
-    "Thailand",
-    "Timor-Leste",
-    "Togo",
-    "Tonga",
-    "Trinidad and Tobago",
-    "Tunisia",
-    "Turkey",
-    "Turkmenistan",
-    "Tuvalu",
-    "Uganda",
-    "Ukraine",
-    "United Arab Emirates",
-    "United Kingdom",
-    "United States of America",
-    "Uruguay",
-    "Uzbekistan",
-    "Vanuatu",
-    "Venezuela",
-    "Vietnam",
-    "Yemen",
-    "Zambia",
-    "Zimbabwe"
-  ];
+    fetchCountries();
+  }, []);
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+  if (loading) {
+
+  }
+
+  // Handle country selection
+  const handleSelectChange = (selectedOption: any) => {
+    setSelectedCountry(selectedOption);
+    setFormData((prevFormData) => ({ ...prevFormData, country: selectedOption.value }));
+  };
+
+  if (countries.length === 0) {
+    return <p>{strings.onLoadingCountries}</p>;
+  }
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    console.log("handleChange ::", e.target);
     setFormData({ ...formData, [e.target.name]: e.target.value.trim() });
   };
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
 
@@ -270,7 +118,22 @@ export default function OrganisationSignup() {
 
     if (validation.isValid) {
       console.log("Submitted Data:", formData);
-      router.push("./user-details");
+
+      // try {
+      //   //  API POST request
+      //   const response = await axios.post(
+      //     "https://your-api-url.com/api/organisation", // <-- Replace with your API endpoint
+      //     formData
+      //   );
+      // } catch (error: any) {
+      //   console.error("Error:", error);
+      //   toast.error(error.response?.data?.message || "Failed to create organisation.");
+      // } finally {
+      //   setLoading(false);
+      // }
+
+
+      onNext();
     }
 
   };
@@ -286,15 +149,15 @@ export default function OrganisationSignup() {
 
 
         {/* Laptop Image -  */}
-        <div className=" hidden md:block relative rounded-lg p-5 h-screen banner-img">
-{/* 
+        <div className=" hidden md:block relative rounded-lg p-5 h-screen ">
+
           <img
-            src="/laptopScreenImage.png"
+            src="/laptopBanner.png"
             alt="Signup"
             className="h-full w-full object-cover rounded-lg"
-          /> */}
+          />
 
-         
+
 
           <div className="absolute bottom-20 left-20 text-white ">
 
@@ -314,7 +177,7 @@ export default function OrganisationSignup() {
         <div className="w-full block md:hidden text-center">
 
           <img
-            src="/mobileScreenImage.svg"
+            src="/mobileBanner.svg"
             alt="Mobile View"
             className="w-[15%] mx-auto mt-[60px]"
           />
@@ -413,32 +276,88 @@ export default function OrganisationSignup() {
               type="text"
               name="organizationEmail"
               className={`w-full rounded-[4px] h-[44px] p-3 border ${errors.organizationEmail ? "border-2 border-[#F24141]" : "border-[#5F717B]"} 
-                placeholder:text-[16px] ${errors.organizationEmail ? "placeholder: text-[#F24141]" : "placeholder: text-[#7A8C96]"}`}
+              placeholder:text-[16px]    ${errors.organizationEmail ? "placeholder: text-[#F24141]" : "placeholder: text-[#7A8C96]"}`}
               placeholder={strings.emailPlaceHolder}
               onChange={handleChange} />
           </div>
 
-          <div className="relative max-h-[100px] overflow-y-auto">
-            <label className={`block text-[14px] h-[20px] font-medium`}>
-              {strings.country}<span className="text-[14px] text-[#F24141]">*</span>
+
+          {/* Countries */}
+
+          <div>
+            {/*  Label */}
+            <label className="block text-[14px] font-medium ">
+              {strings.country} <span className="text-[14px] text-[#F24141]">*</span>
             </label>
 
-            <select
-              name="country"
-              className={`w-full text-[16px] h-[44pxpx] text-[#7A8C96] 
-      rounded-[4px] px-3 py-2 border border-[#5F717B] bg-white
-      pr-12 cursor-pointer ${styles.customSelectArrow}`}  // Add custom class for arrow
-              onChange={handleChange}
-            >
-              <option value="">{strings.select}</option>
-              {countries.map((country, index) => (
-                <option className="text-[14px] font-normal text-[#7A8C96]" key={index} value={country}>
-                  {country}
-                </option>
-              ))}
-            </select>
+            {/*  Spinner while loading */}
+            {loading ? (
+              <div className="flex items-center justify-center my-5">
+                <Spinner size="lg" color="primary" />
+                <p className="text-[14px] text-gray-500 ml-2">
+                  {strings.onLoadingCountries}
+                </p>
+              </div>
+            ) : (
+              <div className="relative">
+                {/*  React-Select with Search */}
+                <Select
+                  options={countries}
+                  value={selectedCountry}
+                  onChange={handleSelectChange}
+                  placeholder="Search by country name"
+                  isSearchable
+                  formatOptionLabel={(e: any) => (
+                    <div className="flex items-center gap-2">
+                      <Image
+                        src={e.flag}
+                        alt={e.label}
+                        width={20}
+                        height={15}
+                        className="rounded-sm"
+                      />
+                      {e.label}
+                    </div>
+                  )}
+                  classNamePrefix="custom-select"
+                  className="w-full rounded-[4px] text-[16px] text-[#7A8C96] h-[44px] 
+            focus:ring-2 focus:ring-[#5F717B]  transition-all
+            outline-none cursor-pointer"
+                  styles={{
+                    control: (base) => ({
+                      ...base,
+                      borderColor: "#5F717B",
+                      borderRadius: "4px",
+                      height: "44px",
+                      fontSize: "16px",
+                      paddingLeft: "3px",
+                      paddingRight: "8px",
+                      boxShadow: "none",
+                      backgroundColor: "white",
+                      "&:hover": {
+                        borderColor: "#5F717B",
+                      },
+                    }),
+                    placeholder: (base) => ({
+                      ...base,
+                      color: "#7A8C96",
+                      fontSize: "16px",
+                    }),
+                    input: (base) => ({
+                      ...base,
+                      color: "#333",
+                    }),
+                    option: (base, { isFocused }) => ({
+                      ...base,
+                      backgroundColor: isFocused ? "#e5f6fd" : "white",
+                      color: "#000",
+                      cursor: "pointer",
+                    }),
+                  }}
+                />
+              </div>
+            )}
           </div>
-
 
 
           <div>
@@ -457,13 +376,13 @@ export default function OrganisationSignup() {
           <button
             type="submit"
             className="w-full primary-btn text-white p-2 mt-4 text-[#F4F6F7] text-[20px] rounded hover:opacity-90 active:translate-y-1 cursor-pointer">
-            Next
+            {strings.next}
           </button>
         </form>
 
         <p className="text-center text-[16px] text-[#515F69] leading-[22px] my-4">{strings.signInDescription}
-          <Link href="#" className="text-[16px] underline text-[#515F69] leading-[22px] hover:text-[17px] cursor-pointer" >{strings.signIn}</Link>
-          
+          <Link href="../" className="text-[16px] underline text-[#515F69] leading-[22px] hover:text-[17px] cursor-pointer" >{strings.signIn}</Link>
+
         </p>
 
       </div>

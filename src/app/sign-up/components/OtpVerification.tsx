@@ -1,10 +1,23 @@
 "use client";
 
-import { useState, useRef } from "react";
-import strings from "../../stringFiles/string-signup/user-details.json";
+import { useState, useEffect, useRef } from "react";
+import strings from "../../stringFiles/string-signup/otp-verification.json";
 import Link from "next/link";
 
-export default function UserSignup() {
+
+export default function OtpVerification({ onBack }: { onBack: () => void }) {
+    const [loading, setLoading] = useState(false);
+    const [email, setEmail] = useState("");
+
+
+    useEffect(() => {
+        const storedEmail = localStorage.getItem("email");
+        if (storedEmail) {
+          setEmail(storedEmail);
+        }
+      }, []);
+
+
     const [otp, setOtp] = useState(Array(6).fill(""));
     const [resendDisabled, setResendDisabled] = useState(false);
     const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
@@ -27,8 +40,10 @@ export default function UserSignup() {
         }
     };
 
-    const handleVerify = () => {
+    const handleVerify = async () => {
         console.log("Entered OTP:", otp.join(""));
+
+       localStorage.removeItem("email");
     };
 
     const handleResendOTP = () => {
@@ -42,43 +57,10 @@ export default function UserSignup() {
 
     return (
         <div className="flex flex-col md:flex-row w-full min-h-screen items-center justify-center">
-            {/* Left Side Image */}
-            <div className="w-1/2 h-[100%] flex items-stretch">
-                {/* Laptop Image */}
-                <div className="hidden md:block relative rounded-lg p-5 h-[100%]">
-                    <img
-                        src="/laptopScreenImage.png"
-                        alt="Signup"
-                        className="h-[100%] w-full object-cover rounded-lg"
-                    />
-                    <div className="absolute bottom-20 left-20 text-white">
-                        <h2 className="font-['Open_Sans'] text-[67px] font-bold">
-                            {strings.signup}
-                        </h2>
-                        <p className="font-['Open_Sans'] text-[25px] font-thin">
-                            {strings.subTitle}
-                        </p>
-                    </div>
-                </div>
-
-                {/* Mobile Image */}
-                <div className="w-full block md:hidden text-center">
-                    <img
-                        src="/mobileScreenImage.svg"
-                        alt="Mobile View"
-                        className="w-[15%] mx-auto mt-[60px]"
-                    />
-                    <h2 className="font-['Open_Sans'] text-[36px] mt-2 mb-1 font-bold">
-                        {strings.signup}
-                    </h2>
-                    <p className="font-['Open_Sans'] text-[16px] font-extralight px-4 mb-7">
-                        {strings.subTitle}
-                    </p>
-                </div>
-            </div>
+         
 
             {/* Right Side Form */}
-            <div className="w-[100%] md:w-1/2 m-4 h-[100%] flex flex-col items-center justify-center">
+            <div className="w-[100%] h-[100%] flex flex-col items-center justify-center">
 
 
                 {/* Form page indicator */}
@@ -123,7 +105,7 @@ export default function UserSignup() {
                         <div className="w-10 h-10 flex items-center justify-center rounded-full bg-[#285D76] text-white">
                             <i >
                                 <img
-                                    src="/verify.svg"
+                                    src="/activeIcon3.svg"
                                     alt="icon"
                                     className="w-full h-full"
                                 />
@@ -136,19 +118,21 @@ export default function UserSignup() {
 
                 {/* Form - Title */}
                 <h2 className="text-[18px] lg:text-[26px] font-semibold leading-[54px] mt-4 lg:mt-12 text-center font-['Open_Sans']">
-                    OTP verification
+                    {strings.verification}
                 </h2>
 
-                <div>
-                    <p className="text-[16px] ">
-                    An 6 digit OTP has been sent to brianlara@gmail.com
-                    Please verify.
+                <div className="text-[16px] flex flex-col justify-center items-center py-6">
+                    <p >
+                    {strings.subtitle}{email}
+                    </p>
+                    <p>
+                    {strings.pleaseVerify}
                     </p>
                 </div>
 
                 {/* OTP Input Section */}
-                <div className="flex flex-col items-center space-y-4">
-                    <div className="flex space-x-2">
+                <div className="flex flex-col items-center space-y-6">
+                    <div className="flex space-x-3">
                         {otp.map((digit, index) => (
                             <input
                                 key={index}
@@ -174,7 +158,7 @@ export default function UserSignup() {
                             : "bg-[#285D76] hover:opacity-90 active:translate-y-1"
                             }`}
                     >
-                        Verify
+                        {strings.verifyBtn}
                     </button>
 
                     {/* Resend OTP Button */}
@@ -196,8 +180,9 @@ export default function UserSignup() {
                         </i>
                     </div>
                     <Link
-                        href="/sign-up/organisation-details"
+                        href="/sign-up"
                         className="text-[16px] text-[#515F69] leading-[22px] hover:text-[17px] cursor-pointer"
+                        onClick={onBack}
                     >
                         {strings.goBack}
                     </Link>

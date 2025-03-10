@@ -25,13 +25,13 @@ export default function validateForm(formData: FormData): ValidationResult {
     if (!formData.firstName) {
         isValid = false;
     } else if (!/^[A-Za-z ]+$/.test(formData.firstName)) {
-        errors.firstName = "Only and spaces are allowed.";
+        errors.firstName = "Only letters and spaces are allowed.";
         isValid = false;
     }
 
     // last Name Validation     
     if (!/^[A-Za-z ]*$/.test(formData.lastName)) {
-        errors.lastName = "Only and spaces are allowed.";
+        errors.lastName = "Only letters and spaces are allowed.";
         isValid = false;
     }
 
@@ -47,14 +47,14 @@ export default function validateForm(formData: FormData): ValidationResult {
     if (!formData.userName) {
         isValid = false;
     } else if (!/^[A-Za-z0-9]+$/.test(formData.userName)) {
-        errors.userName = "Only and spaces are allowed.";
+        errors.userName = "Only letters and digits are allowed.";
         isValid = false;
     }
 
-    // password Validation
-    if (!/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/.test(formData.password)) {
-         errors.password = "Invalid pasword format.";
-        isValid = false;
-    }
+    // password
+    if (!((/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).{8,}$/).test(formData.password))) {
+        errors.password = "Invalid pasword format.";
+       isValid = false;
+   }
     return { errors, isValid };
 }

@@ -1,4 +1,14 @@
 {
     "next" : "Hello,Next js",
-    "dashboard" :"Welcome to dashboard"
+    "dashboard" :"Welcome to dashboard",
+    "signIn": "Sign in",
+    "subTitle": "Sign in with youe credentials",
+    "userName": "Username/Email id",
+    "userNamePlaceholder": "Enter username / email id",
+    "password": "Password",
+    "passwordPlaceholder": "Enter password",
+    "forgotPassword": "",
+    "don'tHaveAccount": "Don't have an account?",
+    "signUp": "Sign up",
+    "next": "Next"
 }

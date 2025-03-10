@@ -1,0 +1,18 @@
+import axios from "axios";
+
+// ✅ API BASE URL
+const API_BASE_URL = "https://your-api-url.com/api";
+
+// ✅ Function to handle signup API
+export const signup = async (finalMergedData: any) => {
+  try {
+    const response = await axios.post(
+      `${API_BASE_URL}/sign-up`,
+      finalMergedData
+    );
+
+    return response.data;
+  } catch (error: any) {
+    throw new Error(error.response?.data?.message || "Something went wrong!");
+  }
+};

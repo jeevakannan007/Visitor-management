@@ -1,15 +1,17 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useState, useEffect } from "react";
 import validateForm from "../../utils/validations/user-details-validation";
 import strings from "../../stringFiles/string-signup/user-details.json";
 import toast, { Toaster } from "react-hot-toast";
 import Link from "next/link";
+import { signup } from "../../utils/apiServices";
+import { Eye, EyeOff } from "lucide-react";
 
 
-export default function UserSignup() {
-const router = useRouter();
+
+export default function UserDetails({ onNext, onBack }: { onNext: () => void, onBack: () => void }) {
+
 
   const [userFormData, setUserFormData] = useState({
     firstName: "",
@@ -27,16 +29,37 @@ const router = useRouter();
     password: "",
   });
 
+  const [showPassword, setShowPassword] = useState(false);
+  const [combinedData, setCombinedData] = useState<any>({});
+
+  const [loading, setLoading] = useState(false);
+
+
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-   
-    setUserFormData({ ...userFormData, [e.target.name]: e.target.value.trim()});
- 
-    console.log(e.target.value)
+    setUserFormData({ ...userFormData, [e.target.name]: e.target.value.trim() });
   };
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
+  // step 1: load the form data
+  useEffect(() => {
+    const organisationData = localStorage.getItem("formData");
+    if (organisationData) {
+      const parsedData = JSON.parse(organisationData);
 
+      // step 2: Merge OrganisationDetails + UserFormData
+      const mergedData = {
+        ...parsedData,
+        ...userFormData,
+      };
+
+      // ✅ Step 3: Set the Merged Data in State
+      setCombinedData(mergedData);
+    }
+  }, []);
+
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    toast.dismiss();
 
     if ((!userFormData.firstName) && (!userFormData.email) && (!userFormData.userName) && (!userFormData.password)) {
       toast.error("All fields are required!");
@@ -77,8 +100,57 @@ const router = useRouter();
       password: validation.errors.password || "",
     });
 
+    let toastUserInvalids = [];
+    
+    if (userErrors.firstName !== "") {
+      toastUserInvalids.push(userErrors.firstName);
+    }
+
+    if (userErrors.lastName !== "") {
+      toastUserInvalids.push(userErrors.lastName);
+    }
+
+    if (userErrors.email !== "") {
+      toastUserInvalids.push(userErrors.email);
+    }
+
+    if (userErrors.userName!== "") {
+      toastUserInvalids.push(userErrors.userName);
+    }
+
+    if (userErrors.password !== "") {
+      toastUserInvalids.push(userErrors.password);
+    }
+
+    if (toastUserInvalids.length > 0) {
+      toast.error(`${toastUserInvalids.join("\n")} \nplease fill in the correct information!`);
+      return;
+    }
+
     if (validation.isValid) {
       console.log("Submitted Data:", userFormData);
+
+      const finalMergedData = {
+        ...combinedData,
+        ...userFormData,
+      };
+
+      console.log("After Merging", finalMergedData);
+      // try {
+      //   //  Call the API function
+      //   const response = await signup(finalMergedData);
+      //final step to remove data from local storage
+      localStorage.setItem("email", finalMergedData.email);  
+       
+       
+         onNext();
+      // } catch (error: any) {
+      //   toast.error(error.message);
+      // } finally {
+      //   setLoading(false);
+      // }
+      
+      
     }
 
   };
@@ -89,59 +161,10 @@ const router = useRouter();
     <div className="flex flex-col md:flex-row w-full min-h-screen items-center justify-center ">
 
 
-      {/* Left Side Image */}
-      <div className="w-1/2 h-[100%] flex items-stretch">
 
-
-        {/* Laptop Image -  */}
-        
-        <div className=" hidden md:block relative rounded-lg p-5 h-[100%] ">
-
-         <img
-            src="/laptopScreenImage.png"
-            alt="Signup"
-            className="h-[100%] w-full object-cover rounded-lg"
-          />
-
-          <div className="absolute bottom-20 left-20 text-white ">
-
-            <h2 className="font-['Open_Sans'] text-[67px]  font-bold">
-              {strings.signup}
-            </h2>
-
-            <p className="font-['Open_Sans'] text-[25px] font-thin">
-              {strings.subTitle}
-            </p>
-
-          
-
-        </div>
-        </div>
-
-        {/* Mobile Image  */}
-        <div className="w-full block md:hidden text-center">
-
-          <img
-            src="/mobileScreenImage.svg"
-            alt="Mobile View"
-            className="w-[15%] mx-auto mt-[60px]"
-          />
-
-          <h2 className="font-['Open_Sans'] text-[36px]  mt-2 mb-1 font-bold">
-            {strings.signup}
-          </h2>
-
-          <p className="font-['Open_Sans'] text-[16px] font-extralight px-4 mb-7">
-            {strings.subTitle}
-          </p>
-
-        </div>
-
-
-      </div>
 
       {/* Right Side Form */}
-      <div className="w-[100%] md:w-1/2 m-4 h-[100%] flex flex-col items-center justify-center">
+      <div className="w-[100%] h-[100%] flex flex-col items-center justify-center">
 
 
 
@@ -213,17 +236,17 @@ const router = useRouter();
 
 
         {/* Form */}
-        <form onSubmit={handleSubmit} className="w-[97%] lg:w-[80%] md:px-10 px-4 py-6 md:py-10 space-y-5">
+        <form onSubmit={handleSubmit} className="w-[97%] lg:w-[80%] md:px-10 px-4 py-4 md:py-10 space-y-5">
 
           <div className="flex flex-row justify-between gap-8 items-center">
             {/* First name */}
             <div className="w-[49%]">
-              <label className={`block text-[14px] ${userErrors.firstName ? "text-[#F24141]" : "text-[#465058]"} h-[20px] font-medium`}>{strings.firstName}<span className="text-[14px] text-[#F24141]">*</span></label>
+              <label className={`block text-[14px] text-[#465058] h-[20px] font-medium`}>{strings.firstName}<span className="text-[14px] text-[#F24141]">*</span></label>
               <input
                 type="text"
                 name="firstName"
-                className={`w-full rounded-[4px] h-[44px] p-3 border ${userErrors.firstName ? "border-2 border-[#F24141]" : "border-[#5F717B]"} 
-                placeholder:text-[16px]    ${userErrors.firstName ? "placeholder: text-[#F24141]" : "placeholder: text-[#7A8C96]"}`}
+                autoComplete="off"
+                className={`w-full rounded-[4px] h-[44px] p-3 border border-[#5F717B] focus:outline-none`}
                 onChange={handleChange}
                 placeholder={strings.firstNamePlaceHolder}
               />
@@ -231,12 +254,12 @@ const router = useRouter();
 
             {/* last name */}
             <div className="w-[49%]">
-              <label className={`block text-[14px] ${userErrors.lastName ? "text-[#F24141]" : "text-[#465058]"} h-[20px] font-medium`}>{strings.lastName}</label>
+              <label className={`block text-[14px]  h-[20px] font-medium`}>{strings.lastName}</label>
               <input
                 type="text"
                 name="lastName"
-                className={`w-full rounded-[4px] h-[44px] p-3 border ${userErrors.lastName ? "border-2 border-[#F24141]" : "border-[#5F717B]"} 
-                placeholder:text-[16px]    ${userErrors.lastName ? "placeholder: text-[#F24141]" : "placeholder: text-[#7A8C96]"}`}
+                autoComplete="off"
+                className={`w-full rounded-[4px] h-[44px] p-3 border border-[#5F717B] focus:outline-none`}
                 onChange={handleChange}
                 placeholder={strings.lastNamePlaceHolder}
               />
@@ -247,12 +270,12 @@ const router = useRouter();
 
           {/* Email */}
           <div>
-            <label className={`block text-[14px] ${userErrors.email ? "text-[#F24141]" : "text-[#465058]"} h-[20px] font-medium`}>{strings.email}<span className="text-[14px] text-[#F24141]">*</span></label>
+            <label className={`block text-[14px] h-[20px] font-medium`}>{strings.email}<span className="text-[14px] text-[#F24141]">*</span></label>
             <input
               type="text"
               name="email"
-              className={`w-full rounded-[4px] h-[44px] p-3 border ${userErrors.email ? "border-2 border-[#F24141]" : "border-[#5F717B]"} 
-                placeholder:text-[16px] ${userErrors.email ? "placeholder: text-[#F24141]" : "placeholder: text-[#7A8C96]"}`}
+              autoComplete="off"
+              className={`w-full rounded-[4px] h-[44px] p-3 border border-[#5F717B] focus:outline-none`}
               placeholder={strings.emailPlaceHolder}
               onChange={handleChange} />
           </div>
@@ -260,13 +283,12 @@ const router = useRouter();
 
           {/* User name */}
           <div>
-            <label className={`block text-[14px] ${userErrors.userName ? "text-[#F24141]" : "text-[#465058]"}  h-[20px] font-medium`}>{strings.userName}<span className="text-[14px] text-[#F24141]">*</span></label>
+            <label className={`block text-[14px] text-[#465058] h-[20px] font-medium`}>{strings.userName}<span className="text-[14px] text-[#F24141]">*</span></label>
             <input
               type="text"
               name="userName"
-              className={`w-full rounded-[4px] h-[44px] p-3 border-[1px] ${userErrors.userName ? "border-[#F24141]" : "border-[#5F717B]"}
-                placeholder:text-[16px]  ${userErrors.userName ? "placeholder: text-[#F24141]" : "placeholder: text-[#7A8C96]"
-                }`}
+              autoComplete="off"
+              className={`w-full rounded-[4px] h-[44px] p-3 border-[1px] border-[#5F717B] focus:outline-none`}
               onChange={handleChange}
               placeholder={strings.userNamePlaceHolder}
             />
@@ -275,48 +297,56 @@ const router = useRouter();
 
           {/* Password */}
           <div>
-            <label className={`block text-[14px] ${userErrors.password ? "text-[#F24141]" : "text-[#465058]"}  h-[20px] font-medium`}>{strings.password}<span className="text-[14px] text-[#F24141]">*</span></label>
-            <input
-              type="password"
+            <label className={`block text-[14px] text-[#465058]  h-[20px] font-medium`}>{strings.password}<span className="text-[14px] text-[#F24141]">*</span></label>
+            <div className="relative">
+        <input
+          type={showPassword ? "text" : "password"}
               name="password"
-              className={`w-full rounded-[4px] h-[44px] p-3 border-[1px] ${userErrors.password ? "border-[#F24141]" : "border-[#5F717B]"}
-                placeholder:text-[16px]  ${userErrors.password ? "placeholder: text-[#F24141]" : "placeholder: text-[#7A8C96]"
-                }`}
+              className={`w-full rounded-[4px] h-[44px] p-3 border-[1px] border-[#5F717B] focus:outline-none focus:border-[#5F717B]`}
               onChange={handleChange}
               placeholder={strings.passwordPlaceHolder}
             />
+            <div
+          className="absolute top-3 right-3 text-[#5F717B] cursor-pointer"
+          onClick={() => setShowPassword(!showPassword)}
+        >
+          {showPassword ? <Eye size={20} /> : <EyeOff size={20} />}
+        </div>
+            </div>
           </div>
 
           <button
             type="submit"
             className="w-full primary-btn text-white p-2 mt-4 text-[#F4F6F7] text-[20px] rounded hover:opacity-90 active:translate-y-1 cursor-pointer">
-            Next
+            {strings.next}
           </button>
 
 
         </form>
 
+        <div className="flex items-center pr-1">
+          <div className="w-7 h-7 flex items-center justify-center">
+            {/* Icon for Organisation Details  */}
+            <i >
+              <img
+                src="/leftArrow.svg"
+                alt="icon"
+                className="w-full h-full"
+              />
+            </i>
+          </div>
+          <Link href="/sign-up" replace className="text-[16px] text-[#515F69] leading-[22px] hover:text-[17px] cursor-pointer" onClick={onBack} >
+
+            {strings.goBack}</Link>
+        </div>
+
+
         <p className="text-center text-[16px] text-[#515F69] leading-[22px] my-4">{strings.signInDescription}
-        <Link href="#" className="text-[16px] underline text-[#515F69] leading-[22px] hover:text-[17px] cursor-pointer" >{strings.signIn}</Link>
+          <Link href="../" className="text-[16px] underline text-[#515F69] leading-[22px] hover:text-[17px] cursor-pointer" >{strings.signIn}</Link>
         </p>
 
 
-        <div className="flex items-center pr-1">
-            <div className="w-7 h-7 flex items-center justify-center">
-              {/* Icon for Organisation Details  */}
-              <i >
-              <img
-                  src="/leftArrow.svg"
-                  alt="icon"
-                  className="w-full h-full"
-                />
-              </i>
-            </div>
-            <Link href="/sign-up/organisation-details" className="text-[16px] text-[#515F69] leading-[22px] hover:text-[17px] cursor-pointer" >
-         
-         {strings.goBack}</Link>
-          </div>
-          
+        
 
       </div>
 
