@@ -1,5 +1,8 @@
 @import "tailwindcss";
 @import url('https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
 body {
   font-family: 'Open Sans', sans-serif;
@@ -43,3 +46,21 @@ nextjs-portal {
   background-size: cover;
   background-position: no-repeat;
 }
+
+input::placeholder {
+  color: #7A8C96;
+}
+
+input:focus {
+  outline: none;
+  border: 1px solid #5F717B;
+}
+
+input, select, textarea {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  border-radius: 4px;
+  padding: 10px;
+}
+

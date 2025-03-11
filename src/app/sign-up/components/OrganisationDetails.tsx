@@ -3,23 +3,27 @@
 import { useState } from "react";
 import validateForm from "../../utils/validations/organisation-details-validation";
 import strings from "../../stringFiles/string-signup/organisation-details.json";
-import toast, { Toaster } from "react-hot-toast";
-import axios from "axios";
+import toast from "react-hot-toast";
 import Link from "next/link";
 import React, { useEffect } from "react";
 import Select from "react-select";
 import Image from "next/image";
+import SkeletonLoader from "../../../components/SkeletonLoader";
+import { fetchCountries } from "../../utils/apiServices";
 
-import ContentLoader from "react-content-loader";
 
 
 
+
+interface OrganisationDetailsProps {
+  onNext: () => void;
+  setIsLoading: (isLoading: boolean) => void;
+}
 
 export default function OrganisationDetails({
   onNext,
-}: {
-  onNext: () => void;
-}) {
+  setIsLoading,
+}: OrganisationDetailsProps) {
 
   const [formData, setFormData] = useState({
     organizationName: "",
@@ -35,71 +39,58 @@ export default function OrganisationDetails({
   });
 
 
-  const [loading, setLoading] = useState(true);
+
   const [countries, setCountries] = useState([]);
-  const [selectedCountry, setSelectedCountry] = useState(null);
+  const [selectedCountry, setSelectedCountry] = useState("");
+
+
 
   useEffect(() => {
-    fetchCountries();
+    setIsLoading(true);  // ✅ Show Loader
+    loadCountries();
+  }, []);
+
+  const loadCountries = async () => {
+    const countryData = await fetchCountries();
+    setCountries(countryData);
+    setIsLoading(false);  // ✅ Hide Loader once loaded
+  };
+
+
+  useEffect(() => {
+    const storedData = localStorage.getItem("OrganisationFormData");
+    if (storedData) {
+      const parsedData = JSON.parse(storedData);
+      setFormData(parsedData);
+      setSelectedCountry(parsedData.country);
+    }
   }, []);
 
 
-  const fetchCountries = async () => {
-    try {
-      const response = await axios.get("https://restcountries.com/v3.1/all");
-      const countryOptions = response.data.map((country: any) => ({
-        value: country.name.common,
-        label: country.name.common,
-        flag: country.flags.png,
-      }));
-      setCountries(countryOptions.sort());
-    } catch (error) {
-      console.error("Error fetching countries:", error);
-    }
-    finally {
-      setLoading(false);
-    }
-  };
 
-  if (loading) {
 
+  if (countries.length === 0) {
+    return <SkeletonLoader />
   }
 
   // Handle country selection
   const handleSelectChange = (selectedOption: any) => {
     setSelectedCountry(selectedOption);
+    console.log("selectedOption ::", selectedOption);
     setFormData((prevFormData) => ({ ...prevFormData, country: selectedOption.value }));
   };
 
-  if (countries.length === 0) {
-    return  <div>
-      <ContentLoader
-            height={40}
-            width={40}
-            viewBox="0 0 40 40"
-            className="rounded-full"
-          >
-            <circle cx="20" cy="20" r="20" />
-          </ContentLoader>
-      <ContentLoader
-    height={40}
-    width={400}
-    backgroundColor="#f3f3f3"
-    foregroundColor="#ecebeb"
-  >
-    <rect x="0" y="0" rx="5" ry="5" width="100%" height="100%" />
-  </ContentLoader>
-  </div>;
-  }
+
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     console.log("handleChange ::", e.target);
     setFormData({ ...formData, [e.target.name]: e.target.value.trim() });
   };
 
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    console.log("handleSubmit:::::",e);
 
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    console.log("handleSubmit ::", e, formData);
+    e.preventDefault();
 
     // toast.dismiss();
 
@@ -109,23 +100,11 @@ export default function OrganisationDetails({
     }
 
     let toastErrors = [];
-    
 
-    if (!formData.organizationName) {
-      toastErrors.push("Organization Name");
-    }
-
-    if (!formData.organizationEmail) {
-      toastErrors.push("Organization Email");
-    }
-
-    if (!formData.country) {
-      toastErrors.push("Organization Country");
-    }
-
-    if (!formData.address) {
-      toastErrors.push("Organization Address");
-    }
+    if (!formData.organizationName) toastErrors.push("Organization Name");
+    if (!formData.organizationEmail) toastErrors.push("Organization Email");
+    if (!formData.country) toastErrors.push("Organization Country");
+    if (!formData.address) toastErrors.push("Organization Address");
 
     if (toastErrors.length > 0) {
       toast.error(`${toastErrors.join("\n")} field(s) are required!`);
@@ -133,25 +112,21 @@ export default function OrganisationDetails({
     }
 
     const validation = validateForm(formData);
+
+    // Directly use `validation.errors` instead of outdated `errors`
+    const { organizationName, organizationEmail, address } = validation.errors;
+
     setErrors({
-      organizationName: validation.errors.organizationName || "",
-      organizationEmail: validation.errors.organizationEmail || "",
-      address: validation.errors.address || "",
+      organizationName: organizationName || "",
+      organizationEmail: organizationEmail || "",
+      address: address || "",
     });
 
     let toastInvalids = [];
-    
-    if (errors.organizationName !== "") {
-      toastInvalids.push(errors.organizationName);
-    }
 
-    if (errors.organizationEmail !== "") {
-      toastInvalids.push(errors.organizationEmail);
-    }
-
-    if (errors.address !== "") {
-      toastInvalids.push(errors.address);
-    }
+    if (organizationName) toastInvalids.push(organizationName);
+    if (organizationEmail) toastInvalids.push(organizationEmail);
+    if (address) toastInvalids.push(address);
 
     if (toastInvalids.length > 0) {
       toast.error(`${toastInvalids.join("\n")} \nplease fill in the correct information!`);
@@ -160,23 +135,20 @@ export default function OrganisationDetails({
 
     if (validation.isValid) {
       console.log("Submitted Data:", formData);
-      localStorage.setItem("formData", JSON.stringify(formData));
+      localStorage.setItem("OrganisationFormData", JSON.stringify(formData));
       onNext();
     }
-    e.preventDefault();
-
   };
-
 
   return (
 
-    <div className="flex flex-col md:flex-row w-full h-full items-center justify-center ">     
+    <div className="flex flex-col md:flex-row w-full h-full items-center justify-center ">
 
       {/* Right Side Form */}
-      <div className="w-[100%]  h-[100%] flex flex-col items-center justify-center">
+      <div className="w-[100%]  h-[100%] flex flex-col items-center justify-center xl:pr-8">
 
         {/* Form page indicator */}
-        <div className="flex items-center justify-center space-x-2 mb-2 ">
+        <div className="flex items-center justify-center w-[87%]">
           {/* Icon 1 */}
           <div className="flex items-center space-x-2">
             <div className="w-10 h-10 flex items-center justify-center rounded-full bg-[#285D76] text-white">
@@ -189,11 +161,11 @@ export default function OrganisationDetails({
                 />
               </i>
             </div>
-            <span className="font-medium hidden xl:block">{strings.organisationDetails}</span>
+            <span className="font-medium hidden text-[14px] xl:block">{strings.organisationDetails}</span>
           </div>
 
           {/* Line */}
-          <div className="w-8 md:w-23 md:mr-4 xl:w-12 h-[2px] bg-[#285D76]"></div>
+          <div className="w-8 md:w-23 md:mr-4 lg:mx-2 xl:w-12 h-[2px] bg-[#285D76]"></div>
 
           {/* Icon 2  */}
           <div className="flex items-center pl-2 md:pl-0 space-x-2">
@@ -206,11 +178,11 @@ export default function OrganisationDetails({
                 />
               </i>
             </div>
-            <span className="text-gray-500 hidden xl:block">{strings.userDetails}</span>
+            <span className="text-gray-500 hidden text-[14px] xl:block">{strings.userDetails}</span>
           </div>
 
           {/* Line */}
-          <div className="w-8 md:w-23 md:mr-4 xl:w-12 h-[2px] bg-gray-300"></div>
+          <div className="w-8 md:w-23 md:mr-4 lg:mx-2 xl:w-12 h-[2px] bg-gray-300"></div>
 
           {/* Icon 3  */}
           <div className="flex items-center pl-2 md:pl-0 space-x-2">
@@ -223,23 +195,25 @@ export default function OrganisationDetails({
                 />
               </i>
             </div>
-            <span className="text-gray-500 hidden xl:block">{strings.verification}</span>
+            <span className="text-gray-500 hidden xl:block text-[14px]">{strings.verification}</span>
           </div>
         </div>
 
         {/* Form - Title */}
-        <h2 className="text-[18px] lg:text-[26px] font-semibold leading-[54px] mt-4 lg:mt-12  text-center font-['Open_Sans']">
+        <h2 className="text-[18px] lg:text-[26px] font-semibold leading-[54px] mt-4 lg:mt-10  text-center font-['Open_Sans']">
           {strings.organisationDetails}
         </h2>
 
         {/* Form */}
-        <form onSubmit={handleSubmit} className="w-[97%] lg:w-[80%] md:px-10 px-4 py-6 md:py-10 space-y-5">
+        <form
+          onSubmit={handleSubmit} className="w-[95%] lg:w-[80%] md:px-10 px-4 py-4 md:py-10 space-y-5" >
 
           <div>
             <label className={`block text-[14px] text-[#465058] h-[20px] font-medium`}>{strings.name}<span className="text-[14px] text-[#F24141]">*</span></label>
             <input
               type="text"
               name="organizationName"
+              value={formData.organizationName}
               autoComplete="off"
               className={`w-full rounded-[4px] h-[44px] p-3 border border-[#5F717B]  focus:outline-none`}
               onChange={handleChange}
@@ -252,6 +226,7 @@ export default function OrganisationDetails({
             <input
               type="text"
               name="organizationEmail"
+              value={formData.organizationEmail}
               autoComplete="off"
               className={`w-full rounded-[4px] h-[44px] p-3 border border-[#5F717B] focus:outline-none`}
               placeholder={strings.emailPlaceHolder}
@@ -264,69 +239,75 @@ export default function OrganisationDetails({
           <div>
             {/*  Label */}
             <label className="block text-[14px] font-medium ">
-              {strings.country} <span className="text-[14px] text-[#F24141]">*</span>
+              {strings.country}<span className="text-[14px] text-[#F24141]">*</span>
             </label>
 
-           
-            
-              <div className="relative">
-                {/*  React-Select with Search */}
-                <Select
-                  options={countries}
-                  value={selectedCountry}
-                  onChange={handleSelectChange}
-                  placeholder="Search by country name"
-                  isSearchable
-                  formatOptionLabel={(e: any) => (
-                    <div className="flex items-center gap-2">
-                      <Image
-                        src={e.flag}
-                        alt={e.label}
-                        width={20}
-                        height={15}
-                        className="rounded-sm"
-                      />
-                      {e.label}
-                    </div>
-                  )}
-                  classNamePrefix="custom-select"
-                  className="w-full rounded-[4px] text-[16px] text-[#7A8C96] h-[44px] 
+
+
+            <div className="relative">
+              {/*  React-Select with Search */}
+              <Select
+                options={countries}
+                value={selectedCountry}
+                onChange={handleSelectChange}
+                placeholder={selectedCountry !== "" ? selectedCountry : "Search by country name"}
+                isSearchable
+                formatOptionLabel={(e: any) => (
+                  <div className="flex items-center gap-2">
+                    <Image
+                      src={e.flag}
+                      alt={e.label}
+                      width={20}
+                      height={15}
+                      className="rounded-sm"
+                    />
+                    {e.label}
+                  </div>
+                )}
+                classNamePrefix="custom-select"
+                className="w-full rounded-[4px] text-[16px] text-[#7A8C96] h-[44px] 
             focus:ring-2 focus:ring-[#5F717B]  transition-all
             outline-none cursor-pointer"
-                  styles={{
-                    control: (base) => ({
-                      ...base,
+                styles={{
+                  control: (base) => ({
+                    ...base,
+                    borderColor: "#5F717B",
+                    borderRadius: "4px",
+                    height: "44px",
+                    fontSize: "16px",
+                    paddingLeft: "2px",
+                    paddingRight: "8px",
+                    boxShadow: "none",
+                    backgroundColor: "white",
+                    "&:hover": {
                       borderColor: "#5F717B",
-                      borderRadius: "4px",
-                      height: "44px",
-                      fontSize: "16px",
-                      paddingLeft: "3px",
-                      paddingRight: "8px",
-                      boxShadow: "none",
-                      backgroundColor: "white",
-                      "&:hover": {
-                        borderColor: "#5F717B",
-                      },
-                    }),
-                    placeholder: (base) => ({
-                      ...base,
-                      color: "#7A8C96",
-                      fontSize: "16px",
-                    }),
-                    input: (base) => ({
-                      ...base,
-                      color: "#333",
-                    }),
-                    option: (base, { isFocused }) => ({
-                      ...base,
-                      backgroundColor: isFocused ? "#e5f6fd" : "white",
-                      color: "#000",
-                      cursor: "pointer",
-                    }),
-                  }}
-                />
-              </div>
-            
+                    },
+                  }),
+                  placeholder: (base) => ({
+                    ...base,
+                    color: "#7A8C96",
+                    fontSize: "16px",
+                  }),
+                  input: (base) => ({
+                    ...base,
+                    color: "#333",
+                  }),
+                  option: (base, { isFocused }) => ({
+                    ...base,
+                    backgroundColor: isFocused ? "#e5f6fd" : "white",
+                    color: "#000",
+                    cursor: "pointer",
+                  }),
+                  menu: (base) => ({
+                    ...base,
+                    maxHeight: "220px",
+                    overflow: "hidden",
+                    borderRadius: "4px",
+                  }),
+                }}
+              />
+            </div>
+
           </div>
 
 
@@ -335,6 +316,7 @@ export default function OrganisationDetails({
             <input
               type="text"
               name="address"
+              value={formData.address}
               autoComplete="off"
               className={`w-full rounded-[4px] h-[44px] p-3 border-[1px] border-[#5F717B] focus:outline-none`}
               onChange={handleChange}
@@ -353,34 +335,13 @@ export default function OrganisationDetails({
           <Link href="../" className="text-[16px] underline text-[#515F69] leading-[22px] hover:text-[17px] cursor-pointer" >{strings.signIn}</Link>
 
         </p>
-        
-        <Toaster
-        position="top-right"
-        toastOptions={{
-          className: "bg-gray-800 text-white px-4 py-2 text-[17px] rounded-md shadow-md",
-          duration: 3000,
-          error: {
-            style: {
-              background: "#F24141",
-              color: "#fff",
-              whiteSpace: "normal",
-              textAlign: "left",
-              padding: "12px",
-              borderRadius: "6px",
-              maxWidth: "410px",
-            },
-            iconTheme: {
-              primary: "#fff",
-              secondary: "#F24141",
-            },
-          },
-        }}
-      />
+
+
       </div>
 
 
 
-      
+
 
     </div>
   );

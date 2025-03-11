@@ -13,9 +13,9 @@ export default function OtpVerification({ onBack }: { onBack: () => void }) {
     useEffect(() => {
         const storedEmail = localStorage.getItem("email");
         if (storedEmail) {
-          setEmail(storedEmail);
+            setEmail(storedEmail);
         }
-      }, []);
+    }, []);
 
 
     const [otp, setOtp] = useState(Array(6).fill(""));
@@ -42,8 +42,9 @@ export default function OtpVerification({ onBack }: { onBack: () => void }) {
 
     const handleVerify = async () => {
         console.log("Entered OTP:", otp.join(""));
-
-       localStorage.removeItem("email");
+        localStorage.removeItem("OrganisationFormData");
+        localStorage.removeItem("email");
+        localStorage.removeItem("userFormData");
     };
 
     const handleResendOTP = () => {
@@ -57,64 +58,61 @@ export default function OtpVerification({ onBack }: { onBack: () => void }) {
 
     return (
         <div className="flex flex-col md:flex-row w-full min-h-screen items-center justify-center">
-         
 
             {/* Right Side Form */}
             <div className="w-[100%] h-[100%] flex flex-col items-center justify-center">
 
-
                 {/* Form page indicator */}
-                <div className="flex items-center justify-center space-x-2 mb-2 ">
-                    {/* Icon 1 */}
-                    <div className="flex items-center space-x-2">
-                        <div className="w-10 h-10 flex items-center justify-center rounded-full bg-[#285D76] text-white">
-                            {/* Icon for Organisation Details  */}
-                            <i >
-                                <img
-                                    src="/organisationLogo.svg"
-                                    alt="icon"
-                                    className="w-full h-full"
-                                />
-                            </i>
-                        </div>
-                        <span className="font-medium hidden xl:block">{strings.organisationDetails}</span>
+                <div className="flex items-center justify-center w-[91%]">
+                  {/* Icon 1 */}
+                  <div className="flex items-center space-x-2">
+                    <div className="w-10 h-10 flex items-center justify-center rounded-full bg-[#285D76] text-white">
+                      {/* Icon for Organisation Details  */}
+                      <i >
+                        <img
+                          src="/organisationLogo.svg"
+                          alt="icon"
+                          className="w-full h-full"
+                        />
+                      </i>
                     </div>
-
-                    {/* Line */}
-                    <div className="w-8 md:w-23 md:mr-4 xl:w-12 h-[2px] bg-[#285D76]"></div>
-
-                    {/* Icon 2  */}
-                    <div className="flex items-center pl-2 md:pl-0 space-x-2">
-                        <div className="w-10 h-10 flex items-center justify-center rounded-full bg-[#285D76] text-white">
-                            <i >
-                                <img
-                                    src="/activeIcon2.svg"
-                                    alt="icon"
-                                    className="w-full h-full text-white"
-                                />
-                            </i>
-                        </div>
-                        <span className="text-gray-500 hidden xl:block">{strings.userDetails}</span>
+                    <span className="font-medium hidden xl:block text-[14px]">{strings.organisationDetails}</span>
+                  </div>
+        
+                  {/* Line */}
+                  <div className="w-8 md:w-23 md:mr-4 lg:mx-2 xl:w-12 h-[2px] bg-[#285D76]"></div>
+        
+                  {/* Icon 2  */}
+                  <div className="flex items-center pl-2 md:pl-0 space-x-2">
+                    <div className="w-10 h-10 flex items-center justify-center rounded-full bg-gray-200 text-gray-500">
+                      <i >
+                        <img
+                          src="/activeUser.svg"
+                          alt="icon"
+                          className="w-full h-full"
+                        />
+                      </i>
                     </div>
-
-                    {/* Line */}
-                    <div className="w-8 md:w-23 md:mr-4 xl:w-12 h-[2px] bg-[#285D76]"></div>
-
-                    {/* Icon 3  */}
-                    <div className="flex items-center pl-2 md:pl-0 space-x-2">
-                        <div className="w-10 h-10 flex items-center justify-center rounded-full bg-[#285D76] text-white">
-                            <i >
-                                <img
-                                    src="/activeIcon3.svg"
-                                    alt="icon"
-                                    className="w-full h-full"
-                                />
-                            </i>
-                        </div>
-                        <span className="text-gray-500 hidden xl:block">{strings.verification}</span>
+                    <span className="text-gray-500 hidden xl:block text-[14px]">{strings.userDetails}</span>
+                  </div>
+        
+                  {/* Line */}
+                  <div className="w-8 md:w-23 md:mr-4 lg:mx-2 xl:w-12 h-[2px] bg-gray-300"></div>
+        
+                  {/* Icon 3  */}
+                  <div className="flex items-center pl-2 md:pl-0 space-x-2">
+                    <div className="w-10 h-10 flex items-center justify-center rounded-full bg-gray-200 text-gray-500">
+                      <i >
+                        <img
+                          src="/activeVerify.svg"
+                          alt="icon"
+                          className="w-full h-full"
+                        />
+                      </i>
                     </div>
-                </div>
-
+                    <span className="text-gray-500 hidden xl:block text-[14px]">{strings.verification}</span>
+                  </div>
+                  </div>
 
                 {/* Form - Title */}
                 <h2 className="text-[18px] lg:text-[26px] font-semibold leading-[54px] mt-4 lg:mt-12 text-center font-['Open_Sans']">
@@ -123,10 +121,10 @@ export default function OtpVerification({ onBack }: { onBack: () => void }) {
 
                 <div className="text-[16px] flex flex-col justify-center items-center py-6">
                     <p >
-                    {strings.subtitle}{email}
+                        {strings.subtitle}{email}
                     </p>
                     <p>
-                    {strings.pleaseVerify}
+                        {strings.pleaseVerify}
                     </p>
                 </div>
 
@@ -173,20 +171,21 @@ export default function OtpVerification({ onBack }: { onBack: () => void }) {
 
 
 
-                <div className="flex items-center pr-1">
+                <Link href="/sign-up" replace onClick={onBack} className="flex items-center pr-1 cursor-pointer">
                     <div className="w-7 h-7 flex items-center justify-center">
+                        {/* Icon for Organisation Details  */}
                         <i>
-                            <img src="/leftArrow.svg" alt="icon" className="w-full h-full" />
+                            <img
+                                src="/leftArrow.svg"
+                                alt="icon"
+                                className="w-full h-full"
+                            />
                         </i>
                     </div>
-                    <Link
-                        href="/sign-up"
-                        className="text-[16px] text-[#515F69] leading-[22px] hover:text-[17px] cursor-pointer"
-                        onClick={onBack}
-                    >
+                    <span className="text-[16px] text-[#515F69] leading-[22px] hover:text-[17px]">
                         {strings.goBack}
-                    </Link>
-                </div>
+                    </span>
+                </Link>
             </div>
         </div>
     );
