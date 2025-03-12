@@ -8,7 +8,7 @@ import Link from "next/link";
 import React, { useEffect } from "react";
 import Select from "react-select";
 import Image from "next/image";
-import SkeletonLoader from "../../../components/SkeletonLoader";
+import SkeletonLoader from "../../../Loader/SkeletonLoader";
 import { fetchCountries } from "../../utils/apiServices";
 
 
@@ -92,7 +92,7 @@ export default function OrganisationDetails({
     console.log("handleSubmit ::", e, formData);
     e.preventDefault();
 
-    // toast.dismiss();
+     toast.dismiss();
 
     if (!formData.organizationName && !formData.organizationEmail && !formData.country && !formData.address) {
       toast.error("All fields are required!");
@@ -150,7 +150,7 @@ export default function OrganisationDetails({
         {/* Form page indicator */}
         <div className="flex items-center justify-center w-[87%]">
           {/* Icon 1 */}
-          <div className="flex items-center space-x-2">
+          <div className="flex items-center space-x-1">
             <div className="w-10 h-10 flex items-center justify-center rounded-full bg-[#285D76] text-white">
               {/* Icon for Organisation Details  */}
               <i >
@@ -165,10 +165,10 @@ export default function OrganisationDetails({
           </div>
 
           {/* Line */}
-          <div className="w-8 md:w-23 md:mr-4 lg:mx-2 xl:w-12 h-[2px] bg-[#285D76]"></div>
+          <div className="w-8 md:w-23 md:mr-4 lg:mx-1 xl:w-12 h-[2px] bg-[#285D76]"></div>
 
           {/* Icon 2  */}
-          <div className="flex items-center pl-2 md:pl-0 space-x-2">
+          <div className="flex items-center pl-2 md:pl-0 space-x-1">
             <div className="w-10 h-10 flex items-center justify-center rounded-full bg-gray-200 text-gray-500">
               <i >
                 <img
@@ -182,10 +182,10 @@ export default function OrganisationDetails({
           </div>
 
           {/* Line */}
-          <div className="w-8 md:w-23 md:mr-4 lg:mx-2 xl:w-12 h-[2px] bg-gray-300"></div>
+          <div className="w-8 md:w-23 md:mr-4 lg:mx-1 xl:w-12 h-[2px] bg-gray-300"></div>
 
           {/* Icon 3  */}
-          <div className="flex items-center pl-2 md:pl-0 space-x-2">
+          <div className="flex items-center pl-2 md:pl-0 space-x-1">
             <div className="w-10 h-10 flex items-center justify-center rounded-full bg-gray-200 text-gray-500">
               <i >
                 <img
@@ -338,10 +338,6 @@ export default function OrganisationDetails({
 
 
       </div>
-
-
-
-
 
     </div>
   );

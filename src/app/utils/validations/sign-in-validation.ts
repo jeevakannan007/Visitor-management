@@ -18,11 +18,11 @@ export default function validateForm(formData: FormData): ValidationResult {
     let errors: ValidationResult["errors"] = {};
     let isValid = true;
   
-    // Organization Name Validation
+    // user Name Validation
     if (!formData.userName) {
         isValid = false;
     } else if (!/^[A-Za-z0-9]+$/.test(formData.userName)) {
-        errors.userName = "Only and spaces are allowed.";
+        errors.userName = "Only letters and digits are allowed.";
         isValid = false;
     }
 

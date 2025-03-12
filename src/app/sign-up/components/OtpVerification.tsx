@@ -3,10 +3,10 @@
 import { useState, useEffect, useRef } from "react";
 import strings from "../../stringFiles/string-signup/otp-verification.json";
 import Link from "next/link";
-
+// import {verifyOTP, resendOtp} from "../../utils/apiServices"
 
 export default function OtpVerification({ onBack }: { onBack: () => void }) {
-    const [loading, setLoading] = useState(false);
+    
     const [email, setEmail] = useState("");
 
 
@@ -42,6 +42,7 @@ export default function OtpVerification({ onBack }: { onBack: () => void }) {
 
     const handleVerify = async () => {
         console.log("Entered OTP:", otp.join(""));
+          //  verifyOTP(otp.join(""))
         localStorage.removeItem("OrganisationFormData");
         localStorage.removeItem("email");
         localStorage.removeItem("userFormData");
@@ -50,7 +51,7 @@ export default function OtpVerification({ onBack }: { onBack: () => void }) {
     const handleResendOTP = () => {
         setResendDisabled(true);
         console.log("Resend OTP clicked");
-
+        // resendOtp
         setTimeout(() => {
             setResendDisabled(false);
         }, 30000); // 30 seconds cooldown
@@ -65,7 +66,7 @@ export default function OtpVerification({ onBack }: { onBack: () => void }) {
                 {/* Form page indicator */}
                 <div className="flex items-center justify-center w-[91%]">
                   {/* Icon 1 */}
-                  <div className="flex items-center space-x-2">
+                  <div className="flex items-center space-x-1">
                     <div className="w-10 h-10 flex items-center justify-center rounded-full bg-[#285D76] text-white">
                       {/* Icon for Organisation Details  */}
                       <i >
@@ -80,10 +81,10 @@ export default function OtpVerification({ onBack }: { onBack: () => void }) {
                   </div>
         
                   {/* Line */}
-                  <div className="w-8 md:w-23 md:mr-4 lg:mx-2 xl:w-12 h-[2px] bg-[#285D76]"></div>
+                  <div className="w-8 md:w-23 md:mr-4 lg:mx-1 xl:w-12 h-[2px] bg-[#285D76]"></div>
         
                   {/* Icon 2  */}
-                  <div className="flex items-center pl-2 md:pl-0 space-x-2">
+                  <div className="flex items-center pl-2 md:pl-0 space-x-1">
                     <div className="w-10 h-10 flex items-center justify-center rounded-full bg-gray-200 text-gray-500">
                       <i >
                         <img
@@ -97,10 +98,10 @@ export default function OtpVerification({ onBack }: { onBack: () => void }) {
                   </div>
         
                   {/* Line */}
-                  <div className="w-8 md:w-23 md:mr-4 lg:mx-2 xl:w-12 h-[2px] bg-gray-300"></div>
+                  <div className="w-8 md:w-23 md:mr-4 lg:mx-1 xl:w-12 h-[2px] bg-gray-300"></div>
         
                   {/* Icon 3  */}
-                  <div className="flex items-center pl-2 md:pl-0 space-x-2">
+                  <div className="flex items-center pl-2 md:pl-0 space-x-1">
                     <div className="w-10 h-10 flex items-center justify-center rounded-full bg-gray-200 text-gray-500">
                       <i >
                         <img

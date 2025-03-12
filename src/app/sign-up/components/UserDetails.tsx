@@ -4,9 +4,9 @@ import { useState, useEffect } from "react";
 import validateForm from "../../utils/validations/user-details-validation";
 import strings from "../../stringFiles/string-signup/user-details.json";
 import Link from "next/link";
-import { signup } from "../../utils/apiServices";
 import { Eye, EyeOff } from "lucide-react";
 import toast from "react-hot-toast";
+import {signup} from "../../utils/apiServices";
 
 
 
@@ -32,7 +32,7 @@ export default function UserDetails({ onNext, onBack }: { onNext: () => void, on
   const [showPassword, setShowPassword] = useState(false);
   const [combinedData, setCombinedData] = useState<any>({});
 
-  const [loading, setLoading] = useState(false);
+ 
 
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -167,7 +167,27 @@ export default function UserDetails({ onNext, onBack }: { onNext: () => void, on
       localStorage.setItem("email", finalMergedData.email);
 
       // ✅ Move to next step
-      onNext();
+      const registrationData = {
+        organization_name: finalMergedData.organizationName,
+        organization_email: finalMergedData.organizationEmail,
+        organization_country: finalMergedData.country,
+        organization_address: finalMergedData.address,
+        employee_first_name: finalMergedData.firstName,
+        employee_last_name: finalMergedData.lastName,
+        employee_email: finalMergedData.email,
+        employee_username: finalMergedData.userName,
+        employee_password: finalMergedData.password,
+      };
+      const response = await signup(registrationData);
+      console.log(response);
+      
+      if(response.data.status_code === 200){
+
+        onNext();
+      }
+      else {
+        toast.error("Error in signup");
+      }
     }
   };
 
@@ -189,7 +209,7 @@ export default function UserDetails({ onNext, onBack }: { onNext: () => void, on
         {/* Form page indicator */}
          <div className="flex items-center justify-center w-[91%]">
                   {/* Icon 1 */}
-                  <div className="flex items-center space-x-2">
+                  <div className="flex items-center space-x-1">
                     <div className="w-10 h-10 flex items-center justify-center rounded-full bg-[#285D76] text-white">
                       {/* Icon for Organisation Details  */}
                       <i >
@@ -204,10 +224,10 @@ export default function UserDetails({ onNext, onBack }: { onNext: () => void, on
                   </div>
         
                   {/* Line */}
-                  <div className="w-8 md:w-23 md:mr-4 lg:mx-2 xl:w-12 h-[2px] bg-[#285D76]"></div>
+                  <div className="w-8 md:w-23 md:mr-4 lg:mx-1 xl:w-12 h-[2px] bg-[#285D76]"></div>
         
                   {/* Icon 2  */}
-                  <div className="flex items-center pl-2 md:pl-0 space-x-2">
+                  <div className="flex items-center pl-2 md:pl-0 space-x-1">
                     <div className="w-10 h-10 flex items-center justify-center rounded-full bg-gray-200 text-gray-500">
                       <i >
                         <img
@@ -221,10 +241,10 @@ export default function UserDetails({ onNext, onBack }: { onNext: () => void, on
                   </div>
         
                   {/* Line */}
-                  <div className="w-8 md:w-23 md:mr-4 lg:mx-2 xl:w-12 h-[2px] bg-gray-300"></div>
+                  <div className="w-8 md:w-23 md:mr-4 lg:mx-1 xl:w-12 h-[2px] bg-gray-300"></div>
         
                   {/* Icon 3  */}
-                  <div className="flex items-center pl-2 md:pl-0 space-x-2">
+                  <div className="flex items-center pl-2 md:pl-0 space-x-1">
                     <div className="w-10 h-10 flex items-center justify-center rounded-full bg-gray-200 text-gray-500">
                       <i >
                         <img

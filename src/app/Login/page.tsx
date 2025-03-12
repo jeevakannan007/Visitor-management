@@ -1,53 +1,53 @@
 "use client";
-import strings from "../stringFiles/login.json";
+import strings from "../stringFiles/string-signin/login.json";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import axios from "axios";
 import { useState } from "react";
 import toast, { Toaster } from "react-hot-toast";
-import styles from "./login.module.css";
-// import validateForm from "../utils/validations/sign-in-validation";
+import { Eye, EyeOff } from "lucide-react";
+import validateForm from "../utils/validations/sign-in-validation";
+import ForgotPassword from "./components/ForgotPassword";
 
 
 export default function Login() {
   const router = useRouter();
 
-  const [formData, setFormData] = useState({
+  const [signInFormData, setSignInFormData] = useState({
     userName: "",
    password: "",
    
   });
 
-  const [errors, setErrors] = useState({
+  const [signInErrors, setSignInErrors] = useState({
    userName: "",
     password: "",
   });
 
-
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
 
 
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value.trim() });
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement >) => {
+    setSignInFormData({ ...signInFormData, [e.target.name]: e.target.value.trim() });
   };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
 
-    if (!formData.userName && !formData.password) {
+    if (!signInFormData.userName && !signInFormData.password) {
       toast.error("All fields are required!");
       return;
     }
 
     let toastErrors = [];
 
-    if (!formData.userName) {
+    if (!signInFormData.userName) {
       toastErrors.push("Organization Name");
     }
 
-    if (!formData.password) {
+    if (!signInFormData.password) {
       toastErrors.push("Organization Email");
     }
  
@@ -57,30 +57,41 @@ export default function Login() {
       return;
     }
 
-    // const validation = validateForm(formData);
-    // setErrors({
-    //  userName: validation.errors.userName|| "",
-    //   password: validation.errors.password || "", 
-    // });
+   // ✅ Now validate the form data
+   const validation = validateForm(signInFormData);
 
-    // if (validation.isValid) {
-    //   console.log("Submitted Data:", formData);
+   // ✅ Immediately use validation.errors (DO NOT WAIT FOR setSignInErrors)
+   const { userName, password } = validation.errors;
 
-    //   try {
-    //     //  API POST request
-    //     const response = await axios.post(
-    //       "https://your-api-url.com/api/organisation", // <-- Replace with your API endpoint
-    //       formData
-    //     );
-    //   } catch (error: any) {
-    //     console.error("Error:", error);
-    //     toast.error(error.response?.data?.message || "Failed to create organisation.");
-    //   } finally {
-    //     setLoading(false);
-    //   }
+   // ✅ Update the errors state for UI reference
+   setSignInErrors({
+     userName: userName || "",
+     password: password || "",
+   });
 
-    //  // router.push("");
-    // }
+   // ✅ Now, use validation.errors directly for toast error message
+   let toastUserInvalids = [];
+
+  
+   if (userName) {
+     toastUserInvalids.push(userName);
+   }
+
+   if (password) {
+     toastUserInvalids.push(password);
+   }
+
+   // ✅ If there are any invalid fields, show the toast
+   if (toastUserInvalids.length > 0) {
+     toast.error(`${toastUserInvalids.join("\n")} \nPlease fill in the correct information!`);
+     return;
+   }
+
+    if (validation.isValid) {
+      console.log("Submitted Data:", signInFormData);
+
+  
+    }
 
   };
 
@@ -150,30 +161,43 @@ export default function Login() {
         {/* Form */}
         <form onSubmit={handleSubmit} className="w-[97%] lg:w-[80%] md:px-10 px-4 py-6 md:py-10 space-y-5">
 
-          <div>
-            <label className={`block text-[14px] ${errors.userName ? "text-[#F24141]" : "text-[#465058]"} h-[20px] font-medium`}>{strings.userName}</label>
+            {/* User name */}
+            <div>
+            <label className={`block text-[14px] text-[#465058] h-[20px] font-medium`}>{strings.userName}<span className="text-[14px] text-[#F24141]">*</span></label>
             <input
               type="text"
-              name="organizationName"
-              className={`w-full rounded-[4px] h-[44px] p-3 border ${errors.userName ? "border-2 border-[#F24141]" : "border-[#5F717B]"} 
-                placeholder:text-[16px]    ${errors.userName ? "placeholder: text-[#F24141]" : "placeholder: text-[#7A8C96]"}`}
+              name="userName"
+              value={signInFormData.userName}
+              autoComplete="off"
+              className={`w-full rounded-[4px] h-[44px] p-3 border-[1px] border-[#5F717B] focus:outline-none`}
               onChange={handleChange}
               placeholder={strings.userNamePlaceholder}
             />
           </div>
 
+
+          {/* Password */}
           <div>
-            <label className={`block text-[14px] ${errors.password ? "text-[#F24141]" : "text-[#465058]"} h-[20px] font-medium`}>{strings.password}</label>
-            <input
-              type="text"
-              name="organizationEmail"
-              className={`w-full rounded-[4px] h-[44px] p-3 border ${errors.password ? "border-2 border-[#F24141]" : "border-[#5F717B]"} 
-                placeholder:text-[16px] ${errors.password ? "placeholder: text-[#F24141]" : "placeholder: text-[#7A8C96]"}`}
-              placeholder={strings.passwordPlaceholder}
-              onChange={handleChange} />
+            <label className={`block text-[14px] text-[#465058]  h-[20px] font-medium`}>{strings.password}<span className="text-[14px] text-[#F24141]">*</span></label>
+            <div className="relative">
+              <input
+                type={showPassword ? "text" : "password"}
+                name="password"
+                value={signInFormData.password}
+                className={`w-full rounded-[4px] h-[44px] p-3 border-[1px] border-[#5F717B] focus:outline-none focus:border-[#5F717B]`}
+                onChange={handleChange}
+                placeholder={strings.passwordPlaceholder}
+              />
+              <div
+                className="absolute top-3 right-3 text-[#5F717B] cursor-pointer"
+                onClick={() => setShowPassword(!showPassword)}
+              >
+                {showPassword ? <Eye size={20} /> : <EyeOff size={20} />}
+              </div>
+            </div>
           </div>
 
-         
+        <ForgotPassword />         
 
           <button
             type="submit"
