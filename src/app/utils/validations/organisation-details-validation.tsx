@@ -1,3 +1,5 @@
+import strings from "../../stringFiles/string-utils/validation.json"
+
 interface FormData {
     organizationName: string;
     organizationEmail: string;
@@ -21,7 +23,7 @@ interface FormData {
     if (!formData.organizationName) {
       isValid = false;
     } else if (!/^[A-Za-z .'-]+$/.test(formData.organizationName)) {
-      errors.organizationName = "For Organisation name only letters, dots, hyphens, and apostrophes are allowed.";
+      errors.organizationName = strings.organisationNameMessage;
       isValid = false;
     }
   
@@ -29,7 +31,7 @@ interface FormData {
     if (!formData.organizationEmail) {
       isValid = false;
     } else if (!/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(formData.organizationEmail)) {
-      errors.organizationEmail = "Invalid organisation email format.";
+      errors.organizationEmail = strings.organisationEmailMessage;
       isValid = false;
     }
   
@@ -38,7 +40,7 @@ interface FormData {
     if (!formData.address) {
       isValid = false;
     } else if (!/^[A-Za-z0-9 ,._/-]+$/.test(formData.address)) {
-      errors.address = "for address only letters, numbers, and ,./- are allowed.";
+      errors.address = strings.organisationAddressMessage;
       isValid = false;
     }
   

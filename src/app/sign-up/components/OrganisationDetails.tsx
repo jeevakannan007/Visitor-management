@@ -42,6 +42,7 @@ export default function OrganisationDetails({
 
   const [countries, setCountries] = useState([]);
   const [selectedCountry, setSelectedCountry] = useState("");
+  const [loading, setLoading] = useState(true);
 
 
 
@@ -54,6 +55,7 @@ export default function OrganisationDetails({
     const countryData = await fetchCountries();
     setCountries(countryData);
     setIsLoading(false);  // ✅ Hide Loader once loaded
+    setLoading(false);
   };
 
 
@@ -73,26 +75,30 @@ export default function OrganisationDetails({
     return <SkeletonLoader />
   }
 
+  if (loading) {
+    return <SkeletonLoader />;
+  }
+
   // Handle country selection
   const handleSelectChange = (selectedOption: any) => {
     setSelectedCountry(selectedOption);
-    console.log("selectedOption ::", selectedOption);
+
     setFormData((prevFormData) => ({ ...prevFormData, country: selectedOption.value }));
   };
 
 
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    console.log("handleChange ::", e.target);
-    setFormData({ ...formData, [e.target.name]: e.target.value.trim() });
+
+    setFormData({ ...formData, [e.target.name]: e.target.value.trimStart() });
   };
 
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    console.log("handleSubmit ::", e, formData);
+
     e.preventDefault();
 
-     toast.dismiss();
+    toast.dismiss();
 
     if (!formData.organizationName && !formData.organizationEmail && !formData.country && !formData.address) {
       toast.error("All fields are required!");
@@ -101,13 +107,13 @@ export default function OrganisationDetails({
 
     let toastErrors = [];
 
-    if (!formData.organizationName) toastErrors.push("Organization Name");
-    if (!formData.organizationEmail) toastErrors.push("Organization Email");
-    if (!formData.country) toastErrors.push("Organization Country");
-    if (!formData.address) toastErrors.push("Organization Address");
+    if (!formData.organizationName) toastErrors.push(strings.organisationNameField);
+    if (!formData.organizationEmail) toastErrors.push(strings.organisationEmailField);
+    if (!formData.country) toastErrors.push(strings.organisationCountryField);
+    if (!formData.address) toastErrors.push(strings.organisationAddressField);
 
     if (toastErrors.length > 0) {
-      toast.error(`${toastErrors.join("\n")} field(s) are required!`);
+      toast.error(`${toastErrors.join("\n")} ${strings.requiredFieldsMessage}`);
       return;
     }
 
@@ -129,12 +135,12 @@ export default function OrganisationDetails({
     if (address) toastInvalids.push(address);
 
     if (toastInvalids.length > 0) {
-      toast.error(`${toastInvalids.join("\n")} \nplease fill in the correct information!`);
+      toast.error(`${toastInvalids.join("\n")}\n${strings["Invalid fields"]}`);
       return;
     }
 
     if (validation.isValid) {
-      console.log("Submitted Data:", formData);
+
       localStorage.setItem("OrganisationFormData", JSON.stringify(formData));
       onNext();
     }
@@ -145,10 +151,10 @@ export default function OrganisationDetails({
     <div className="flex flex-col md:flex-row w-full h-full items-center justify-center ">
 
       {/* Right Side Form */}
-      <div className="w-[100%]  h-[100%] flex flex-col items-center justify-center xl:pr-8">
+      <div className="w-[100%]  h-[100%] flex flex-col items-center justify-center pt-4 xl:pr-8">
 
         {/* Form page indicator */}
-        <div className="flex items-center justify-center w-[87%]">
+        <div className="flex items-center justify-center w-[91%]">
           {/* Icon 1 */}
           <div className="flex items-center space-x-1">
             <div className="w-10 h-10 flex items-center justify-center rounded-full bg-[#285D76] text-white">
@@ -161,11 +167,11 @@ export default function OrganisationDetails({
                 />
               </i>
             </div>
-            <span className="font-medium hidden text-[14px] xl:block">{strings.organisationDetails}</span>
+            <span className="font-medium hidden xl:block text-[14px]">{strings.organisationDetails}</span>
           </div>
 
           {/* Line */}
-          <div className="w-8 md:w-23 md:mr-4 lg:mx-1 xl:w-12 h-[2px] bg-[#285D76]"></div>
+          <div className="w-35 sm:w-45 md:w-28 md:mr-4 lg:mx-1 xl:w-12 h-[2px] bg-[#285D76]"></div>
 
           {/* Icon 2  */}
           <div className="flex items-center pl-2 md:pl-0 space-x-1">
@@ -178,11 +184,11 @@ export default function OrganisationDetails({
                 />
               </i>
             </div>
-            <span className="text-gray-500 hidden text-[14px] xl:block">{strings.userDetails}</span>
+            <span className="text-gray-500 hidden xl:block text-[14px]">{strings.userDetails}</span>
           </div>
 
           {/* Line */}
-          <div className="w-8 md:w-23 md:mr-4 lg:mx-1 xl:w-12 h-[2px] bg-gray-300"></div>
+          <div className="w-35 sm:w-45 md:w-28 md:mr-4 lg:mx-1 xl:w-12 h-[2px] bg-gray-600"></div>
 
           {/* Icon 3  */}
           <div className="flex items-center pl-2 md:pl-0 space-x-1">
@@ -206,7 +212,7 @@ export default function OrganisationDetails({
 
         {/* Form */}
         <form
-          onSubmit={handleSubmit} className="w-[95%] lg:w-[80%] md:px-10 px-4 py-4 md:py-10 space-y-5" >
+          onSubmit={handleSubmit} className="w-[85%] lg:w-[80%]  px-2  py-4 xl:px-1 md:py-10 space-y-5" >
 
           <div>
             <label className={`block text-[14px] text-[#465058] h-[20px] font-medium`}>{strings.name}<span className="text-[14px] text-[#F24141]">*</span></label>
@@ -246,7 +252,7 @@ export default function OrganisationDetails({
 
             <div className="relative">
               {/*  React-Select with Search */}
-              <Select
+              {/* <Select
                 options={countries}
                 value={selectedCountry}
                 onChange={handleSelectChange}
@@ -285,7 +291,7 @@ export default function OrganisationDetails({
                   }),
                   placeholder: (base) => ({
                     ...base,
-                    color: "#7A8C96",
+                    color: "#515F69", // Updated placeholder text color
                     fontSize: "16px",
                   }),
                   input: (base) => ({
@@ -294,8 +300,8 @@ export default function OrganisationDetails({
                   }),
                   option: (base, { isFocused }) => ({
                     ...base,
-                    backgroundColor: isFocused ? "#e5f6fd" : "white",
-                    color: "#000",
+                    backgroundColor: isFocused ? "red" : "blue",
+                    color: "#465058", // Updated option text color
                     cursor: "pointer",
                   }),
                   menu: (base) => ({
@@ -305,7 +311,63 @@ export default function OrganisationDetails({
                     borderRadius: "4px",
                   }),
                 }}
+              /> */}
+              <Select
+                options={countries}
+                value={selectedCountry}
+                onChange={handleSelectChange}
+                placeholder={selectedCountry !== "" ? selectedCountry : "Search by country name"}
+                isSearchable
+                formatOptionLabel={(e: any) => (
+                  <div className="flex items-center gap-2">
+                    <Image src={e.flag} alt={e.label} width={20} height={15} className="rounded-sm" />
+                    {e.label}
+                  </div>
+                )}
+                classNamePrefix="custom-select"
+                className="w-full rounded-[4px] text-[16px] text-[#7A8C96] h-[44px] 
+    focus:ring-2 focus:ring-[#5F717B] transition-all outline-none cursor-pointer"
+                styles={{
+                  control: (base) => ({
+                    ...base,
+                    borderColor: "#5F717B",
+                    borderRadius: "4px",
+                    height: "44px",
+                    fontSize: "16px",
+                    paddingLeft: "2px",
+                    paddingRight: "8px",
+                    boxShadow: "none",
+                    backgroundColor: "white",
+                    "&:hover": {
+                      borderColor: "#5F717B",
+                    },
+                  }),
+                  placeholder: (base) => ({
+                    ...base,
+                    color: "#515F69",
+                    fontSize: "16px",
+                  }),
+                  input: (base) => ({
+                    ...base,
+                    color: "#333",
+                  }),
+                  menu: (base) => ({
+                    ...base,
+                    maxHeight: "220px",
+                    overflow: "hidden",
+                    borderRadius: "4px",
+                  }),
+                  option: (base, { isFocused, isSelected }) => ({
+                    ...base,
+                    backgroundColor: isSelected
+                      ? "#5F717B !important"
+                      : isFocused
+                      ? "#E0E7EC !important"
+                      : "white !important",
+                  })
+                }}
               />
+
             </div>
 
           </div>

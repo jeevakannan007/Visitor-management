@@ -58,13 +58,13 @@ export default function OtpVerification({ onBack }: { onBack: () => void }) {
     };
 
     return (
-        <div className="flex flex-col md:flex-row w-full min-h-screen items-center justify-center">
+        <div className="flex flex-col md:flex-row w-full h-full items-center justify-center">
 
             {/* Right Side Form */}
             <div className="w-[100%] h-[100%] flex flex-col items-center justify-center">
 
                 {/* Form page indicator */}
-                <div className="flex items-center justify-center w-[91%]">
+                <div className="flex items-center justify-center">
                   {/* Icon 1 */}
                   <div className="flex items-center space-x-1">
                     <div className="w-10 h-10 flex items-center justify-center rounded-full bg-[#285D76] text-white">
@@ -77,15 +77,15 @@ export default function OtpVerification({ onBack }: { onBack: () => void }) {
                         />
                       </i>
                     </div>
-                    <span className="font-medium hidden xl:block text-[14px]">{strings.organisationDetails}</span>
+                    {/* <span className="font-medium hidden xl:block text-[14px]">{strings.organisationDetails}</span> */}
                   </div>
         
                   {/* Line */}
-                  <div className="w-8 md:w-23 md:mr-4 lg:mx-1 xl:w-12 h-[2px] bg-[#285D76]"></div>
+                  <div className="w-28 md:w-25 mx-1  h-[2px] bg-[#285D76]"></div>
         
                   {/* Icon 2  */}
                   <div className="flex items-center pl-2 md:pl-0 space-x-1">
-                    <div className="w-10 h-10 flex items-center justify-center rounded-full bg-gray-200 text-gray-500">
+                    <div className="w-10 h-10 flex items-center justify-center rounded-full bg-[#285D76] text-gray-500">
                       <i >
                         <img
                           src="/activeUser.svg"
@@ -94,15 +94,15 @@ export default function OtpVerification({ onBack }: { onBack: () => void }) {
                         />
                       </i>
                     </div>
-                    <span className="text-gray-500 hidden xl:block text-[14px]">{strings.userDetails}</span>
+                    {/* <span className="text-gray-500 hidden xl:block text-[14px]">{strings.userDetails}</span> */}
                   </div>
         
                   {/* Line */}
-                  <div className="w-8 md:w-23 md:mr-4 lg:mx-1 xl:w-12 h-[2px] bg-gray-300"></div>
+                  <div className="w-28 md:w-25 mx-1  h-[2px] bg-[#285D76]"></div>
         
                   {/* Icon 3  */}
                   <div className="flex items-center pl-2 md:pl-0 space-x-1">
-                    <div className="w-10 h-10 flex items-center justify-center rounded-full bg-gray-200 text-gray-500">
+                    <div className="w-10 h-10 flex items-center justify-center rounded-full bg-[#285D76] text-gray-500">
                       <i >
                         <img
                           src="/activeVerify.svg"
@@ -111,7 +111,7 @@ export default function OtpVerification({ onBack }: { onBack: () => void }) {
                         />
                       </i>
                     </div>
-                    <span className="text-gray-500 hidden xl:block text-[14px]">{strings.verification}</span>
+                    {/* <span className="text-gray-500 hidden xl:block text-[14px]">{strings.verification}</span> */}
                   </div>
                   </div>
 
@@ -142,7 +142,7 @@ export default function OtpVerification({ onBack }: { onBack: () => void }) {
                                 value={digit}
                                 onChange={(e) => handleChange(index, e.target.value)}
                                 onKeyDown={(e) => handleKeyDown(index, e)}
-                                className="w-12 h-12 text-center text-xl border border-gray-400 rounded focus:outline-none focus:ring-2 focus:ring-[#285D76]"
+                                className="w-12 h-12 text-center text-xl border border-gray-400 rounded focus:outline-none "
                                 maxLength={1}
                             />
                         ))}

@@ -7,10 +7,17 @@ import Link from "next/link";
 import { Eye, EyeOff } from "lucide-react";
 import toast from "react-hot-toast";
 import {signup} from "../../utils/apiServices";
+import SkeletonLoader from "../../../Loader/SkeletonLoader";
 
 
+interface UserDetailsProps {
+  onNext: () => void;
+  onBack: () => void ;
+  setIsLoading: (isLoading: boolean) => void;
+}
 
-export default function UserDetails({ onNext, onBack }: { onNext: () => void, onBack: () => void }) {
+
+export default function UserDetails({ onNext, onBack , setIsLoading}: UserDetailsProps) {
 
 
   const [userFormData, setUserFormData] = useState({
@@ -31,17 +38,20 @@ export default function UserDetails({ onNext, onBack }: { onNext: () => void, on
 
   const [showPassword, setShowPassword] = useState(false);
   const [combinedData, setCombinedData] = useState<any>({});
+  const [loading, setLoading] = useState(false);
 
  
 
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setUserFormData({ ...userFormData, [e.target.name]: e.target.value.trim() });
+    setUserFormData({ ...userFormData, [e.target.name]: e.target.value.trimStart() });
   };
 
   // step 1: load the form data
   useEffect(() => {
-    const organisationData = localStorage.getItem("formData");
+    const organisationData = localStorage.getItem("OrganisationFormData");
+  
+    
     if (organisationData) {
       const parsedData = JSON.parse(organisationData);
 
@@ -53,21 +63,29 @@ export default function UserDetails({ onNext, onBack }: { onNext: () => void, on
 
       // ✅ Step 3: Set the Merged Data in State
       setCombinedData(mergedData);
+  
+      
     }
   }, []);
 
   useEffect(() => {
     const storedData = localStorage.getItem("userFormData");
     if (storedData) {
-      console.log(storedData);
+
       setUserFormData(JSON.parse(storedData));
     }
   }, []);
 
 
+  if(loading) {
+    return <SkeletonLoader />;
+  }
+
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     toast.dismiss();
+
+   
 
     // ✅ Check if all fields are empty
     if (
@@ -76,31 +94,31 @@ export default function UserDetails({ onNext, onBack }: { onNext: () => void, on
       (!userFormData.userName) &&
       (!userFormData.password)
     ) {
-      toast.error("All fields are required!");
+      toast.error(strings.allFields);
       return;
     }
 
     let toastErrors = [];
 
     if (!userFormData.firstName) {
-      toastErrors.push("First Name");
+      toastErrors.push(strings.firstName);
     }
 
     if (!userFormData.email) {
-      toastErrors.push("Email");
+      toastErrors.push(strings.email);
     }
 
     if (!userFormData.userName) {
-      toastErrors.push("User Name");
+      toastErrors.push(strings.userName);
     }
 
     if (!userFormData.password) {
-      toastErrors.push("Password");
+      toastErrors.push(strings.password);
     }
 
     // ✅ If any field is missing, show a toast
     if (toastErrors.length > 0) {
-      toast.error(`${toastErrors.join(", ")} field(s) are required!`);
+      toast.error(`${toastErrors.join(", ")} ${strings.requiredFieldsMessage}`);
       return;
     }
 
@@ -144,24 +162,25 @@ export default function UserDetails({ onNext, onBack }: { onNext: () => void, on
 
     // ✅ If there are any invalid fields, show the toast
     if (toastUserInvalids.length > 0) {
-      toast.error(`${toastUserInvalids.join("\n")} \nPlease fill in the correct information!`);
+      toast.error(`${toastUserInvalids.join("\n")}\n${strings["Invalid fields"]}`);
       return;
     }
 
     // ✅ If the form is valid, proceed to API call
     if (validation.isValid) {
-      console.log("Submitted Data:", userFormData);
+
 
       // ✅ Save data to local storage
       localStorage.setItem("userFormData", JSON.stringify(userFormData));
-
+      
+      
       // ✅ Merge the data
       const finalMergedData = {
         ...combinedData,
         ...userFormData,
       };
 
-      console.log("After Merging", finalMergedData);
+      
 
       // ✅ Store email for the next step
       localStorage.setItem("email", finalMergedData.email);
@@ -178,16 +197,20 @@ export default function UserDetails({ onNext, onBack }: { onNext: () => void, on
         employee_username: finalMergedData.userName,
         employee_password: finalMergedData.password,
       };
-      const response = await signup(registrationData);
-      console.log(response);
+      // setLoading(true);
+      // setIsLoading(true);
+      // const response = await signup(registrationData);
+
       
-      if(response.data.status_code === 200){
+      // if(response.status_code === 200){
 
         onNext();
-      }
-      else {
-        toast.error("Error in signup");
-      }
+      // // }
+      // // else {
+      // //   toast.error("Error in signup");
+      // // }
+      // setLoading(false);
+      // setIsLoading(false);
     }
   };
 
@@ -224,11 +247,11 @@ export default function UserDetails({ onNext, onBack }: { onNext: () => void, on
                   </div>
         
                   {/* Line */}
-                  <div className="w-8 md:w-23 md:mr-4 lg:mx-1 xl:w-12 h-[2px] bg-[#285D76]"></div>
+                  <div className="w-35 sm:w-45 md:w-28 md:mr-4 lg:mx-1 xl:w-12 h-[2px] bg-[#285D76]"></div>
         
                   {/* Icon 2  */}
                   <div className="flex items-center pl-2 md:pl-0 space-x-1">
-                    <div className="w-10 h-10 flex items-center justify-center rounded-full bg-gray-200 text-gray-500">
+                    <div className="w-10 h-10 flex items-center justify-center rounded-full bg-[#285D76] text-gray-500">
                       <i >
                         <img
                           src="/activeUser.svg"
@@ -237,11 +260,11 @@ export default function UserDetails({ onNext, onBack }: { onNext: () => void, on
                         />
                       </i>
                     </div>
-                    <span className="text-gray-500 hidden xl:block text-[14px]">{strings.userDetails}</span>
+                    <span className=" hidden xl:block text-[14px]">{strings.userDetails}</span>
                   </div>
         
                   {/* Line */}
-                  <div className="w-8 md:w-23 md:mr-4 lg:mx-1 xl:w-12 h-[2px] bg-gray-300"></div>
+                  <div className="w-35 sm:w-45 md:w-28 md:mr-4 lg:mx-1 xl:w-12 h-[2px] bg-[#285D76]"></div>
         
                   {/* Icon 3  */}
                   <div className="flex items-center pl-2 md:pl-0 space-x-1">
@@ -260,7 +283,7 @@ export default function UserDetails({ onNext, onBack }: { onNext: () => void, on
 
 
         {/* Form - Title */}
-        <h2 className="text-[18px] lg:text-[26px] font-semibold leading-[54px] mt-4 lg:mt-6  text-center font-['Open_Sans']">
+        <h2 className="text-[24px] lg:text-[26px] font-semibold leading-[54px] mt-4 md:mt-8  text-center font-['Open_Sans']">
           {strings.userDetails}
         </h2>
 
@@ -269,7 +292,7 @@ export default function UserDetails({ onNext, onBack }: { onNext: () => void, on
 
 
         {/* Form */}
-        <form onSubmit={handleSubmit} className="w-[97%] lg:w-[80%] md:px-10 px-4 py-3 md:py-10 space-y-5">
+        <form onSubmit={handleSubmit} className="w-[85%] lg:w-[80%]  px-2  py-4 xl:px-1 md:py-10 space-y-5">
 
           <div className="flex flex-row justify-between gap-8 items-center">
             {/* First name */}
@@ -339,6 +362,7 @@ export default function UserDetails({ onNext, onBack }: { onNext: () => void, on
               <input
                 type={showPassword ? "text" : "password"}
                 name="password"
+                autoComplete="off"
                 value={userFormData.password}
                 className={`w-full rounded-[4px] h-[44px] p-3 border-[1px] border-[#5F717B] focus:outline-none focus:border-[#5F717B]`}
                 onChange={handleChange}

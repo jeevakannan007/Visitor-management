@@ -17,5 +17,8 @@
     "goBack": "Go back",
     "signInDescription": "Already have an account? ",
     "signIn": "Sign In",
-    "next": "Next"
+    "next": "Next",
+    "allFields": "All fields are required!",
+    "requiredFieldsMessage": "field(s) are required!",
+    "Invalid fields": "Please fill in the correct information!"
 }

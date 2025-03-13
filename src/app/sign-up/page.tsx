@@ -11,11 +11,7 @@ export default function SignUp() {
   const [step, setStep] = useState<number>(1);
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      localStorage.clear(); // Clears local storage on reload
-    }
-  }, []);
+ 
 
   const handleNext = () => {
     setStep((prev) => prev + 1);
@@ -34,7 +30,7 @@ export default function SignUp() {
         {/* ✅ Left Side Image with Skeleton Loader */}
        
           {/* Show Skeleton Loader Until API is Loaded */}
-          {step === 1 && isLoading ? (
+          {(step === 1 || step === 2) && isLoading ? (
             
             <ContentLoader
               speed={2}
@@ -69,7 +65,7 @@ export default function SignUp() {
       
 
         {/* Mobile Image */}
-        {step === 1 && isLoading ? (
+        {(step === 1 || step === 2) && isLoading ? (
           <div className="w-full block md:hidden text-center">
             <ContentLoader
               speed={2}
@@ -94,9 +90,7 @@ export default function SignUp() {
           <h2 className="font-['Open_Sans'] text-[36px] mt-2 mb-1 font-bold">
             {strings.signup}
           </h2>
-          <p className="font-['Open_Sans'] text-[16px] font-extralight px-4 mb-7">
-            {strings.subTitle}
-          </p>
+        
         </div>)}
       </div>
 
@@ -105,7 +99,7 @@ export default function SignUp() {
         {step === 1 && (
           <OrganisationDetails onNext={handleNext} setIsLoading={setIsLoading} />
         )}
-        {step === 2 && <UserDetails onNext={handleNext} onBack={handleBack} />}
+        {step === 2 && <UserDetails onNext={handleNext} onBack={handleBack} setIsLoading={setIsLoading}/>}
         {step === 3 && <OtpVerification onBack={handleBack} />}
       </div>
     </div>

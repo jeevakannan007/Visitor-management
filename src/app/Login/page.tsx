@@ -9,6 +9,7 @@ import validateForm from "../utils/validations/sign-in-validation";
 import ForgotPassword from "./components/ForgotPassword";
 
 
+
 export default function Login() {
   const router = useRouter();
 
@@ -37,23 +38,23 @@ export default function Login() {
 
 
     if (!signInFormData.userName && !signInFormData.password) {
-      toast.error("All fields are required!");
+      toast.error(strings.allFields);
       return;
     }
 
     let toastErrors = [];
 
     if (!signInFormData.userName) {
-      toastErrors.push("Organization Name");
+      toastErrors.push(strings.userNameField);
     }
 
     if (!signInFormData.password) {
-      toastErrors.push("Organization Email");
+      toastErrors.push(strings.passwordField);
     }
  
 
     if (toastErrors.length > 0) {
-      toast.error(`${toastErrors.join(", ")} field(s) are required!`);
+      toast.error(`${toastErrors.join(", ")} ${strings.requiredFieldsMessage}`);
       return;
     }
 
@@ -83,14 +84,12 @@ export default function Login() {
 
    // ✅ If there are any invalid fields, show the toast
    if (toastUserInvalids.length > 0) {
-     toast.error(`${toastUserInvalids.join("\n")} \nPlease fill in the correct information!`);
+     toast.error(`${toastUserInvalids.join("\n")}\n${strings["Invalid fields"]}`);
      return;
    }
 
     if (validation.isValid) {
       console.log("Submitted Data:", signInFormData);
-
-  
     }
 
   };
@@ -106,7 +105,7 @@ export default function Login() {
 
 
         {/* Laptop Image -  */}
-        <div className=" hidden md:block relative rounded-lg p-5 h-screen ">
+        <div className=" hidden md:block relative rounded-lg py-5 pl-5 h-screen ">
           
           <img
             src="/laptopBanner.png"
@@ -130,36 +129,33 @@ export default function Login() {
 
         </div>
 
-        {/* Mobile Image  */}
-        <div className="w-full block md:hidden text-center">
-
-          <img
-            src="/mobileBanner.svg"
-            alt="Mobile View"
-            className="w-[15%] mx-auto mt-[60px]"
-          />
-
-          <h2 className="font-['Open_Sans'] text-[36px]  mt-2 mb-1 font-bold">
-            {strings.signIn}
-          </h2>
-
-        </div>
-
 
       </div>
 
       {/* Right Side Form */}
       <div className="w-[100%] md:w-1/2 h-[100%] flex flex-col items-center justify-center">
 
-       
+      <div className="w-full block text-center">
+
+          <img
+            src="/mobileBanner.svg"
+            alt="Mobile View"
+            className="w-22 mx-auto mt-[20px]"
+          />
+
+        </div>
        
         {/* Form - Title */}
-        <h2 className="text-[18px] lg:text-[26px] font-semibold leading-[54px] mt-4 lg:mt-12  text-center font-['Open_Sans']">
+        <h2 className="text-[22px] lg:text-[26px] font-semibold leading-[54px] mt-4 lg:mt-6  text-center font-['Open_Sans']">
           {strings.signIn}
         </h2>
+        {/* Form - subTitle for mobile */}
+        <p className="font-['Open_Sans'] text-[16px] block md:hidden font-extralight px-4 mb-7">
+            {strings.subTitle}
+          </p>
 
         {/* Form */}
-        <form onSubmit={handleSubmit} className="w-[97%] lg:w-[80%] md:px-10 px-4 py-6 md:py-10 space-y-5">
+        <form onSubmit={handleSubmit} className="w-[97%] lg:w-[90%] md:px-10 px-4 py-6 md:py-10 space-y-2 flex flex-col jusify-end">
 
             {/* User name */}
             <div>
@@ -169,7 +165,7 @@ export default function Login() {
               name="userName"
               value={signInFormData.userName}
               autoComplete="off"
-              className={`w-full rounded-[4px] h-[44px] p-3 border-[1px] border-[#5F717B] focus:outline-none`}
+              className={`w-full rounded-[4px] h-[44px] mt-1 p-3 border-[1px] border-[#5F717B] focus:outline-none mb-3`}
               onChange={handleChange}
               placeholder={strings.userNamePlaceholder}
             />
@@ -183,8 +179,9 @@ export default function Login() {
               <input
                 type={showPassword ? "text" : "password"}
                 name="password"
+                autoComplete="off"
                 value={signInFormData.password}
-                className={`w-full rounded-[4px] h-[44px] p-3 border-[1px] border-[#5F717B] focus:outline-none focus:border-[#5F717B]`}
+                className={`w-full rounded-[4px] h-[44px] mt-1 p-3 border-[1px] border-[#5F717B] focus:outline-none focus:border-[#5F717B]`}
                 onChange={handleChange}
                 placeholder={strings.passwordPlaceholder}
               />
@@ -202,12 +199,12 @@ export default function Login() {
           <button
             type="submit"
             className="w-full primary-btn text-white p-2 mt-4 text-[#F4F6F7] text-[20px] rounded hover:opacity-90 active:translate-y-1 cursor-pointer">
-            {strings.next}
+            {strings.signIn}
           </button>
         </form>
 
         <p className="text-center text-[16px] text-[#515F69] leading-[22px] my-4">{strings["don'tHaveAccount"]}
-          <Link href="/sign-up" className="text-[16px] underline text-[#515F69] leading-[22px] hover:text-[17px] cursor-pointer" >{strings.signUp}</Link>
+          <Link href="/sign-up" className="text-[16px] underline text-[#285D76] leading-[22px] hover:text-[17px] cursor-pointer" >{strings.signUp}</Link>
 
         </p>
 

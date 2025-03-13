@@ -10,13 +10,19 @@ const apiInstance = axios.create({
 export const signup = async (registrationData: any) => {
  
   try {
-    const response = await apiInstance.post(`/registration`,{
-      headers:{
-        'Access-Contol-Allow-Origin': '*',
-        'Content-Type': 'application/json'
-      }
-    },registrationData);
-    console.log('::res:::--->',response);
+    // const response = await apiInstance.post(`/registration`,{
+    //   headers:{
+    //     'Access-Contol-Allow-Origin': 'http://localhost:3000',
+    //     'Content-Type': 'application/json'
+    //   }
+    // },registrationData);
+    // console.log('::res:::--->',response);
+    console.log(registrationData)
+    const response = await axios.post(`${API_BASE_URL}/registration/`, 
+      registrationData
+    );
+    console.log(response.data );
+    
     return response.data;
   } catch (error: any) {
     throw new Error(error.response?.data?.message || "Something went wrong!");

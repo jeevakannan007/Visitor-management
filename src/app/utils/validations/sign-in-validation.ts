@@ -1,3 +1,5 @@
+import strings from "../../stringFiles/string-utils/validation.json"
+
 interface FormData {
    
     userName: string;
@@ -21,14 +23,14 @@ export default function validateForm(formData: FormData): ValidationResult {
     // user Name Validation
     if (!formData.userName) {
         isValid = false;
-    } else if (!/^[A-Za-z0-9]+$/.test(formData.userName)) {
-        errors.userName = "Only letters and digits are allowed.";
+    } else if ((!/^[A-Za-z0-9]+$/.test(formData.userName)) && (!/^[A-Za-z0-9]+$/.test(formData.userName))) {
+        errors.userName = strings["userName/EmailMessage"];
         isValid = false;
     }
 
     // password
     if (!((/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).{8,}$/).test(formData.password))) {
-        errors.password = "Invalid pasword format.";
+        errors.password = strings.userPasswordMessage;
        isValid = false;
    }
     return { errors, isValid };

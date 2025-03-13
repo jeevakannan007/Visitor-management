@@ -15,5 +15,12 @@
     "signInDescription": "Already have an account? ",
     "signIn": "Sign In",
     "onLoadingCountries": "Loading countries...",
-    "next": "Next"
+    "next": "Next",
+    "allFields": "All fields are required!",
+    "organisationNameField": "Organisation Name",
+    "organisationEmailField": "Organization Email",
+    "organisationCountryField": "Organization Country",
+    "organisationAddressField": "Organization Address",
+    "requiredFieldsMessage": "field(s) are required!",
+    "Invalid fields": "Please fill in the correct information!"
 }
