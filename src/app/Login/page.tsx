@@ -15,12 +15,12 @@ export default function Login() {
 
   const [signInFormData, setSignInFormData] = useState({
     userName: "",
-   password: "",
-   
+    password: "",
+
   });
 
   const [signInErrors, setSignInErrors] = useState({
-   userName: "",
+    userName: "",
     password: "",
   });
 
@@ -29,7 +29,7 @@ export default function Login() {
 
 
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement >) => {
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setSignInFormData({ ...signInFormData, [e.target.name]: e.target.value.trim() });
   };
 
@@ -51,42 +51,42 @@ export default function Login() {
     if (!signInFormData.password) {
       toastErrors.push(strings.passwordField);
     }
- 
+
 
     if (toastErrors.length > 0) {
       toast.error(`${toastErrors.join(", ")} ${strings.requiredFieldsMessage}`);
       return;
     }
 
-   // ✅ Now validate the form data
-   const validation = validateForm(signInFormData);
+    // ✅ Now validate the form data
+    const validation = validateForm(signInFormData);
 
-   // ✅ Immediately use validation.errors (DO NOT WAIT FOR setSignInErrors)
-   const { userName, password } = validation.errors;
+    // ✅ Immediately use validation.errors (DO NOT WAIT FOR setSignInErrors)
+    const { userName, password } = validation.errors;
 
-   // ✅ Update the errors state for UI reference
-   setSignInErrors({
-     userName: userName || "",
-     password: password || "",
-   });
+    // ✅ Update the errors state for UI reference
+    setSignInErrors({
+      userName: userName || "",
+      password: password || "",
+    });
 
-   // ✅ Now, use validation.errors directly for toast error message
-   let toastUserInvalids = [];
+    // ✅ Now, use validation.errors directly for toast error message
+    let toastUserInvalids = [];
 
-  
-   if (userName) {
-     toastUserInvalids.push(userName);
-   }
 
-   if (password) {
-     toastUserInvalids.push(password);
-   }
+    if (userName) {
+      toastUserInvalids.push(userName);
+    }
 
-   // ✅ If there are any invalid fields, show the toast
-   if (toastUserInvalids.length > 0) {
-     toast.error(`${toastUserInvalids.join("\n")}\n${strings["Invalid fields"]}`);
-     return;
-   }
+    if (password) {
+      toastUserInvalids.push(password);
+    }
+
+    // ✅ If there are any invalid fields, show the toast
+    if (toastUserInvalids.length > 0) {
+      toast.error(`${toastUserInvalids.join("\n")}\n${strings["Invalid fields"]}`);
+      return;
+    }
 
     if (validation.isValid) {
       console.log("Submitted Data:", signInFormData);
@@ -106,7 +106,7 @@ export default function Login() {
 
         {/* Laptop Image -  */}
         <div className=" hidden md:block relative rounded-lg py-5 pl-5 h-screen ">
-          
+
           <img
             src="/laptopBanner.png"
             alt="Signup"
@@ -135,7 +135,7 @@ export default function Login() {
       {/* Right Side Form */}
       <div className="w-[100%] md:w-1/2 h-[100%] flex flex-col items-center justify-center">
 
-      <div className="w-full block text-center">
+        <div className="w-full block text-center">
 
           <img
             src="/mobileBanner.svg"
@@ -144,21 +144,21 @@ export default function Login() {
           />
 
         </div>
-       
+
         {/* Form - Title */}
         <h2 className="text-[22px] lg:text-[26px] font-semibold leading-[54px] mt-4 lg:mt-6  text-center font-['Open_Sans']">
           {strings.signIn}
         </h2>
         {/* Form - subTitle for mobile */}
         <p className="font-['Open_Sans'] text-[16px] block md:hidden font-extralight px-4 mb-7">
-            {strings.subTitle}
-          </p>
+          {strings.subTitle}
+        </p>
 
         {/* Form */}
         <form onSubmit={handleSubmit} className="w-[97%] lg:w-[90%] md:px-10 px-4 py-6 md:py-10 space-y-2 flex flex-col jusify-end">
 
-            {/* User name */}
-            <div>
+          {/* User name */}
+          <div>
             <label className={`block text-[14px] text-[#465058] h-[20px] font-medium`}>{strings.userName}<span className="text-[14px] text-[#F24141]">*</span></label>
             <input
               type="text"
@@ -194,7 +194,7 @@ export default function Login() {
             </div>
           </div>
 
-        <ForgotPassword />         
+          <ForgotPassword />
 
           <button
             type="submit"

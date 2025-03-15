@@ -1,7 +1,7 @@
 import strings from "../../stringFiles/string-utils/validation.json"
 
 interface FormData {
-   
+
     userName: string;
     password: string;
 }
@@ -19,7 +19,7 @@ interface ValidationResult {
 export default function validateForm(formData: FormData): ValidationResult {
     let errors: ValidationResult["errors"] = {};
     let isValid = true;
-  
+
     // user Name Validation
     if (!formData.userName) {
         isValid = false;
@@ -31,8 +31,7 @@ export default function validateForm(formData: FormData): ValidationResult {
     // password
     if (!((/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).{8,}$/).test(formData.password))) {
         errors.password = strings.userPasswordMessage;
-       isValid = false;
-   }
+        isValid = false;
+    }
     return { errors, isValid };
-  }
-  
+}

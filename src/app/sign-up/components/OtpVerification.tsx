@@ -6,7 +6,7 @@ import Link from "next/link";
 // import {verifyOTP, resendOtp} from "../../utils/apiServices"
 
 export default function OtpVerification({ onBack }: { onBack: () => void }) {
-    
+
     const [email, setEmail] = useState("");
 
 
@@ -42,7 +42,7 @@ export default function OtpVerification({ onBack }: { onBack: () => void }) {
 
     const handleVerify = async () => {
         console.log("Entered OTP:", otp.join(""));
-          //  verifyOTP(otp.join(""))
+        //  verifyOTP(otp.join(""))
         localStorage.removeItem("OrganisationFormData");
         localStorage.removeItem("email");
         localStorage.removeItem("userFormData");
@@ -65,62 +65,62 @@ export default function OtpVerification({ onBack }: { onBack: () => void }) {
 
                 {/* Form page indicator */}
                 <div className="flex items-center justify-center">
-                  {/* Icon 1 */}
-                  <div className="flex items-center space-x-1">
-                    <div className="w-10 h-10 flex items-center justify-center rounded-full bg-[#285D76] text-white">
-                      {/* Icon for Organisation Details  */}
-                      <i >
-                        <img
-                          src="/organisationLogo.svg"
-                          alt="icon"
-                          className="w-full h-full"
-                        />
-                      </i>
+                    {/* Icon 1 */}
+                    <div className="flex items-center space-x-1">
+                        <div className="w-10 h-10 flex items-center justify-center rounded-full bg-[#285D76] text-white">
+                            {/* Icon for Organisation Details  */}
+                            <i >
+                                <img
+                                    src="/organisationLogo.svg"
+                                    alt="icon"
+                                    className="w-full h-full"
+                                />
+                            </i>
+                        </div>
+                        <span className="font-medium hidden xl:block text-[14px]">{strings.organisationDetails}</span>
                     </div>
-                    {/* <span className="font-medium hidden xl:block text-[14px]">{strings.organisationDetails}</span> */}
-                  </div>
-        
-                  {/* Line */}
-                  <div className="w-28 md:w-25 mx-1  h-[2px] bg-[#285D76]"></div>
-        
-                  {/* Icon 2  */}
-                  <div className="flex items-center pl-2 md:pl-0 space-x-1">
-                    <div className="w-10 h-10 flex items-center justify-center rounded-full bg-[#285D76] text-gray-500">
-                      <i >
-                        <img
-                          src="/activeUser.svg"
-                          alt="icon"
-                          className="w-full h-full"
-                        />
-                      </i>
+
+                    {/* Line */}
+                    <div className="w-20 sm:w-28 md:w-25 xl:w-8 mx-1  h-[2px] bg-[#285D76]"></div>
+
+                    {/* Icon 2  */}
+                    <div className="flex items-center pl-2 md:pl-0 space-x-1">
+                        <div className="w-10 h-10 flex items-center justify-center rounded-full bg-[#285D76] text-gray-500">
+                            <i >
+                                <img
+                                    src="/activeUser.svg"
+                                    alt="icon"
+                                    className="w-full h-full"
+                                />
+                            </i>
+                        </div>
+                        <span className="text-gray-500 hidden xl:block text-[14px]">{strings.userDetails}</span>
                     </div>
-                    {/* <span className="text-gray-500 hidden xl:block text-[14px]">{strings.userDetails}</span> */}
-                  </div>
-        
-                  {/* Line */}
-                  <div className="w-28 md:w-25 mx-1  h-[2px] bg-[#285D76]"></div>
-        
-                  {/* Icon 3  */}
-                  <div className="flex items-center pl-2 md:pl-0 space-x-1">
-                    <div className="w-10 h-10 flex items-center justify-center rounded-full bg-[#285D76] text-gray-500">
-                      <i >
-                        <img
-                          src="/activeVerify.svg"
-                          alt="icon"
-                          className="w-full h-full"
-                        />
-                      </i>
+
+                    {/* Line */}
+                    <div className="w-20 sm:w-28 md:w-25 xl:w-8 mx-1  h-[2px] bg-[#285D76]"></div>
+
+                    {/* Icon 3  */}
+                    <div className="flex items-center pl-2 md:pl-0 space-x-1">
+                        <div className="w-10 h-10 flex items-center justify-center rounded-full bg-[#285D76] text-gray-500">
+                            <i >
+                                <img
+                                    src="/activeVerify.svg"
+                                    alt="icon"
+                                    className="w-full h-full"
+                                />
+                            </i>
+                        </div>
+                        <span className="text-gray-500 hidden xl:block text-[14px]">{strings.verification}</span>
                     </div>
-                    {/* <span className="text-gray-500 hidden xl:block text-[14px]">{strings.verification}</span> */}
-                  </div>
-                  </div>
+                </div>
 
                 {/* Form - Title */}
                 <h2 className="text-[18px] lg:text-[26px] font-semibold leading-[54px] mt-4 lg:mt-12 text-center font-['Open_Sans']">
                     {strings.verification}
                 </h2>
 
-                <div className="text-[16px] flex flex-col justify-center items-center py-6">
+                <div className="text-[16px] text-center flex flex-col justify-center items-center py-6 px-3">
                     <p >
                         {strings.subtitle}{email}
                     </p>
@@ -131,7 +131,7 @@ export default function OtpVerification({ onBack }: { onBack: () => void }) {
 
                 {/* OTP Input Section */}
                 <div className="flex flex-col items-center space-y-6">
-                    <div className="flex space-x-3">
+                    <div className="flex space-x-2 sm:space-x-4 xl:space-x-9">
                         {otp.map((digit, index) => (
                             <input
                                 key={index}

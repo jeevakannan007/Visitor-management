@@ -362,8 +362,8 @@ export default function OrganisationDetails({
                     backgroundColor: isSelected
                       ? "#5F717B !important"
                       : isFocused
-                      ? "#E0E7EC !important"
-                      : "white !important",
+                        ? "#E0E7EC !important"
+                        : "white !important",
                   })
                 }}
               />

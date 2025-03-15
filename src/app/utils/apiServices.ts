@@ -8,7 +8,7 @@ const apiInstance = axios.create({
 })
 // ✅ Function to handle signup API
 export const signup = async (registrationData: any) => {
- 
+
   try {
     // const response = await apiInstance.post(`/registration`,{
     //   headers:{
@@ -18,11 +18,11 @@ export const signup = async (registrationData: any) => {
     // },registrationData);
     // console.log('::res:::--->',response);
     console.log(registrationData)
-    const response = await axios.post(`${API_BASE_URL}/registration/`, 
+    const response = await axios.post(`${API_BASE_URL}/registration/`,
       registrationData
     );
-    console.log(response.data );
-    
+    console.log(response.data);
+
     return response.data;
   } catch (error: any) {
     throw new Error(error.response?.data?.message || "Something went wrong!");
@@ -33,19 +33,19 @@ export const signup = async (registrationData: any) => {
 
 export const fetchCountries = async () => {
   try {
-    
+
     const response = await axios.get("https://restcountries.com/v3.1/all");
     const countryOptions = response.data.map((country: any) => ({
       value: country.name.common,
       label: country.name.common,
       flag: country.flags.png,
     }));
-    return countryOptions.sort((a:any, b:any) => a.label.localeCompare(b.label));
+    return countryOptions.sort((a: any, b: any) => a.label.localeCompare(b.label));
   } catch (error) {
     console.error("Error fetching countries:", error);
     return [];
   }
-  
+
 };
 
 

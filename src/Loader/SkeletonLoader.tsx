@@ -48,20 +48,20 @@ const SkeletonLoader = () => (
 
 
       <div className="w-[40%] mb-12">
-            <ContentLoader
-              height={44}
-              width="100%"
-              viewBox="0 0 100% 44"
-              backgroundColor="#f3f3f3"
-              foregroundColor="#ecebeb"
-            >
-              <rect x="0" y="0" rx="4" ry="4" width="100%" height="44" />
-            </ContentLoader>
+        <ContentLoader
+          height={44}
+          width="100%"
+          viewBox="0 0 100% 44"
+          backgroundColor="#f3f3f3"
+          foregroundColor="#ecebeb"
+        >
+          <rect x="0" y="0" rx="4" ry="4" width="100%" height="44" />
+        </ContentLoader>
       </div>
 
       {/* Form Loader */}
       <div className="space-y-8 w-[100%] flex flex-col justify-center items-center">
-        {['Name', 'Email ID', 'Country','address', 'button'].map((field, index) => (
+        {['Name', 'Email ID', 'Country', 'address', 'button'].map((field, index) => (
 
 
           <div key={index} className="w-[70%]">
@@ -78,8 +78,8 @@ const SkeletonLoader = () => (
 
         ))}
 
-        
-       
+
+
       </div>
 
       {/* Sign In Link */}

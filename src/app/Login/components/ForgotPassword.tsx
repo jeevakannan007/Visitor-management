@@ -10,7 +10,7 @@ export default function ForgotPassword() {
 
 
   const handleClose = (e: React.MouseEvent<HTMLDivElement, MouseEvent>) => {
-   
+
     if (e.target === e.currentTarget) {
       setOpen(false);
     }

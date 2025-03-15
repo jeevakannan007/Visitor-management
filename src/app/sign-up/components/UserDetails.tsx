@@ -6,18 +6,18 @@ import strings from "../../stringFiles/string-signup/user-details.json";
 import Link from "next/link";
 import { Eye, EyeOff } from "lucide-react";
 import toast from "react-hot-toast";
-import {signup} from "../../utils/apiServices";
+import { signup } from "../../utils/apiServices";
 import SkeletonLoader from "../../../Loader/SkeletonLoader";
 
 
 interface UserDetailsProps {
   onNext: () => void;
-  onBack: () => void ;
+  onBack: () => void;
   setIsLoading: (isLoading: boolean) => void;
 }
 
 
-export default function UserDetails({ onNext, onBack , setIsLoading}: UserDetailsProps) {
+export default function UserDetails({ onNext, onBack, setIsLoading }: UserDetailsProps) {
 
 
   const [userFormData, setUserFormData] = useState({
@@ -40,7 +40,7 @@ export default function UserDetails({ onNext, onBack , setIsLoading}: UserDetail
   const [combinedData, setCombinedData] = useState<any>({});
   const [loading, setLoading] = useState(false);
 
- 
+
 
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -50,8 +50,8 @@ export default function UserDetails({ onNext, onBack , setIsLoading}: UserDetail
   // step 1: load the form data
   useEffect(() => {
     const organisationData = localStorage.getItem("OrganisationFormData");
-  
-    
+
+
     if (organisationData) {
       const parsedData = JSON.parse(organisationData);
 
@@ -63,8 +63,8 @@ export default function UserDetails({ onNext, onBack , setIsLoading}: UserDetail
 
       // ✅ Step 3: Set the Merged Data in State
       setCombinedData(mergedData);
-  
-      
+
+
     }
   }, []);
 
@@ -77,7 +77,7 @@ export default function UserDetails({ onNext, onBack , setIsLoading}: UserDetail
   }, []);
 
 
-  if(loading) {
+  if (loading) {
     return <SkeletonLoader />;
   }
 
@@ -85,7 +85,7 @@ export default function UserDetails({ onNext, onBack , setIsLoading}: UserDetail
     e.preventDefault();
     toast.dismiss();
 
-   
+
 
     // ✅ Check if all fields are empty
     if (
@@ -172,15 +172,15 @@ export default function UserDetails({ onNext, onBack , setIsLoading}: UserDetail
 
       // ✅ Save data to local storage
       localStorage.setItem("userFormData", JSON.stringify(userFormData));
-      
-      
+
+
       // ✅ Merge the data
       const finalMergedData = {
         ...combinedData,
         ...userFormData,
       };
 
-      
+
 
       // ✅ Store email for the next step
       localStorage.setItem("email", finalMergedData.email);
@@ -201,10 +201,10 @@ export default function UserDetails({ onNext, onBack , setIsLoading}: UserDetail
       // setIsLoading(true);
       // const response = await signup(registrationData);
 
-      
+
       // if(response.status_code === 200){
 
-        onNext();
+      onNext();
       // // }
       // // else {
       // //   toast.error("Error in signup");
@@ -230,56 +230,56 @@ export default function UserDetails({ onNext, onBack , setIsLoading}: UserDetail
 
 
         {/* Form page indicator */}
-         <div className="flex items-center justify-center w-[91%]">
-                  {/* Icon 1 */}
-                  <div className="flex items-center space-x-1">
-                    <div className="w-10 h-10 flex items-center justify-center rounded-full bg-[#285D76] text-white">
-                      {/* Icon for Organisation Details  */}
-                      <i >
-                        <img
-                          src="/organisationLogo.svg"
-                          alt="icon"
-                          className="w-full h-full"
-                        />
-                      </i>
-                    </div>
-                    <span className="font-medium hidden xl:block text-[14px]">{strings.organisationDetails}</span>
-                  </div>
-        
-                  {/* Line */}
-                  <div className="w-35 sm:w-45 md:w-28 md:mr-4 lg:mx-1 xl:w-12 h-[2px] bg-[#285D76]"></div>
-        
-                  {/* Icon 2  */}
-                  <div className="flex items-center pl-2 md:pl-0 space-x-1">
-                    <div className="w-10 h-10 flex items-center justify-center rounded-full bg-[#285D76] text-gray-500">
-                      <i >
-                        <img
-                          src="/activeUser.svg"
-                          alt="icon"
-                          className="w-full h-full"
-                        />
-                      </i>
-                    </div>
-                    <span className=" hidden xl:block text-[14px]">{strings.userDetails}</span>
-                  </div>
-        
-                  {/* Line */}
-                  <div className="w-35 sm:w-45 md:w-28 md:mr-4 lg:mx-1 xl:w-12 h-[2px] bg-[#285D76]"></div>
-        
-                  {/* Icon 3  */}
-                  <div className="flex items-center pl-2 md:pl-0 space-x-1">
-                    <div className="w-10 h-10 flex items-center justify-center rounded-full bg-gray-200 text-gray-500">
-                      <i >
-                        <img
-                          src="/verify.svg"
-                          alt="icon"
-                          className="w-full h-full"
-                        />
-                      </i>
-                    </div>
-                    <span className="text-gray-500 hidden xl:block text-[14px]">{strings.verification}</span>
-                  </div>
-                  </div>
+        <div className="flex items-center justify-center w-[91%]">
+          {/* Icon 1 */}
+          <div className="flex items-center space-x-1">
+            <div className="w-10 h-10 flex items-center justify-center rounded-full bg-[#285D76] text-white">
+              {/* Icon for Organisation Details  */}
+              <i >
+                <img
+                  src="/organisationLogo.svg"
+                  alt="icon"
+                  className="w-full h-full"
+                />
+              </i>
+            </div>
+            <span className="font-medium hidden xl:block text-[14px]">{strings.organisationDetails}</span>
+          </div>
+
+          {/* Line */}
+          <div className="w-35 sm:w-45 md:w-28 md:mr-4 lg:mx-1 xl:w-12 h-[2px] bg-[#285D76]"></div>
+
+          {/* Icon 2  */}
+          <div className="flex items-center pl-2 md:pl-0 space-x-1">
+            <div className="w-10 h-10 flex items-center justify-center rounded-full bg-[#285D76] text-gray-500">
+              <i >
+                <img
+                  src="/activeUser.svg"
+                  alt="icon"
+                  className="w-full h-full"
+                />
+              </i>
+            </div>
+            <span className=" hidden xl:block text-[14px]">{strings.userDetails}</span>
+          </div>
+
+          {/* Line */}
+          <div className="w-35 sm:w-45 md:w-28 md:mr-4 lg:mx-1 xl:w-12 h-[2px] bg-[#285D76]"></div>
+
+          {/* Icon 3  */}
+          <div className="flex items-center pl-2 md:pl-0 space-x-1">
+            <div className="w-10 h-10 flex items-center justify-center rounded-full bg-gray-200 text-gray-500">
+              <i >
+                <img
+                  src="/verify.svg"
+                  alt="icon"
+                  className="w-full h-full"
+                />
+              </i>
+            </div>
+            <span className="text-gray-500 hidden xl:block text-[14px]">{strings.verification}</span>
+          </div>
+        </div>
 
 
         {/* Form - Title */}

@@ -56,7 +56,7 @@ export default function validateForm(formData: FormData): ValidationResult {
     // password
     if (!((/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).{8,}$/).test(formData.password))) {
         errors.password = strings.userPasswordMessage;
-       isValid = false;
-   }
+        isValid = false;
+    }
     return { errors, isValid };
 }
