@@ -1,26 +1,14 @@
 import axios from "axios";
+import { ApiConstants } from "./apiConstants";
 
-// ✅ API BASE URL
-const API_BASE_URL = "http://localhost:8000/api/v1/registration/web";
 
-const apiInstance = axios.create({
-  baseURL: API_BASE_URL
-})
-// ✅ Function to handle signup API
+
+
 export const signup = async (registrationData: any) => {
 
   try {
-    // const response = await apiInstance.post(`/registration`,{
-    //   headers:{
-    //     'Access-Contol-Allow-Origin': 'http://localhost:3000',
-    //     'Content-Type': 'application/json'
-    //   }
-    // },registrationData);
-    // console.log('::res:::--->',response);
     console.log(registrationData)
-    const response = await axios.post(`${API_BASE_URL}/registration/`,
-      registrationData
-    );
+    const response = await axios.post( ApiConstants.registration.register, registrationData );
     console.log(response.data);
 
     return response.data;
@@ -49,14 +37,10 @@ export const fetchCountries = async () => {
 };
 
 
-// Replace with your actual API URL
 
-// ✅ Function 1: Verify OTP
-export const verifyOTP = async (otp: string) => {
+export const verifyOTP = async (otpVerifyData: any) => {
   try {
-    const response = await axios.post(`${API_BASE_URL}/verify-otp`, {
-      otp: otp
-    });
+    const response = await axios.post( ApiConstants.registration.verifyOtp, otpVerifyData);
 
     return response.data;
   } catch (error) {
@@ -64,10 +48,10 @@ export const verifyOTP = async (otp: string) => {
   }
 };
 
-// ✅ Function 2: Resend OTP
+
 export const resendOtp = async (email: string) => {
   try {
-    const response = await axios.post(`${API_BASE_URL}/resend-otp`, {
+    const response = await axios.post( ApiConstants.registration.resendOtp, {
       email: email
     });
 

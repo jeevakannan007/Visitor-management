@@ -47,7 +47,7 @@ export default function UserDetails({ onNext, onBack, setIsLoading }: UserDetail
     setUserFormData({ ...userFormData, [e.target.name]: e.target.value.trimStart() });
   };
 
-  // step 1: load the form data
+
   useEffect(() => {
     const organisationData = localStorage.getItem("OrganisationFormData");
 
@@ -55,13 +55,11 @@ export default function UserDetails({ onNext, onBack, setIsLoading }: UserDetail
     if (organisationData) {
       const parsedData = JSON.parse(organisationData);
 
-      // step 2: Merge OrganisationDetails + UserFormData
       const mergedData = {
         ...parsedData,
         ...userFormData,
       };
 
-      // ✅ Step 3: Set the Merged Data in State
       setCombinedData(mergedData);
 
 
@@ -87,7 +85,6 @@ export default function UserDetails({ onNext, onBack, setIsLoading }: UserDetail
 
 
 
-    // ✅ Check if all fields are empty
     if (
       (!userFormData.firstName) &&
       (!userFormData.email) &&
@@ -116,19 +113,15 @@ export default function UserDetails({ onNext, onBack, setIsLoading }: UserDetail
       toastErrors.push(strings.password);
     }
 
-    // ✅ If any field is missing, show a toast
     if (toastErrors.length > 0) {
       toast.error(`${toastErrors.join(", ")} ${strings.requiredFieldsMessage}`);
       return;
     }
 
-    // ✅ Now validate the form data
     const validation = validateForm(userFormData);
 
-    // ✅ Immediately use validation.errors (DO NOT WAIT FOR setUserErrors)
     const { firstName, lastName, email, userName, password } = validation.errors;
 
-    // ✅ Update the errors state for UI reference
     setUserErrors({
       firstName: firstName || "",
       lastName: lastName || "",
@@ -137,7 +130,6 @@ export default function UserDetails({ onNext, onBack, setIsLoading }: UserDetail
       password: password || "",
     });
 
-    // ✅ Now, use validation.errors directly for toast error message
     let toastUserInvalids = [];
 
     if (firstName) {
@@ -160,21 +152,21 @@ export default function UserDetails({ onNext, onBack, setIsLoading }: UserDetail
       toastUserInvalids.push(password);
     }
 
-    // ✅ If there are any invalid fields, show the toast
+
     if (toastUserInvalids.length > 0) {
       toast.error(`${toastUserInvalids.join("\n")}\n${strings["Invalid fields"]}`);
       return;
     }
 
-    // ✅ If the form is valid, proceed to API call
+
     if (validation.isValid) {
 
 
-      // ✅ Save data to local storage
+
       localStorage.setItem("userFormData", JSON.stringify(userFormData));
 
 
-      // ✅ Merge the data
+
       const finalMergedData = {
         ...combinedData,
         ...userFormData,
@@ -182,10 +174,10 @@ export default function UserDetails({ onNext, onBack, setIsLoading }: UserDetail
 
 
 
-      // ✅ Store email for the next step
+
       localStorage.setItem("email", finalMergedData.email);
 
-      // ✅ Move to next step
+
       const registrationData = {
         organization_name: finalMergedData.organizationName,
         organization_email: finalMergedData.organizationEmail,
@@ -197,20 +189,19 @@ export default function UserDetails({ onNext, onBack, setIsLoading }: UserDetail
         employee_username: finalMergedData.userName,
         employee_password: finalMergedData.password,
       };
-      // setLoading(true);
-      // setIsLoading(true);
-      // const response = await signup(registrationData);
+      setLoading(true);
+      setIsLoading(true);
+      const response = await signup(registrationData);
+      console.log(response);
+      if (response.status_code === 200) {
 
-
-      // if(response.status_code === 200){
-
-      onNext();
-      // // }
-      // // else {
-      // //   toast.error("Error in signup");
-      // // }
-      // setLoading(false);
-      // setIsLoading(false);
+        onNext();
+      }
+      else {
+        toast.error("Error in signup");
+      }
+      setLoading(false);
+      setIsLoading(false);
     }
   };
 
@@ -222,7 +213,7 @@ export default function UserDetails({ onNext, onBack, setIsLoading }: UserDetail
 
 
 
-      {/* Right Side Form */}
+
       <div className="w-[100%] h-[100%] flex flex-col items-center justify-center pt-4 xl:pr-8">
 
 
@@ -388,7 +379,6 @@ export default function UserDetails({ onNext, onBack, setIsLoading }: UserDetail
 
         <Link href="/sign-up" replace onClick={onBack} className="flex items-center pr-1 cursor-pointer">
           <div className="w-7 h-7 flex items-center justify-center">
-            {/* Icon for Organisation Details  */}
             <i>
               <img
                 src="/leftArrow.svg"

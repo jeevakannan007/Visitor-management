@@ -8,8 +8,10 @@
 @tailwind components;
 @tailwind utilities;
 
-body {
+html, body {
   font-family: 'Open Sans', sans-serif;
+  height: 100%;
+  margin: 0;
 }
 
 @theme {

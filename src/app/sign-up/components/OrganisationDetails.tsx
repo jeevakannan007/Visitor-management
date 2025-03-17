@@ -47,14 +47,14 @@ export default function OrganisationDetails({
 
 
   useEffect(() => {
-    setIsLoading(true);  // ✅ Show Loader
+    // setIsLoading(true);
     loadCountries();
   }, []);
 
   const loadCountries = async () => {
     const countryData = await fetchCountries();
     setCountries(countryData);
-    setIsLoading(false);  // ✅ Hide Loader once loaded
+    setIsLoading(false);
     setLoading(false);
   };
 
@@ -79,7 +79,7 @@ export default function OrganisationDetails({
     return <SkeletonLoader />;
   }
 
-  // Handle country selection
+
   const handleSelectChange = (selectedOption: any) => {
     setSelectedCountry(selectedOption);
 
@@ -119,7 +119,7 @@ export default function OrganisationDetails({
 
     const validation = validateForm(formData);
 
-    // Directly use `validation.errors` instead of outdated `errors`
+
     const { organizationName, organizationEmail, address } = validation.errors;
 
     setErrors({
@@ -150,7 +150,7 @@ export default function OrganisationDetails({
 
     <div className="flex flex-col md:flex-row w-full h-full items-center justify-center ">
 
-      {/* Right Side Form */}
+
       <div className="w-[100%]  h-[100%] flex flex-col items-center justify-center pt-4 xl:pr-8">
 
         {/* Form page indicator */}
@@ -158,7 +158,6 @@ export default function OrganisationDetails({
           {/* Icon 1 */}
           <div className="flex items-center space-x-1">
             <div className="w-10 h-10 flex items-center justify-center rounded-full bg-[#285D76] text-white">
-              {/* Icon for Organisation Details  */}
               <i >
                 <img
                   src="/organisationLogo.svg"
@@ -241,77 +240,13 @@ export default function OrganisationDetails({
 
 
           {/* Countries */}
-
           <div>
             {/*  Label */}
             <label className="block text-[14px] font-medium ">
               {strings.country}<span className="text-[14px] text-[#F24141]">*</span>
             </label>
-
-
-
             <div className="relative">
               {/*  React-Select with Search */}
-              {/* <Select
-                options={countries}
-                value={selectedCountry}
-                onChange={handleSelectChange}
-                placeholder={selectedCountry !== "" ? selectedCountry : "Search by country name"}
-                isSearchable
-                formatOptionLabel={(e: any) => (
-                  <div className="flex items-center gap-2">
-                    <Image
-                      src={e.flag}
-                      alt={e.label}
-                      width={20}
-                      height={15}
-                      className="rounded-sm"
-                    />
-                    {e.label}
-                  </div>
-                )}
-                classNamePrefix="custom-select"
-                className="w-full rounded-[4px] text-[16px] text-[#7A8C96] h-[44px] 
-            focus:ring-2 focus:ring-[#5F717B]  transition-all
-            outline-none cursor-pointer"
-                styles={{
-                  control: (base) => ({
-                    ...base,
-                    borderColor: "#5F717B",
-                    borderRadius: "4px",
-                    height: "44px",
-                    fontSize: "16px",
-                    paddingLeft: "2px",
-                    paddingRight: "8px",
-                    boxShadow: "none",
-                    backgroundColor: "white",
-                    "&:hover": {
-                      borderColor: "#5F717B",
-                    },
-                  }),
-                  placeholder: (base) => ({
-                    ...base,
-                    color: "#515F69", // Updated placeholder text color
-                    fontSize: "16px",
-                  }),
-                  input: (base) => ({
-                    ...base,
-                    color: "#333",
-                  }),
-                  option: (base, { isFocused }) => ({
-                    ...base,
-                    backgroundColor: isFocused ? "red" : "blue",
-                    color: "#465058", // Updated option text color
-                    cursor: "pointer",
-                  }),
-                  menu: (base) => ({
-                    ...base,
-                    maxHeight: "220px",
-                    overflow: "hidden",
-                    borderRadius: "4px",
-                  }),
-                }}
-              /> */}
               <Select
                 options={countries}
                 value={selectedCountry}

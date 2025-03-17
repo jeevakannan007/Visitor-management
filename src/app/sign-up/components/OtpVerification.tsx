@@ -3,10 +3,12 @@
 import { useState, useEffect, useRef } from "react";
 import strings from "../../stringFiles/string-signup/otp-verification.json";
 import Link from "next/link";
-// import {verifyOTP, resendOtp} from "../../utils/apiServices"
+import { verifyOTP, resendOtp } from "../../utils/apiServices";
+import toast from "react-hot-toast";
+import { useRouter } from "next/navigation";
 
 export default function OtpVerification({ onBack }: { onBack: () => void }) {
-
+    const router = useRouter();
     const [email, setEmail] = useState("");
 
 
@@ -40,12 +42,38 @@ export default function OtpVerification({ onBack }: { onBack: () => void }) {
         }
     };
 
+    const handlePaste = (e: React.ClipboardEvent<HTMLInputElement>) => {
+        e.preventDefault();
+        const pastedData = e.clipboardData.getData("text").trim();
+        if (/^\d{6}$/.test(pastedData)) { // Check if pasted data is 6 digits
+            const newOtp = pastedData.split("").slice(0, 6); // Split into array of digits
+            setOtp(newOtp);
+
+            // Focus on the last input field after pasting
+            inputRefs.current[5]?.focus();
+        }
+    };
+
     const handleVerify = async () => {
         console.log("Entered OTP:", otp.join(""));
-        //  verifyOTP(otp.join(""))
-        localStorage.removeItem("OrganisationFormData");
-        localStorage.removeItem("email");
-        localStorage.removeItem("userFormData");
+        const otpVerifyData = {
+            otp: parseInt(otp.join(""), 10),
+            email: email,
+        }
+        const response = await verifyOTP(otpVerifyData)
+        console.log(response);
+
+        if (response.status_code === 200) {
+            localStorage.setItem("authToken", JSON.stringify(response.body.token));
+            localStorage.removeItem("OrganisationFormData");
+            localStorage.removeItem("email");
+            localStorage.removeItem("userFormData");
+            router.push("/dashboard");
+        }
+        else {
+            toast.error(response.message);
+        }
+
     };
 
     const handleResendOTP = () => {
@@ -60,7 +88,7 @@ export default function OtpVerification({ onBack }: { onBack: () => void }) {
     return (
         <div className="flex flex-col md:flex-row w-full h-full items-center justify-center">
 
-            {/* Right Side Form */}
+
             <div className="w-[100%] h-[100%] flex flex-col items-center justify-center">
 
                 {/* Form page indicator */}
@@ -68,7 +96,7 @@ export default function OtpVerification({ onBack }: { onBack: () => void }) {
                     {/* Icon 1 */}
                     <div className="flex items-center space-x-1">
                         <div className="w-10 h-10 flex items-center justify-center rounded-full bg-[#285D76] text-white">
-                            {/* Icon for Organisation Details  */}
+
                             <i >
                                 <img
                                     src="/organisationLogo.svg"
@@ -142,6 +170,7 @@ export default function OtpVerification({ onBack }: { onBack: () => void }) {
                                 value={digit}
                                 onChange={(e) => handleChange(index, e.target.value)}
                                 onKeyDown={(e) => handleKeyDown(index, e)}
+                                onPaste={handlePaste}
                                 className="w-12 h-12 text-center text-xl border border-gray-400 rounded focus:outline-none "
                                 maxLength={1}
                             />
@@ -171,10 +200,9 @@ export default function OtpVerification({ onBack }: { onBack: () => void }) {
                 </div>
 
 
-
+                {/* Sign Up Link */}
                 <Link href="/sign-up" replace onClick={onBack} className="flex items-center pr-1 cursor-pointer">
                     <div className="w-7 h-7 flex items-center justify-center">
-                        {/* Icon for Organisation Details  */}
                         <i>
                             <img
                                 src="/leftArrow.svg"
