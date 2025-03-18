@@ -8,13 +8,13 @@ console.log("MIDDLEWARE");
 export function middleware(req: NextRequest) {
     console.log("middleware ::",req);
     
-  const token = req.cookies.get("authToken"); // Retrieve session token from cookies
+  const token = req.cookies.get("authToken")?.value; // Retrieve session token from cookies
   const { pathname } = req.nextUrl;
 
-  // Redirect unauthenticated users trying to access protected routes
-  if (protectedRoutes.includes(pathname) && !token) {
-    return NextResponse.redirect(new URL("/signin", req.url));
-  }
+  // // Redirect unauthenticated users trying to access protected routes
+  // if (protectedRoutes.includes(pathname) && !token) {
+  //   return NextResponse.redirect(new URL("/", req.url));
+  // }
 
   // Prevent authenticated users from accessing the sign-in page
   if (pathname === "/signin" && token) {
@@ -26,5 +26,5 @@ export function middleware(req: NextRequest) {
 
 
 export const config = {
-  matcher: ["/dashboard"], 
+  matcher: ["/dashboard", "/"], 
 };

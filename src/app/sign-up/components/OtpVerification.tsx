@@ -6,6 +6,7 @@ import Link from "next/link";
 import { verifyOTP, resendOtp } from "../../utils/apiServices";
 import toast from "react-hot-toast";
 import { useRouter } from "next/navigation";
+import { storeToken } from "../../utils/CookiesManagement";
 
 export default function OtpVerification({ onBack }: { onBack: () => void }) {
     const router = useRouter();
@@ -64,7 +65,7 @@ export default function OtpVerification({ onBack }: { onBack: () => void }) {
         console.log(response);
 
         if (response.status_code === 200) {
-            localStorage.setItem("authToken", JSON.stringify(response.body.token));
+            storeToken(JSON.stringify(response.body.token));
             localStorage.removeItem("OrganisationFormData");
             localStorage.removeItem("email");
             localStorage.removeItem("userFormData");

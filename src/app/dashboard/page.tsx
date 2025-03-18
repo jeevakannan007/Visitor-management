@@ -4,15 +4,16 @@ import strings from "../stringFiles/dashboard/sideMenu.json";
 
 export default function Dashboard() {
   useEffect(() => {
-   const token = localStorage.getItem('authToken')
-   console.log("token:::",token);
-   
+    const token = localStorage.getItem('authToken')
+    console.log("token:::", token);
+
   }, [])
   return (
     <div className="flex flex-row w-full h-full ">
       <div className="w-[272px] h-full bg-[#142A38] py-8 px-6">
+        {/* LOGO */}
         <div className="flex items-center pb-15">
-          <div className="w-10 h-10">
+          <div className="w-[30px] h-[30px]">
             <i >
               <img
                 src="/DoorWayLogo.svg"
@@ -24,9 +25,77 @@ export default function Dashboard() {
           <span className="ml-2 text-[#B99439] font-[Poppins] text-[20px]">{strings.doorway}</span>
         </div>
         <div className="h-[86%]">
+ {/* Navigator */}
+          <div className="space-y-3">
+           {/* Dash Board */}
+            <div className="flex items-center my-[2px] mx-[3px]">
+              <div className="w-[18px] h-[19px]">
+                <i >
+                  <img
+                    src="/activeDashBoardIcon.svg"
+                    alt="icon"
+                    className="w-full h-full"
+                  />
+                </i>
+              </div>
+              <span className="ml-4  text-[#F4F6F7] font-[Poppins] text-[14px]">{strings.dashboard}</span>
+            </div>
 
-          <div>
+            {/* Visitor */}
+            <div className="flex items-center">
+              <div className="w-[18px] h-[18px] m-3">
+                <i >
+                  <img
+                    src="/inactiveVisitorIcon.svg"
+                    alt="icon"
+                    className="w-full h-full"
+                  />
+                </i>
+              </div>
+              <span className="ml-4  text-[#7A8C96] font-[Poppins] text-[14px]">{strings.visitor}</span>
+            </div>
 
+            {/* Employee */}
+            <div className="flex items-center">
+              <div className="w-[24px] h-[24px]">
+                <i >
+                  <img
+                    src="/inactiveEmployeeIcon.svg"
+                    alt="icon"
+                    className="w-full h-full"
+                  />
+                </i>
+              </div>
+              <span className="ml-4 text-[#7A8C96] font-[Poppins] text-[14px]">{strings.employee}</span>
+            </div>
+
+            {/* Role & Permission */}
+            <div className="flex items-center">
+              <div className="w-[24px] h-[24px]">
+                <i >
+                  <img
+                    src="/DoorWayLogo.svg"
+                    alt="icon"
+                    className="w-full h-full"
+                  />
+                </i>
+              </div>
+              <span className="ml-4 text-[#7A8C96] font-[Poppins] text-[14px]">{strings.rolePermission}</span>
+            </div>
+
+            {/* Settings */}
+            <div className="flex items-center">
+              <div className="w-[24px] h-[24px]">
+                <i >
+                  <img
+                    src="/DoorWayLogo.svg"
+                    alt="icon"
+                    className="w-full h-full"
+                  />
+                </i>
+              </div>
+              <span className="ml-4 text-[#7A8C96] font-[Poppins] text-[14px]">{strings.settings}</span>
+            </div>
           </div>
 
           <div className="flex items-center pb-15">

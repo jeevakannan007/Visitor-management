@@ -1,4 +1,9 @@
 {
     "doorway": "Door Way",
-    "signOut": "Sign Out"
+    "signOut": "Sign Out",
+    "dashboard": "Dashboard",
+    "visitor": "Visitor",
+    "employee": "Employee",
+    "rolePermission": "Role & Permission",
+    "settings": "Settings"
 }

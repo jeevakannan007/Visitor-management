@@ -179,15 +179,15 @@ export default function UserDetails({ onNext, onBack, setIsLoading }: UserDetail
 
 
       const registrationData = {
-        organization_name: finalMergedData.organizationName,
-        organization_email: finalMergedData.organizationEmail,
-        organization_country: finalMergedData.country,
-        organization_address: finalMergedData.address,
-        employee_first_name: finalMergedData.firstName,
-        employee_last_name: finalMergedData.lastName,
-        employee_email: finalMergedData.email,
-        employee_username: finalMergedData.userName,
-        employee_password: finalMergedData.password,
+        organization_name: finalMergedData.organizationName.trim(),
+        organization_email: finalMergedData.organizationEmail.trim(),
+        organization_country: finalMergedData.country.trim(),
+        organization_address: finalMergedData.address.trim(),
+        employee_first_name: finalMergedData.firstName.trim(),
+        employee_last_name: finalMergedData.lastName.trim(),
+        employee_email: finalMergedData.email.trim(),
+        employee_username: finalMergedData.userName.trim(),
+        employee_password: finalMergedData.password.trim(),
       };
       setLoading(true);
       setIsLoading(true);
