@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { Toaster } from "react-hot-toast";
 import { Open_Sans } from "next/font/google";
@@ -7,15 +7,25 @@ import { Open_Sans } from "next/font/google";
 
 const openSans = Open_Sans({
   subsets: ["latin"],
-  weight: ["300", "400", "600", "700"], // Choose the weights you need
+  weight: ["300", "400", "600", "700"], 
   display: "swap",
 });
 
 export const metadata: Metadata = {
   title: "Visitor management",
   icons: {
-    icon: "/next.svg",
+    icon: '/DoorWayLogo.svg',             
+    shortcut: '/DoorWayLogo.svg',
+    apple: '/DoorWayLogo.svg',
   },
+  
+};
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1.0,
+  maximumScale: 1.0,
+  userScalable: false,
 };
 
 export default function RootLayout({
@@ -27,13 +37,7 @@ export default function RootLayout({
 
   return (
     <html lang="en">
-      <head>
-        <meta
-          name="viewport"
-          content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
-        />
-
-      </head>
+    
       <body
         className={openSans.className}
       >

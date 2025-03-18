@@ -66,6 +66,8 @@ export default function OtpVerification({ onBack }: { onBack: () => void }) {
 
         if (response.status_code === 200) {
             storeToken(JSON.stringify(response.body.token));
+            console.log(response.body.token);
+            
             localStorage.removeItem("OrganisationFormData");
             localStorage.removeItem("email");
             localStorage.removeItem("userFormData");
