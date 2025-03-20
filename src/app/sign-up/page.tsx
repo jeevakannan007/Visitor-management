@@ -6,12 +6,9 @@ import OtpVerification from "./components/OtpVerification";
 import strings from "../stringFiles/string-signup/signUp.json";
 import ContentLoader from "react-content-loader";
 
-
 export default function SignUp() {
   const [step, setStep] = useState<number>(1);
   const [isLoading, setIsLoading] = useState<boolean>(true);
-
-
 
   const handleNext = () => {
     setStep((prev) => prev + 1);
@@ -24,12 +21,8 @@ export default function SignUp() {
   return (
     <div className="flex flex-col md:flex-row w-full h-full items-center justify-center">
 
-      {/* Left Side Image */}
       <div className="w-1/2 flex">
 
-        {/* ✅ Left Side Image with Skeleton Loader */}
-
-        {/* Show Skeleton Loader Until API is Loaded */}
         {(step === 1 || step === 2) && isLoading ? (
 
           <ContentLoader
@@ -60,11 +53,6 @@ export default function SignUp() {
         </div>
         )}
 
-
-
-
-
-        {/* Mobile Image */}
         {(step === 1 || step === 2) && isLoading ? (
           <div className="w-full block md:hidden text-center">
             <ContentLoader
@@ -76,10 +64,8 @@ export default function SignUp() {
               foregroundColor="#ecebeb"
               className="h-full w-full rounded-lg"
             >
-
             </ContentLoader>
           </div>
-
 
         ) : (<div className="w-full block md:hidden text-center">
           <img
@@ -94,7 +80,6 @@ export default function SignUp() {
         </div>)}
       </div>
 
-      {/* Right Side Form */}
       <div className="w-[100%] md:w-1/2 h-[100%] flex flex-col items-center justify-center">
         {step === 1 && (
           <OrganisationDetails onNext={handleNext} setIsLoading={setIsLoading} />

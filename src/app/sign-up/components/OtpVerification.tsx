@@ -3,33 +3,60 @@
 import { useState, useEffect, useRef } from "react";
 import strings from "../../stringFiles/string-signup/otp-verification.json";
 import Link from "next/link";
-import { verifyOTP, resendOtp } from "../../utils/apiServices";
+import { verifyOTP, signup } from "../../utils/apiServices";
 import toast from "react-hot-toast";
 import { useRouter } from "next/navigation";
 import { storeToken } from "../../utils/CookiesManagement";
 
+interface RegistrationData {
+    organization_name: string;
+    organization_email: string;
+    organization_country: string;
+    organization_address: string;
+    employee_first_name: string;
+    employee_last_name: string;
+    employee_email: string;
+    employee_username: string;
+    employee_password: string;
+}
+
 export default function OtpVerification({ onBack }: { onBack: () => void }) {
     const router = useRouter();
     const [email, setEmail] = useState("");
-
+    const [registrationData, setRegistrationData] = useState<RegistrationData[]>([]);
 
     useEffect(() => {
-        const storedEmail = localStorage.getItem("email");
+        const storedEmail = localStorage.getItem(strings.label_email);
         if (storedEmail) {
             setEmail(storedEmail);
         }
     }, []);
 
+    useEffect(() => {
+        const storedRegistrationData = localStorage.getItem(strings.registration_data);
+        if (storedRegistrationData) {
+            try {
+                const parsedData = JSON.parse(storedRegistrationData);
+                if (Array.isArray(parsedData)) {
+                    setRegistrationData(parsedData);
+                } else {
+                    setRegistrationData([parsedData]);
+                }
+            } catch (error) {
+                toast.error(strings.invalid_message);
+            }
+        }
+    }, []);
 
     const [otp, setOtp] = useState(Array(6).fill(""));
     const [resendDisabled, setResendDisabled] = useState(false);
     const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
 
     const handleChange = (index: number, value: string) => {
-        if (!/^\d*$/.test(value)) return; // Allow only digits
+        if (!/^\d*$/.test(value)) return;
 
         const newOtp = [...otp];
-        newOtp[index] = value.slice(-1); // Only take last digit
+        newOtp[index] = value.slice(-1);
         setOtp(newOtp);
 
         if (value && index < 5) {
@@ -46,31 +73,29 @@ export default function OtpVerification({ onBack }: { onBack: () => void }) {
     const handlePaste = (e: React.ClipboardEvent<HTMLInputElement>) => {
         e.preventDefault();
         const pastedData = e.clipboardData.getData("text").trim();
-        if (/^\d{6}$/.test(pastedData)) { // Check if pasted data is 6 digits
-            const newOtp = pastedData.split("").slice(0, 6); // Split into array of digits
+        if (/^\d{6}$/.test(pastedData)) {
+            const newOtp = pastedData.split("").slice(0, 6);
             setOtp(newOtp);
 
-            // Focus on the last input field after pasting
             inputRefs.current[5]?.focus();
         }
     };
 
     const handleVerify = async () => {
-        console.log("Entered OTP:", otp.join(""));
+
         const otpVerifyData = {
             otp: parseInt(otp.join(""), 10),
             email: email,
         }
         const response = await verifyOTP(otpVerifyData)
-        console.log(response);
 
         if (response.status_code === 200) {
             storeToken(JSON.stringify(response.body.token));
-            console.log(response.body.token);
-            
-            localStorage.removeItem("OrganisationFormData");
-            localStorage.removeItem("email");
-            localStorage.removeItem("userFormData");
+
+            localStorage.removeItem(strings.organisation_form_data);
+            localStorage.removeItem(strings.label_email);
+            localStorage.removeItem(strings.user_form_data);
+            localStorage.removeItem(strings.registration_data);
             router.push("/dashboard");
         }
         else {
@@ -79,24 +104,30 @@ export default function OtpVerification({ onBack }: { onBack: () => void }) {
 
     };
 
-    const handleResendOTP = () => {
+    const handleResendOTP = async () => {
         setResendDisabled(true);
-        console.log("Resend OTP clicked");
-        // resendOtp
+
+        const response = await signup(registrationData);
+
+        if (response.status_code === 200) {
+            toast.error("OTP sent successful");
+        }
+        else {
+            toast.error("Error in signup");
+        }
+
         setTimeout(() => {
             setResendDisabled(false);
-        }, 30000); // 30 seconds cooldown
+        }, 30000);
     };
 
     return (
         <div className="flex flex-col md:flex-row w-full h-full items-center justify-center">
 
+            <div className="w-[100%] h-[100%] flex flex-col items-center justify-center mx-auto">
 
-            <div className="w-[100%] h-[100%] flex flex-col items-center justify-center">
-
-                {/* Form page indicator */}
                 <div className="flex items-center justify-center">
-                    {/* Icon 1 */}
+
                     <div className="flex items-center space-x-1">
                         <div className="w-10 h-10 flex items-center justify-center rounded-full bg-[#285D76] text-white">
 
@@ -111,10 +142,8 @@ export default function OtpVerification({ onBack }: { onBack: () => void }) {
                         <span className="font-medium hidden xl:block text-[14px]">{strings.organisationDetails}</span>
                     </div>
 
-                    {/* Line */}
                     <div className="w-20 sm:w-28 md:w-25 xl:w-8 mx-1  h-[2px] bg-[#285D76]"></div>
 
-                    {/* Icon 2  */}
                     <div className="flex items-center pl-2 md:pl-0 space-x-1">
                         <div className="w-10 h-10 flex items-center justify-center rounded-full bg-[#285D76] text-gray-500">
                             <i >
@@ -128,10 +157,8 @@ export default function OtpVerification({ onBack }: { onBack: () => void }) {
                         <span className="text-gray-500 hidden xl:block text-[14px]">{strings.userDetails}</span>
                     </div>
 
-                    {/* Line */}
                     <div className="w-20 sm:w-28 md:w-25 xl:w-8 mx-1  h-[2px] bg-[#285D76]"></div>
 
-                    {/* Icon 3  */}
                     <div className="flex items-center pl-2 md:pl-0 space-x-1">
                         <div className="w-10 h-10 flex items-center justify-center rounded-full bg-[#285D76] text-gray-500">
                             <i >
@@ -146,7 +173,6 @@ export default function OtpVerification({ onBack }: { onBack: () => void }) {
                     </div>
                 </div>
 
-                {/* Form - Title */}
                 <h2 className="text-[18px] lg:text-[26px] font-semibold leading-[54px] mt-4 lg:mt-12 text-center font-['Open_Sans']">
                     {strings.verification}
                 </h2>
@@ -160,7 +186,6 @@ export default function OtpVerification({ onBack }: { onBack: () => void }) {
                     </p>
                 </div>
 
-                {/* OTP Input Section */}
                 <div className="flex flex-col items-center space-y-6">
                     <div className="flex space-x-2 sm:space-x-4 xl:space-x-9">
                         {otp.map((digit, index) => (
@@ -180,7 +205,6 @@ export default function OtpVerification({ onBack }: { onBack: () => void }) {
                         ))}
                     </div>
 
-                    {/* Verify OTP Button */}
                     <button
                         onClick={handleVerify}
                         disabled={otp.includes("")}
@@ -192,7 +216,6 @@ export default function OtpVerification({ onBack }: { onBack: () => void }) {
                         {strings.verifyBtn}
                     </button>
 
-                    {/* Resend OTP Button */}
                     <button
                         onClick={handleResendOTP}
                         disabled={resendDisabled}
@@ -202,8 +225,6 @@ export default function OtpVerification({ onBack }: { onBack: () => void }) {
                     </button>
                 </div>
 
-
-                {/* Sign Up Link */}
                 <Link href="/sign-up" replace onClick={onBack} className="flex items-center pr-1 cursor-pointer">
                     <div className="w-7 h-7 flex items-center justify-center">
                         <i>

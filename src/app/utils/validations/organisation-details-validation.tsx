@@ -19,7 +19,6 @@ export default function validateForm(formData: FormData): ValidationResult {
   let errors: ValidationResult["errors"] = {};
   let isValid = true;
 
-  // Organization Name Validation
   if (!formData.organizationName) {
     isValid = false;
   } else if (!/^[A-Za-z .'-]+$/.test(formData.organizationName)) {
@@ -27,7 +26,6 @@ export default function validateForm(formData: FormData): ValidationResult {
     isValid = false;
   }
 
-  // Organization Email Validation
   if (!formData.organizationEmail) {
     isValid = false;
   } else if (!/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(formData.organizationEmail)) {
@@ -35,8 +33,6 @@ export default function validateForm(formData: FormData): ValidationResult {
     isValid = false;
   }
 
-
-  // Address Validation
   if (!formData.address) {
     isValid = false;
   } else if (!/^[A-Za-z0-9 ,._/-]+$/.test(formData.address)) {

@@ -1,15 +1,11 @@
 "use client";
-import { useEffect } from "react";
 import strings from "../stringFiles/dashboard/sideMenu.json";
 
 export default function Dashboard() {
-  useEffect(() => {
-    const token = localStorage.getItem('authToken')
-    console.log("token:::", token);
-
-  }, [])
+  
   return (
     <div className="flex flex-row w-full h-full ">
+      {/* Side Bar Menu */}
       <div className="w-[272px] h-full bg-[#142A38] py-8 px-6">
         {/* LOGO */}
         <div className="flex items-center pb-15">
@@ -24,10 +20,11 @@ export default function Dashboard() {
           </div>
           <span className="ml-2 text-[#B99439] font-[Poppins] text-[20px]">{strings.doorway}</span>
         </div>
+
         <div className="h-[86%]">
- {/* Navigator */}
+          {/* Navigator */}
           <div className="space-y-3">
-           {/* Dash Board */}
+            {/* Dash Board */}
             <div className="flex items-center my-[2px] mx-[3px]">
               <div className="w-[18px] h-[19px]">
                 <i >

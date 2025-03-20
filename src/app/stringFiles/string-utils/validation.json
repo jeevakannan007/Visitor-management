@@ -3,7 +3,7 @@
     "organisationEmailMessage": "Please enter a valid email (e.g., user@example.com).",
     "organisationAddressMessage": "for address only letters, numbers, and ,./- are allowed.",
     "userNameMessage": "Only letters and digits are allowed.",
-    "userPasswordMessage": "Password must be at least 8 characters long, include an uppercase letter, a number, and a special character.",
+    "userPasswordMessage": "Password must be at least 8 characters long, include an uppercase letter, a number, and a special character - [@$!%*?&#].",
     "userFirstNameMessage": "For first name only letters and spaces are allowed.",
     "userLastNameMessage": "For last name only letters and spaces are allowed.",
     "userEmailMessage": "Please enter a valid email (e.g., user@example.com).",

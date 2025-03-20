@@ -20,5 +20,10 @@
     "next": "Next",
     "allFields": "All fields are required!",
     "requiredFieldsMessage": "field(s) are required!",
-    "Invalid fields": "Please fill in the correct information!"
+    "Invalid fields": "Please fill in the correct information!",
+    "organisation_form_data": "OrganisationFormData",
+    "user_form_data": "userFormData",
+    "label_email": "email",
+    "registration_data": "registrationData",
+    "error_in_signup": "Error in signup"
 }

@@ -7,28 +7,25 @@ import toast, { Toaster } from "react-hot-toast";
 import { Eye, EyeOff } from "lucide-react";
 import validateForm from "../utils/validations/sign-in-validation";
 import ForgotPassword from "./components/ForgotPassword";
-
-
+import { signin } from "../utils/apiServices";
+import { storeToken } from "../utils/CookiesManagement";
 
 export default function Login() {
   const router = useRouter();
 
   const [signInFormData, setSignInFormData] = useState({
-    userName: "",
+    username_or_email: "",
     password: "",
 
   });
 
   const [signInErrors, setSignInErrors] = useState({
-    userName: "",
+    username_or_email: "",
     password: "",
   });
 
   const [showPassword, setShowPassword] = useState(false);
-  const [loading, setLoading] = useState(false);
-
-
-
+ 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setSignInFormData({ ...signInFormData, [e.target.name]: e.target.value.trim() });
   };
@@ -36,75 +33,67 @@ export default function Login() {
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-
-    if (!signInFormData.userName && !signInFormData.password) {
+    if (!signInFormData.username_or_email && !signInFormData.password) {
       toast.error(strings.allFields);
       return;
     }
 
     let toastErrors = [];
 
-    if (!signInFormData.userName) {
+    if (!signInFormData.username_or_email) {
       toastErrors.push(strings.userNameField);
     }
-
     if (!signInFormData.password) {
       toastErrors.push(strings.passwordField);
     }
-
-
     if (toastErrors.length > 0) {
       toast.error(`${toastErrors.join(", ")} ${strings.requiredFieldsMessage}`);
       return;
     }
 
-    // ✅ Now validate the form data
     const validation = validateForm(signInFormData);
+    const { username_or_email, password } = validation.errors;
 
-    // ✅ Immediately use validation.errors (DO NOT WAIT FOR setSignInErrors)
-    const { userName, password } = validation.errors;
-
-    // ✅ Update the errors state for UI reference
     setSignInErrors({
-      userName: userName || "",
+      username_or_email: username_or_email || "",
       password: password || "",
     });
 
-    // ✅ Now, use validation.errors directly for toast error message
+
     let toastUserInvalids = [];
 
-
-    if (userName) {
-      toastUserInvalids.push(userName);
+    if (username_or_email) {
+      toastUserInvalids.push(username_or_email);
     }
-
     if (password) {
       toastUserInvalids.push(password);
     }
-
-    // ✅ If there are any invalid fields, show the toast
     if (toastUserInvalids.length > 0) {
       toast.error(`${toastUserInvalids.join("\n")}\n${strings["Invalid fields"]}`);
       return;
     }
 
     if (validation.isValid) {
-      console.log("Submitted Data:", signInFormData);
+     
+      const response = await signin(signInFormData);
+
+      if (response.status_code === 200) {
+        storeToken(JSON.stringify(response.body.token));
+        router.push("/dashboard");
+      }
+      else {
+        toast.error(response.message);
+      }
     }
 
   };
-
 
   return (
 
     <div className="flex flex-col md:flex-row w-full h-full items-center justify-center ">
 
-
-      {/* Left Side Image */}
       <div className="w-1/2 flex">
 
-
-        {/* Laptop Image -  */}
         <div className=" hidden md:block relative rounded-lg py-5 pl-5 h-screen ">
 
           <img
@@ -112,8 +101,6 @@ export default function Login() {
             alt="Signup"
             className="h-full w-full object-cover rounded-lg"
           />
-
-
 
           <div className="absolute bottom-20 left-20 text-white ">
 
@@ -128,11 +115,8 @@ export default function Login() {
           </div>
 
         </div>
-
-
       </div>
 
-      {/* Right Side Form */}
       <div className="w-[100%] md:w-1/2 h-[100%] flex flex-col items-center justify-center">
 
         <div className="w-full block text-center">
@@ -145,25 +129,22 @@ export default function Login() {
 
         </div>
 
-        {/* Form - Title */}
         <h2 className="text-[22px] lg:text-[26px] font-semibold leading-[54px] mt-4 lg:mt-6  text-center font-['Open_Sans']">
           {strings.signIn}
         </h2>
-        {/* Form - subTitle for mobile */}
+
         <p className="font-['Open_Sans'] text-[16px] block md:hidden font-extralight px-4 mb-7">
           {strings.subTitle}
         </p>
 
-        {/* Form */}
         <form onSubmit={handleSubmit} className="w-[97%] lg:w-[90%] md:px-10 px-4 py-6 md:py-10 space-y-2 flex flex-col jusify-end">
 
-          {/* User name */}
           <div>
             <label className={`block text-[14px] text-[#465058] h-[20px] font-medium`}>{strings.userName}<span className="text-[14px] text-[#F24141]">*</span></label>
             <input
               type="text"
-              name="userName"
-              value={signInFormData.userName}
+              name="username_or_email"
+              value={signInFormData.username_or_email}
               autoComplete="off"
               className={`w-full rounded-[4px] h-[44px] mt-1 p-3 border-[1px] border-[#5F717B] focus:outline-none mb-3`}
               onChange={handleChange}
@@ -171,8 +152,6 @@ export default function Login() {
             />
           </div>
 
-
-          {/* Password */}
           <div>
             <label className={`block text-[14px] text-[#465058]  h-[20px] font-medium`}>{strings.password}<span className="text-[14px] text-[#F24141]">*</span></label>
             <div className="relative">
@@ -193,7 +172,6 @@ export default function Login() {
               </div>
             </div>
           </div>
-
           <ForgotPassword />
 
           <button
@@ -207,34 +185,7 @@ export default function Login() {
           <Link href="/sign-up" className="text-[16px] underline text-[#285D76] leading-[22px] hover:text-[17px] cursor-pointer" >{strings.signUp}</Link>
 
         </p>
-
       </div>
-
-
-
-      <Toaster
-        position="top-right"
-        toastOptions={{
-          className: "bg-gray-800 text-white px-4 py-2 text-[17px] rounded-md shadow-md",
-          duration: 3000,
-          error: {
-            style: {
-              background: "#F24141",
-              color: "#fff",
-              whiteSpace: "normal",
-              textAlign: "left",
-              padding: "12px",
-              borderRadius: "6px",
-              maxWidth: "410px",
-            },
-            iconTheme: {
-              primary: "#fff",
-              secondary: "#F24141",
-            },
-          },
-        }}
-      />
-
     </div>
   );
 

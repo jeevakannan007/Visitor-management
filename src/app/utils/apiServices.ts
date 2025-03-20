@@ -1,24 +1,6 @@
 import axios from "axios";
 import { ApiConstants } from "./apiConstants";
 
-
-
-
-export const signup = async (registrationData: any) => {
-
-  try {
-    console.log(registrationData)
-    const response = await axios.post( ApiConstants.registration.register, registrationData );
-    console.log(response.data);
-
-    return response.data;
-  } catch (error: any) {
-    throw new Error(error.response?.data?.message || "Something went wrong!");
-  }
-};
-
-
-
 export const fetchCountries = async () => {
   try {
 
@@ -36,11 +18,22 @@ export const fetchCountries = async () => {
 
 };
 
+export const signup = async (registrationData: any) => {
 
+  try {
+    console.log(registrationData)
+    const response = await axios.post(ApiConstants.registration.register, registrationData);
+    console.log(response.data);
+
+    return response.data;
+  } catch (error: any) {
+    throw new Error(error.response?.data?.message || "Something went wrong!");
+  }
+};
 
 export const verifyOTP = async (otpVerifyData: any) => {
   try {
-    const response = await axios.post( ApiConstants.registration.verifyOtp, otpVerifyData);
+    const response = await axios.post(ApiConstants.registration.verifyOtp, otpVerifyData);
 
     return response.data;
   } catch (error) {
@@ -48,16 +41,15 @@ export const verifyOTP = async (otpVerifyData: any) => {
   }
 };
 
+export const signin = async (signInData: any) => {
 
-export const resendOtp = async (email: string) => {
   try {
-    const response = await axios.post( ApiConstants.registration.resendOtp, {
-      email: email
-    });
+    console.log(signInData)
+    const response = await axios.post(ApiConstants.login.signIn, signInData);
+    console.log(response.data);
 
     return response.data;
-  } catch (error) {
-    throw error;
+  } catch (error: any) {
+    throw new Error(error.response?.data?.message || "Something went wrong!");
   }
 };
-

@@ -9,16 +9,13 @@ import toast from "react-hot-toast";
 import { signup } from "../../utils/apiServices";
 import SkeletonLoader from "../../../Loader/SkeletonLoader";
 
-
 interface UserDetailsProps {
   onNext: () => void;
   onBack: () => void;
   setIsLoading: (isLoading: boolean) => void;
 }
 
-
 export default function UserDetails({ onNext, onBack, setIsLoading }: UserDetailsProps) {
-
 
   const [userFormData, setUserFormData] = useState({
     firstName: "",
@@ -40,18 +37,12 @@ export default function UserDetails({ onNext, onBack, setIsLoading }: UserDetail
   const [combinedData, setCombinedData] = useState<any>({});
   const [loading, setLoading] = useState(false);
 
-
-
-
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setUserFormData({ ...userFormData, [e.target.name]: e.target.value.trimStart() });
   };
 
-
   useEffect(() => {
-    const organisationData = localStorage.getItem("OrganisationFormData");
-
-
+    const organisationData = localStorage.getItem(strings.organisation_form_data);
     if (organisationData) {
       const parsedData = JSON.parse(organisationData);
 
@@ -61,19 +52,16 @@ export default function UserDetails({ onNext, onBack, setIsLoading }: UserDetail
       };
 
       setCombinedData(mergedData);
-
-
     }
   }, []);
 
   useEffect(() => {
-    const storedData = localStorage.getItem("userFormData");
+    const storedData = localStorage.getItem(strings.user_form_data);
     if (storedData) {
 
       setUserFormData(JSON.parse(storedData));
     }
   }, []);
-
 
   if (loading) {
     return <SkeletonLoader />;
@@ -82,8 +70,6 @@ export default function UserDetails({ onNext, onBack, setIsLoading }: UserDetail
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     toast.dismiss();
-
-
 
     if (
       (!userFormData.firstName) &&
@@ -100,26 +86,21 @@ export default function UserDetails({ onNext, onBack, setIsLoading }: UserDetail
     if (!userFormData.firstName) {
       toastErrors.push(strings.firstName);
     }
-
     if (!userFormData.email) {
       toastErrors.push(strings.email);
     }
-
     if (!userFormData.userName) {
       toastErrors.push(strings.userName);
     }
-
     if (!userFormData.password) {
       toastErrors.push(strings.password);
     }
-
     if (toastErrors.length > 0) {
       toast.error(`${toastErrors.join(", ")} ${strings.requiredFieldsMessage}`);
       return;
     }
 
     const validation = validateForm(userFormData);
-
     const { firstName, lastName, email, userName, password } = validation.errors;
 
     setUserErrors({
@@ -135,48 +116,31 @@ export default function UserDetails({ onNext, onBack, setIsLoading }: UserDetail
     if (firstName) {
       toastUserInvalids.push(firstName);
     }
-
     if (lastName) {
       toastUserInvalids.push(lastName);
     }
-
     if (email) {
       toastUserInvalids.push(email);
     }
-
     if (userName) {
       toastUserInvalids.push(userName);
     }
-
     if (password) {
       toastUserInvalids.push(password);
     }
-
-
     if (toastUserInvalids.length > 0) {
       toast.error(`${toastUserInvalids.join("\n")}\n${strings["Invalid fields"]}`);
       return;
     }
 
-
     if (validation.isValid) {
-
-
-
-      localStorage.setItem("userFormData", JSON.stringify(userFormData));
-
-
-
+      localStorage.setItem(strings.user_form_data, JSON.stringify(userFormData));
       const finalMergedData = {
         ...combinedData,
         ...userFormData,
       };
 
-
-
-
-      localStorage.setItem("email", finalMergedData.email);
-
+      localStorage.setItem(strings.label_email, finalMergedData.email);
 
       const registrationData = {
         organization_name: finalMergedData.organizationName.trim(),
@@ -189,43 +153,32 @@ export default function UserDetails({ onNext, onBack, setIsLoading }: UserDetail
         employee_username: finalMergedData.userName.trim(),
         employee_password: finalMergedData.password.trim(),
       };
+      localStorage.setItem(strings.registration_data, JSON.stringify(registrationData));
       setLoading(true);
       setIsLoading(true);
       const response = await signup(registrationData);
       console.log(response);
       if (response.status_code === 200) {
-
         onNext();
       }
       else {
-        toast.error("Error in signup");
+        toast.error(strings.error_in_signup);
       }
       setLoading(false);
       setIsLoading(false);
     }
   };
 
-
   return (
 
     <div className="flex flex-col md:flex-row w-full h-full items-center justify-center ">
 
+      <div className="w-[100%] h-[100%] flex flex-col items-center justify-center pt-4 mx-auto">
 
-
-
-
-      <div className="w-[100%] h-[100%] flex flex-col items-center justify-center pt-4 xl:pr-8">
-
-
-
-
-
-        {/* Form page indicator */}
         <div className="flex items-center justify-center w-[91%]">
-          {/* Icon 1 */}
+
           <div className="flex items-center space-x-1">
             <div className="w-10 h-10 flex items-center justify-center rounded-full bg-[#285D76] text-white">
-              {/* Icon for Organisation Details  */}
               <i >
                 <img
                   src="/organisationLogo.svg"
@@ -237,10 +190,8 @@ export default function UserDetails({ onNext, onBack, setIsLoading }: UserDetail
             <span className="font-medium hidden xl:block text-[14px]">{strings.organisationDetails}</span>
           </div>
 
-          {/* Line */}
           <div className="w-35 sm:w-45 md:w-28 md:mr-4 lg:mx-1 xl:w-12 h-[2px] bg-[#285D76]"></div>
 
-          {/* Icon 2  */}
           <div className="flex items-center pl-2 md:pl-0 space-x-1">
             <div className="w-10 h-10 flex items-center justify-center rounded-full bg-[#285D76] text-gray-500">
               <i >
@@ -254,10 +205,8 @@ export default function UserDetails({ onNext, onBack, setIsLoading }: UserDetail
             <span className=" hidden xl:block text-[14px]">{strings.userDetails}</span>
           </div>
 
-          {/* Line */}
           <div className="w-35 sm:w-45 md:w-28 md:mr-4 lg:mx-1 xl:w-12 h-[2px] bg-[#285D76]"></div>
 
-          {/* Icon 3  */}
           <div className="flex items-center pl-2 md:pl-0 space-x-1">
             <div className="w-10 h-10 flex items-center justify-center rounded-full bg-gray-200 text-gray-500">
               <i >
@@ -272,21 +221,14 @@ export default function UserDetails({ onNext, onBack, setIsLoading }: UserDetail
           </div>
         </div>
 
-
-        {/* Form - Title */}
         <h2 className="text-[24px] lg:text-[26px] font-semibold leading-[54px] mt-4 md:mt-8  text-center font-['Open_Sans']">
           {strings.userDetails}
         </h2>
 
-
-
-
-
-        {/* Form */}
         <form onSubmit={handleSubmit} className="w-[85%] lg:w-[80%]  px-2  py-4 xl:px-1 md:py-10 space-y-5">
 
           <div className="flex flex-row justify-between gap-8 items-center">
-            {/* First name */}
+
             <div className="w-[49%]">
               <label className={`block text-[14px] text-[#465058] h-[20px] font-medium`}>{strings.firstName}<span className="text-[14px] text-[#F24141]">*</span></label>
               <input
@@ -300,7 +242,6 @@ export default function UserDetails({ onNext, onBack, setIsLoading }: UserDetail
               />
             </div>
 
-            {/* last name */}
             <div className="w-[49%]">
               <label className={`block text-[14px]  h-[20px] font-medium`}>{strings.lastName}</label>
               <input
@@ -316,8 +257,6 @@ export default function UserDetails({ onNext, onBack, setIsLoading }: UserDetail
 
           </div>
 
-
-          {/* Email */}
           <div>
             <label className={`block text-[14px] h-[20px] font-medium`}>{strings.email}<span className="text-[14px] text-[#F24141]">*</span></label>
             <input
@@ -330,8 +269,6 @@ export default function UserDetails({ onNext, onBack, setIsLoading }: UserDetail
               onChange={handleChange} />
           </div>
 
-
-          {/* User name */}
           <div>
             <label className={`block text-[14px] text-[#465058] h-[20px] font-medium`}>{strings.userName}<span className="text-[14px] text-[#F24141]">*</span></label>
             <input
@@ -345,8 +282,6 @@ export default function UserDetails({ onNext, onBack, setIsLoading }: UserDetail
             />
           </div>
 
-
-          {/* Password */}
           <div>
             <label className={`block text-[14px] text-[#465058]  h-[20px] font-medium`}>{strings.password}<span className="text-[14px] text-[#F24141]">*</span></label>
             <div className="relative">
@@ -374,7 +309,6 @@ export default function UserDetails({ onNext, onBack, setIsLoading }: UserDetail
             {strings.next}
           </button>
 
-
         </form>
 
         <Link href="/sign-up" replace onClick={onBack} className="flex items-center pr-1 cursor-pointer">
@@ -392,23 +326,12 @@ export default function UserDetails({ onNext, onBack, setIsLoading }: UserDetail
           </span>
         </Link>
 
-
-
         <p className="text-center text-[16px] text-[#515F69] leading-[22px] my-4">{strings.signInDescription}
           <Link href="../" className="text-[16px] underline text-[#515F69] leading-[22px] hover:text-[17px] cursor-pointer" >{strings.signIn}</Link>
         </p>
-
-
-
-
       </div>
-
-
-
-
     </div>
   );
-
 }
 
 

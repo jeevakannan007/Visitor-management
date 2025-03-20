@@ -22,5 +22,6 @@
     "organisationCountryField": "Organization Country",
     "organisationAddressField": "Organization Address",
     "requiredFieldsMessage": "field(s) are required!",
-    "Invalid fields": "Please fill in the correct information!"
+    "Invalid fields": "Please fill in the correct information!",
+    "organisationFormData": "OrganisationFormData"
 }

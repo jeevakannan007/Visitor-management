@@ -11,10 +11,6 @@ import Image from "next/image";
 import SkeletonLoader from "../../../Loader/SkeletonLoader";
 import { fetchCountries } from "../../utils/apiServices";
 
-
-
-
-
 interface OrganisationDetailsProps {
   onNext: () => void;
   setIsLoading: (isLoading: boolean) => void;
@@ -38,8 +34,6 @@ export default function OrganisationDetails({
     address: "",
   });
 
-
-
   const [countries, setCountries] = useState([]);
   const [selectedCountry, setSelectedCountry] = useState("");
   const [loading, setLoading] = useState(true);
@@ -47,7 +41,6 @@ export default function OrganisationDetails({
 
 
   useEffect(() => {
-    // setIsLoading(true);
     loadCountries();
   }, []);
 
@@ -58,18 +51,14 @@ export default function OrganisationDetails({
     setLoading(false);
   };
 
-
   useEffect(() => {
-    const storedData = localStorage.getItem("OrganisationFormData");
+    const storedData = localStorage.getItem(strings.organisationFormData);
     if (storedData) {
       const parsedData = JSON.parse(storedData);
       setFormData(parsedData);
       setSelectedCountry(parsedData.country);
     }
   }, []);
-
-
-
 
   if (countries.length === 0) {
     return <SkeletonLoader />
@@ -79,29 +68,24 @@ export default function OrganisationDetails({
     return <SkeletonLoader />;
   }
 
-
   const handleSelectChange = (selectedOption: any) => {
     setSelectedCountry(selectedOption);
 
     setFormData((prevFormData) => ({ ...prevFormData, country: selectedOption.value }));
   };
 
-
-
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
 
     setFormData({ ...formData, [e.target.name]: e.target.value.trimStart() });
   };
 
-
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-
     e.preventDefault();
 
     toast.dismiss();
 
     if (!formData.organizationName && !formData.organizationEmail && !formData.country && !formData.address) {
-      toast.error("All fields are required!");
+      toast.error(strings.allFields);
       return;
     }
 
@@ -118,8 +102,6 @@ export default function OrganisationDetails({
     }
 
     const validation = validateForm(formData);
-
-
     const { organizationName, organizationEmail, address } = validation.errors;
 
     setErrors({
@@ -140,8 +122,7 @@ export default function OrganisationDetails({
     }
 
     if (validation.isValid) {
-
-      localStorage.setItem("OrganisationFormData", JSON.stringify(formData));
+      localStorage.setItem(strings.organisationFormData, JSON.stringify(formData));
       onNext();
     }
   };
@@ -150,12 +131,10 @@ export default function OrganisationDetails({
 
     <div className="flex flex-col md:flex-row w-full h-full items-center justify-center ">
 
+      <div className="w-[100%]  h-[100%] flex flex-col items-center justify-center pt-4 mx-auto">
 
-      <div className="w-[100%]  h-[100%] flex flex-col items-center justify-center pt-4 xl:pr-8">
-
-        {/* Form page indicator */}
         <div className="flex items-center justify-center w-[91%]">
-          {/* Icon 1 */}
+
           <div className="flex items-center space-x-1">
             <div className="w-10 h-10 flex items-center justify-center rounded-full bg-[#285D76] text-white">
               <i >
@@ -169,10 +148,8 @@ export default function OrganisationDetails({
             <span className="font-medium hidden xl:block text-[14px]">{strings.organisationDetails}</span>
           </div>
 
-          {/* Line */}
           <div className="w-35 sm:w-45 md:w-28 md:mr-4 lg:mx-1 xl:w-12 h-[2px] bg-[#285D76]"></div>
 
-          {/* Icon 2  */}
           <div className="flex items-center pl-2 md:pl-0 space-x-1">
             <div className="w-10 h-10 flex items-center justify-center rounded-full bg-gray-200 text-gray-500">
               <i >
@@ -186,10 +163,8 @@ export default function OrganisationDetails({
             <span className="text-gray-500 hidden xl:block text-[14px]">{strings.userDetails}</span>
           </div>
 
-          {/* Line */}
           <div className="w-35 sm:w-45 md:w-28 md:mr-4 lg:mx-1 xl:w-12 h-[2px] bg-gray-600"></div>
 
-          {/* Icon 3  */}
           <div className="flex items-center pl-2 md:pl-0 space-x-1">
             <div className="w-10 h-10 flex items-center justify-center rounded-full bg-gray-200 text-gray-500">
               <i >
@@ -204,12 +179,10 @@ export default function OrganisationDetails({
           </div>
         </div>
 
-        {/* Form - Title */}
         <h2 className="text-[18px] lg:text-[26px] font-semibold leading-[54px] mt-4 lg:mt-10  text-center font-['Open_Sans']">
           {strings.organisationDetails}
         </h2>
 
-        {/* Form */}
         <form
           onSubmit={handleSubmit} className="w-[85%] lg:w-[80%]  px-2  py-4 xl:px-1 md:py-10 space-y-5" >
 
@@ -238,15 +211,12 @@ export default function OrganisationDetails({
               onChange={handleChange} />
           </div>
 
-
-          {/* Countries */}
           <div>
-            {/*  Label */}
+
             <label className="block text-[14px] font-medium ">
               {strings.country}<span className="text-[14px] text-[#F24141]">*</span>
             </label>
             <div className="relative">
-              {/*  React-Select with Search */}
               <Select
                 options={countries}
                 value={selectedCountry}
@@ -304,9 +274,7 @@ export default function OrganisationDetails({
               />
 
             </div>
-
           </div>
-
 
           <div>
             <label className={`block text-[14px] text-[#465058]  h-[20px] font-medium`}>{strings.address}<span className="text-[14px] text-[#F24141]">*</span></label>
@@ -330,16 +298,11 @@ export default function OrganisationDetails({
 
         <p className="text-center text-[16px] text-[#515F69] leading-[22px] my-4">{strings.signInDescription}
           <Link href="../" className="text-[16px] underline text-[#515F69] leading-[22px] hover:text-[17px] cursor-pointer" >{strings.signIn}</Link>
-
         </p>
 
-
       </div>
-
     </div>
   );
-
-
 }
 
 

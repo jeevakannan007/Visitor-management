@@ -1,35 +1,30 @@
 import strings from "../../stringFiles/string-utils/validation.json"
 
 interface FormData {
-
-    userName: string;
+    username_or_email: string;
     password: string;
 }
 
 interface ValidationResult {
     errors: {
-
-        userName?: string;
+        username_or_email?: string;
         password?: string;
     };
     isValid: boolean;
 }
 
-
 export default function validateForm(formData: FormData): ValidationResult {
     let errors: ValidationResult["errors"] = {};
     let isValid = true;
-
-    // user Name Validation
-    if (!formData.userName) {
+   
+    if (!formData.username_or_email) {
         isValid = false;
-    } else if ((!/^[A-Za-z0-9]+$/.test(formData.userName)) && (!/^[A-Za-z0-9]+$/.test(formData.userName))) {
-        errors.userName = strings["userName/EmailMessage"];
+    } else if ((!(/^[A-Za-z0-9]+$/.test(formData.username_or_email))) && (!(/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(formData.username_or_email)))) {
+        errors.username_or_email = strings["userName/EmailMessage"];
         isValid = false;
     }
 
-    // password
-    if (!((/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).{8,}$/).test(formData.password))) {
+    if (!((/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&#])[A-Za-z\d@$!%*?&#]{8,}$/).test(formData.password))) {
         errors.password = strings.userPasswordMessage;
         isValid = false;
     }

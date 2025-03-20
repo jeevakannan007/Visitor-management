@@ -21,18 +21,15 @@ export default function ForgotPassword() {
       toast.error(strings.emailInvalidMessage);
       return;
     }
-
-    //resend otp api
+   
   };
 
   return (
     <>
-      {/* Forgot Password Link */}
       <p className="text-sm text-[#285D76] cursor-pointer hover:underline text-right inline mb-0" onClick={() => setOpen(true)}>
         {strings.forgotPasswordLink}
       </p>
 
-      {/* Modal */}
       {open && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 " onClick={handleClose}>
           <div className="bg-white rounded-lg shadow-lg w-96 p-6 w-[90%] md:w-[55%] lg:w-[35%]">

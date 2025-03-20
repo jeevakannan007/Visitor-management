@@ -5,12 +5,10 @@ import ContentLoader from 'react-content-loader';
 const SkeletonLoader = () => (
   <div className="flex flex-col md:flex-row w-full h-full items-center justify-center ">
 
-    {/* Right Side Form */}
     <div className="w-[100%]  h-[100%] flex flex-col items-center justify-center">
 
-      {/* Form page indicator */}
       <div className="flex items-center justify-center space-x-2 my-10 mb-20">
-        {/* Icon 1 */}
+       
         <ContentLoader
           height={45}
           width={45}
@@ -20,9 +18,6 @@ const SkeletonLoader = () => (
           <circle cx="20" cy="20" r="20" />
         </ContentLoader>
 
-
-
-        {/* Icon 2  */}
         <ContentLoader
           height={45}
           width={45}
@@ -32,9 +27,6 @@ const SkeletonLoader = () => (
           <circle cx="20" cy="20" r="20" />
         </ContentLoader>
 
-
-
-        {/* Icon 3  */}
         <ContentLoader
           height={45}
           width={45}
@@ -45,7 +37,6 @@ const SkeletonLoader = () => (
         </ContentLoader>
 
       </div>
-
 
       <div className="w-[40%] mb-12">
         <ContentLoader
@@ -59,10 +50,8 @@ const SkeletonLoader = () => (
         </ContentLoader>
       </div>
 
-      {/* Form Loader */}
       <div className="space-y-8 w-[100%] flex flex-col justify-center items-center">
         {['Name', 'Email ID', 'Country', 'address', 'button'].map((field, index) => (
-
 
           <div key={index} className="w-[70%]">
             <ContentLoader
@@ -78,11 +67,8 @@ const SkeletonLoader = () => (
 
         ))}
 
-
-
       </div>
 
-      {/* Sign In Link */}
       <div className="text-center mt-4">
         <ContentLoader height={16} width={180} />
       </div>
@@ -95,10 +81,3 @@ const SkeletonLoader = () => (
 export default SkeletonLoader;
 
 
-{/* <ContentLoader
-height={40}
-width={40}
-viewBox="0 0 40 40"
-backgroundColor="#f3f3f3"
-foregroundColor="#ecebeb"
-/> */}
