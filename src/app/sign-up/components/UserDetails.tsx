@@ -161,9 +161,12 @@ export default function UserDetails({ onNext, onBack, setIsLoading }: UserDetail
       const response = await signup(registrationData);
 
       if (response.status_code === 200) {
+        toast.dismiss();
+        toast.success(strings.registration_successful_message);
         onNext();
       }
       else {
+        toast.dismiss();
         toast.error(response.message);
       }
       setLoading(false);

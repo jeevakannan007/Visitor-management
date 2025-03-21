@@ -1,4 +1,5 @@
 "use client";
+
 import strings from "../stringFiles/string-signin/login.json";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -79,9 +80,12 @@ export default function Login() {
 
       if (response.status_code === 200) {
         storeToken(JSON.stringify(response.body.token));
+        toast.dismiss();
+        toast.success(strings.login_successful_message)
         router.push("/dashboard");
       }
       else {
+        toast.dismiss();
         toast.error(response.message);
       }
     }

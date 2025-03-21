@@ -27,7 +27,7 @@ export const signup = async (registrationData: any) => {
 
     return response.data;
   } catch (error: any) {
-    throw new Error(error.response?.data?.message || "Something went wrong!");
+    throw new Error(error.response?.data?.message);
   }
 };
 
@@ -50,6 +50,6 @@ export const signin = async (signInData: any) => {
 
     return response.data;
   } catch (error: any) {
-    throw new Error(error.response?.data?.message || "Something went wrong!");
+    throw new Error(error.response?.data?.message);
   }
 };

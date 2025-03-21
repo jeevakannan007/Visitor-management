@@ -10,7 +10,7 @@ const openSans = Open_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "Visitor management",
+  title: "DoorWay",
   icons: {
     icon: '/DoorWayLogo.svg',             
     shortcut: '/DoorWayLogo.svg',

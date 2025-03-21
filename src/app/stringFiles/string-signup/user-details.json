@@ -25,5 +25,6 @@
     "user_form_data": "userFormData",
     "label_email": "email",
     "registration_data": "registrationData",
-    "error_in_signup": "Error in signup"
+    "error_in_signup": "Error in signup",
+    "registration_successful_message": "Registrated successful"
 }

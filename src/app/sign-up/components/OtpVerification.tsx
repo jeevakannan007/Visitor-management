@@ -117,6 +117,8 @@ export default function OtpVerification({ onBack }: { onBack: () => void }) {
             removeLocalStorageItem(strings.label_email);
             removeLocalStorageItem(strings.user_form_data);
             removeLocalStorageItem(strings.registration_data);
+            toast.dismiss();
+            toast.success(strings.successfull_signup_message);
             router.push("/dashboard");
         }
         else {
@@ -137,9 +139,13 @@ export default function OtpVerification({ onBack }: { onBack: () => void }) {
 
         const response = await signup(registrationData);
 
-        if (response.status_code !== 200) {
+        if (response.status_code === 200) {
             toast.dismiss();
-            toast.error("Error in resend OTP");
+            toast.success(strings.OTP_Successfull_message);
+        }            
+        else {
+            toast.dismiss();
+            toast.error(strings.OTP_Error_message);
         }
     };
 

@@ -14,5 +14,6 @@
     "userNameField": "User Name",
     "passwordField": "User Password",
     "requiredFieldsMessage": "field(s) are required!",
-    "Invalid fields": "Please fill in the correct information!"
+    "Invalid fields": "Please fill in the correct information!",
+    "login_successful_message": "Login successful! Welcome aboard"
 }
