@@ -1,7 +1,32 @@
 "use client";
 import strings from "../stringFiles/dashboard/sideMenu.json";
+import { useEffect } from "react";
+import {useRouter} from "next/navigation";
 
 export default function Dashboard() {
+  const router = useRouter();
+
+  useEffect(() => {
+    
+    for (let i = 0; i < 10; i++) {
+      window.history.pushState(null, "", "/dashboard");
+    }
+
+    const handlePopState = () => {
+      const previousPath = document.referrer;
+     
+      if (previousPath === "/" || previousPath === "/sign-up") {
+        window.history.pushState(null, "", "/dashboard");
+          router.push("/dashboard");
+      }
+    };
+
+    window.addEventListener("popstate", handlePopState);
+
+    return () => {
+        window.removeEventListener("popstate", handlePopState);
+    };
+}, [router]);
   
   return (
     <div className="flex flex-row w-full h-full ">
@@ -40,7 +65,7 @@ export default function Dashboard() {
 
             {/* Visitor */}
             <div className="flex items-center">
-              <div className="w-[18px] h-[18px] m-3">
+              <div className="w-[18px] h-[18px]">
                 <i >
                   <img
                     src="/inactiveVisitorIcon.svg"

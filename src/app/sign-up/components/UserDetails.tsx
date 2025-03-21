@@ -157,12 +157,12 @@ export default function UserDetails({ onNext, onBack, setIsLoading }: UserDetail
       setLoading(true);
       setIsLoading(true);
       const response = await signup(registrationData);
-      console.log(response);
+     
       if (response.status_code === 200) {
         onNext();
       }
       else {
-        toast.error(strings.error_in_signup);
+        toast.error(response.message);
       }
       setLoading(false);
       setIsLoading(false);

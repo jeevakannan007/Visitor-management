@@ -24,6 +24,28 @@ export default function OtpVerification({ onBack }: { onBack: () => void }) {
     const router = useRouter();
     const [email, setEmail] = useState("");
     const [registrationData, setRegistrationData] = useState<RegistrationData[]>([]);
+    const [otp, setOtp] = useState(Array(6).fill(""));
+    const [resendDisabled, setResendDisabled] = useState(true);
+    const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
+    const [timer, setTimer] = useState<number>(30);
+
+
+    useEffect(() => {
+        let interval: NodeJS.Timeout | undefined;
+
+        if (timer > 0) {
+            interval = setInterval(() => {
+                setTimer((prev) => prev - 1);
+            }, 1000);
+        }
+        if (timer === 0) {
+            setResendDisabled(false);
+        }
+
+        return () => {
+            if (interval) clearInterval(interval);
+        };
+    }, [timer]);
 
     useEffect(() => {
         const storedEmail = localStorage.getItem(strings.label_email);
@@ -33,24 +55,23 @@ export default function OtpVerification({ onBack }: { onBack: () => void }) {
     }, []);
 
     useEffect(() => {
+        setTimeout(() => {
+            setResendDisabled(false);
+        }, 30000);
+    }, []);
+
+    useEffect(() => {
         const storedRegistrationData = localStorage.getItem(strings.registration_data);
         if (storedRegistrationData) {
             try {
                 const parsedData = JSON.parse(storedRegistrationData);
-                if (Array.isArray(parsedData)) {
-                    setRegistrationData(parsedData);
-                } else {
-                    setRegistrationData([parsedData]);
-                }
+                setRegistrationData(parsedData);
             } catch (error) {
+                toast.dismiss();
                 toast.error(strings.invalid_message);
             }
         }
     }, []);
-
-    const [otp, setOtp] = useState(Array(6).fill(""));
-    const [resendDisabled, setResendDisabled] = useState(false);
-    const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
 
     const handleChange = (index: number, value: string) => {
         if (!/^\d*$/.test(value)) return;
@@ -82,7 +103,7 @@ export default function OtpVerification({ onBack }: { onBack: () => void }) {
     };
 
     const handleVerify = async () => {
-
+        toast.dismiss();
         const otpVerifyData = {
             otp: parseInt(otp.join(""), 10),
             email: email,
@@ -91,7 +112,6 @@ export default function OtpVerification({ onBack }: { onBack: () => void }) {
 
         if (response.status_code === 200) {
             storeToken(JSON.stringify(response.body.token));
-
             localStorage.removeItem(strings.organisation_form_data);
             localStorage.removeItem(strings.label_email);
             localStorage.removeItem(strings.user_form_data);
@@ -99,26 +119,27 @@ export default function OtpVerification({ onBack }: { onBack: () => void }) {
             router.push("/dashboard");
         }
         else {
+            toast.dismiss();
             toast.error(response.message);
         }
 
     };
 
     const handleResendOTP = async () => {
+        toast.dismiss();
         setResendDisabled(true);
+        setTimer(30);
+
+        const newOtp = Array(6).fill("");
+        setOtp(newOtp);
+        inputRefs.current[0]?.focus();
 
         const response = await signup(registrationData);
 
-        if (response.status_code === 200) {
-            toast.error("OTP sent successful");
+        if (response.status_code !== 200) {
+            toast.dismiss();
+            toast.error("Error in resend OTP");
         }
-        else {
-            toast.error("Error in signup");
-        }
-
-        setTimeout(() => {
-            setResendDisabled(false);
-        }, 30000);
     };
 
     return (
@@ -210,7 +231,7 @@ export default function OtpVerification({ onBack }: { onBack: () => void }) {
                         disabled={otp.includes("")}
                         className={`w-full py-2 text-[20px] mb-1 text-white font-bold rounded-lg transition ${otp.includes("")
                             ? "bg-gray-400 cursor-not-allowed"
-                            : "bg-[#285D76] hover:opacity-90 active:translate-y-1"
+                            : "bg-[#285D76] hover:opacity-90 active:translate-y-1 cursor-pointer"
                             }`}
                     >
                         {strings.verifyBtn}
@@ -219,9 +240,9 @@ export default function OtpVerification({ onBack }: { onBack: () => void }) {
                     <button
                         onClick={handleResendOTP}
                         disabled={resendDisabled}
-                        className="text-[#285D76] hover:underline text-[16px] font-thin mb-5"
+                        className={`text-[#285D76]  text-[16px] font-thin mb-5 ${resendDisabled ? "opacity-50 cursor-not-allowed" : "hover:underline cursor-pointer"}`}
                     >
-                        {resendDisabled ? "Resend OTP in 30s" : "Resend OTP"}
+                        {resendDisabled ? `Resend OTP in ${timer}s` : "Resend OTP"}
                     </button>
                 </div>
 
