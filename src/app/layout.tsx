@@ -1,22 +1,28 @@
-import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import { Toaster } from "react-hot-toast";
+import { Open_Sans } from "next/font/google";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const openSans = Open_Sans({
   subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+  weight: ["300", "400", "600", "700"], 
+  display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "Visitor management",
+  title: "Doorway",
   icons: {
-    icon: "/next.svg",
-  },
+    icon: '/DoorWayLogo.svg',             
+    shortcut: '/DoorWayLogo.svg',
+    apple: '/DoorWayLogo.svg',
+  },  
+};
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1.0,
+  maximumScale: 1.0,
+  userScalable: false,
 };
 
 export default function RootLayout({
@@ -24,11 +30,35 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+
   return (
     <html lang="en">
+    
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+        className={openSans.className}
       >
+        <Toaster
+          position="top-right"
+          toastOptions={{
+            className: "bg-gray-800 text-white px-4 py-2 text-[17px] rounded-md shadow-md",
+            duration: 3000,
+            error: {
+              style: {
+                background: "#F24141",
+                color: "#fff",
+                whiteSpace: "normal",
+                textAlign: "left",
+                padding: "12px",
+                borderRadius: "6px",
+                maxWidth: "410px",
+              },
+              iconTheme: {
+                primary: "#fff",
+                secondary: "#F24141",
+              },
+            },
+          }}
+        />
         {children}
       </body>
     </html>

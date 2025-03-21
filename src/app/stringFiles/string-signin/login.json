@@ -1,0 +1,19 @@
+{
+   
+    "signIn": "Sign in",
+    "subTitle": "Sign in with youe credentials",
+    "userName": "Username/Email id",
+    "userNamePlaceholder": "Enter username / email id",
+    "password": "Password",
+    "passwordPlaceholder": "Enter password",
+    "forgotPassword": "",
+    "don'tHaveAccount": "Don't have an account?",
+    "signUp": "Sign up",
+    "next": "Next",
+    "allFields": "All fields are required!",
+    "userNameField": "User Name",
+    "passwordField": "User Password",
+    "requiredFieldsMessage": "field(s) are required!",
+    "Invalid fields": "Please fill in the correct information!",
+    "login_successful_message": "Login successful! Welcome aboard"
+}

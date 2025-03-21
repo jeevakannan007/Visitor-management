@@ -1,0 +1,19 @@
+{
+    "signup": "Sign up",
+    "subTitle": "Provide the required data and register your organisation",
+    "organisationDetails": "Organisation details",
+    "userDetails": "Your details",
+    "verification": "Verification",
+    "subtitle": "An 6 digit OTP has been sent to ",
+    "pleaseVerify": "Please verify.",
+    "verifyBtn":"Verify",
+    "goBack": "Go back",
+    "label_email": "email",
+    "invalid_message": "Invalid Details",
+    "registration_data":"registrationData",
+    "organisation_form_data": "OrganisationFormData",
+    "user_form_data": "userFormData",
+    "OTP_Successfull_message": "OTP sent successfully",
+    "OTP_Error_message": "Error in resend OTP",
+    "successfull_signup_message": "Account created successfully"
+}

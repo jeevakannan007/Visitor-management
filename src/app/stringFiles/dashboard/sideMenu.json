@@ -1,0 +1,10 @@
+{
+    "doorway": "Doorway",
+    "signOut": "Sign Out",
+    "dashboard": "Dashboard",
+    "visitor": "Visitor",
+    "employee": "Employee",
+    "rolePermission": "Role & Permission",
+    "settings": "Settings",
+    "visitorManagementTitle": "Visitor Management"
+}
