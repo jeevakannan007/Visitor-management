@@ -8,6 +8,7 @@ import { Eye, EyeOff } from "lucide-react";
 import toast from "react-hot-toast";
 import { signup } from "../../utils/apiServices";
 import SkeletonLoader from "../../../Loader/SkeletonLoader";
+import { setLocalStorageItem, getLocalStorageItem } from "../../utils/helpers";
 
 interface UserDetailsProps {
   onNext: () => void;
@@ -42,10 +43,11 @@ export default function UserDetails({ onNext, onBack, setIsLoading }: UserDetail
   };
 
   useEffect(() => {
-    const organisationData = localStorage.getItem(strings.organisation_form_data);
+    const organisationData = getLocalStorageItem(strings.organisation_form_data);
     if (organisationData) {
       const parsedData = JSON.parse(organisationData);
-
+      console.log("ORganisation Details::::", parsedData);
+      
       const mergedData = {
         ...parsedData,
         ...userFormData,
@@ -56,7 +58,7 @@ export default function UserDetails({ onNext, onBack, setIsLoading }: UserDetail
   }, []);
 
   useEffect(() => {
-    const storedData = localStorage.getItem(strings.user_form_data);
+    const storedData = getLocalStorageItem(strings.user_form_data);
     if (storedData) {
 
       setUserFormData(JSON.parse(storedData));
@@ -134,30 +136,30 @@ export default function UserDetails({ onNext, onBack, setIsLoading }: UserDetail
     }
 
     if (validation.isValid) {
-      localStorage.setItem(strings.user_form_data, JSON.stringify(userFormData));
+      setLocalStorageItem(strings.user_form_data, JSON.stringify(userFormData));
       const finalMergedData = {
         ...combinedData,
         ...userFormData,
       };
 
-      localStorage.setItem(strings.label_email, finalMergedData.email);
+      setLocalStorageItem(strings.label_email, finalMergedData.email);
 
       const registrationData = {
-        organization_name: finalMergedData.organizationName.trim(),
-        organization_email: finalMergedData.organizationEmail.trim(),
-        organization_country: finalMergedData.country.trim(),
-        organization_address: finalMergedData.address.trim(),
-        employee_first_name: finalMergedData.firstName.trim(),
-        employee_last_name: finalMergedData.lastName.trim(),
-        employee_email: finalMergedData.email.trim(),
-        employee_username: finalMergedData.userName.trim(),
-        employee_password: finalMergedData.password.trim(),
+        organization_name: finalMergedData.organizationName?.trim() || "",
+        organization_email: finalMergedData.organizationEmail?.trim() || "",
+        organization_country: finalMergedData.country?.trim() || "",
+        organization_address: finalMergedData.address?.trim() || "",
+        employee_first_name: finalMergedData.firstName?.trim() || "",
+        employee_last_name: finalMergedData.lastName?.trim() || "",
+        employee_email: finalMergedData.email?.trim() || "",
+        employee_username: finalMergedData.userName?.trim() || "",
+        employee_password: finalMergedData.password?.trim() || "",
       };
-      localStorage.setItem(strings.registration_data, JSON.stringify(registrationData));
+      setLocalStorageItem(strings.registration_data, JSON.stringify(registrationData));
       setLoading(true);
       setIsLoading(true);
       const response = await signup(registrationData);
-     
+
       if (response.status_code === 200) {
         onNext();
       }

@@ -7,6 +7,7 @@ import { verifyOTP, signup } from "../../utils/apiServices";
 import toast from "react-hot-toast";
 import { useRouter } from "next/navigation";
 import { storeToken } from "../../utils/CookiesManagement";
+import { getLocalStorageItem, removeLocalStorageItem } from "../../utils/helpers";
 
 interface RegistrationData {
     organization_name: string;
@@ -48,7 +49,7 @@ export default function OtpVerification({ onBack }: { onBack: () => void }) {
     }, [timer]);
 
     useEffect(() => {
-        const storedEmail = localStorage.getItem(strings.label_email);
+        const storedEmail = getLocalStorageItem(strings.label_email);
         if (storedEmail) {
             setEmail(storedEmail);
         }
@@ -61,7 +62,7 @@ export default function OtpVerification({ onBack }: { onBack: () => void }) {
     }, []);
 
     useEffect(() => {
-        const storedRegistrationData = localStorage.getItem(strings.registration_data);
+        const storedRegistrationData = getLocalStorageItem(strings.registration_data);
         if (storedRegistrationData) {
             try {
                 const parsedData = JSON.parse(storedRegistrationData);
@@ -112,10 +113,10 @@ export default function OtpVerification({ onBack }: { onBack: () => void }) {
 
         if (response.status_code === 200) {
             storeToken(JSON.stringify(response.body.token));
-            localStorage.removeItem(strings.organisation_form_data);
-            localStorage.removeItem(strings.label_email);
-            localStorage.removeItem(strings.user_form_data);
-            localStorage.removeItem(strings.registration_data);
+            removeLocalStorageItem(strings.organisation_form_data);
+            removeLocalStorageItem(strings.label_email);
+            removeLocalStorageItem(strings.user_form_data);
+            removeLocalStorageItem(strings.registration_data);
             router.push("/dashboard");
         }
         else {

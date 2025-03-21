@@ -10,6 +10,7 @@ import Select from "react-select";
 import Image from "next/image";
 import SkeletonLoader from "../../../Loader/SkeletonLoader";
 import { fetchCountries } from "../../utils/apiServices";
+import { setLocalStorageItem, getLocalStorageItem } from "../../utils/helpers";
 
 interface OrganisationDetailsProps {
   onNext: () => void;
@@ -52,7 +53,7 @@ export default function OrganisationDetails({
   };
 
   useEffect(() => {
-    const storedData = localStorage.getItem(strings.organisationFormData);
+    const storedData = getLocalStorageItem(strings.organisationFormData);
     if (storedData) {
       const parsedData = JSON.parse(storedData);
       setFormData(parsedData);
@@ -60,9 +61,6 @@ export default function OrganisationDetails({
     }
   }, []);
 
-  if (countries.length === 0) {
-    return <SkeletonLoader />
-  }
 
   if (loading) {
     return <SkeletonLoader />;
@@ -122,7 +120,7 @@ export default function OrganisationDetails({
     }
 
     if (validation.isValid) {
-      localStorage.setItem(strings.organisationFormData, JSON.stringify(formData));
+      setLocalStorageItem(strings.organisationFormData, JSON.stringify(formData));
       onNext();
     }
   };
