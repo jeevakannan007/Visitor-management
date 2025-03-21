@@ -118,7 +118,7 @@ export default function OtpVerification({ onBack }: { onBack: () => void }) {
             removeLocalStorageItem(strings.user_form_data);
             removeLocalStorageItem(strings.registration_data);
             toast.dismiss();
-            toast.success(strings.successfull_signup_message);
+            toast.success(response.body.message);
             router.push("/dashboard");
         }
         else {
@@ -141,7 +141,7 @@ export default function OtpVerification({ onBack }: { onBack: () => void }) {
 
         if (response.status_code === 200) {
             toast.dismiss();
-            toast.success(strings.OTP_Successfull_message);
+            toast.success(response.body.message);
         }            
         else {
             toast.dismiss();

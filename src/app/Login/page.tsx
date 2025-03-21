@@ -81,7 +81,7 @@ export default function Login() {
       if (response.status_code === 200) {
         storeToken(JSON.stringify(response.body.token));
         toast.dismiss();
-        toast.success(strings.login_successful_message)
+        toast.success(response.body.message)
         router.push("/dashboard");
       }
       else {
