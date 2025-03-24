@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import OrganisationDetails from "./components/OrganisationDetails";
 import UserDetails from "./components/UserDetails";
 import OtpVerification from "./components/OtpVerification";
