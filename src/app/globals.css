@@ -21,6 +21,8 @@ html, body {
 
 :root {
   --btnPrimaryColor : #285D76 ;
+  --btnTxtPrimaryColor: white;
+  --requiredOrErrorColor: #F24141;
   --iconBgColor: #285D76;
   --background: oklch(1 0 0);
   --foreground: oklch(0.129 0.042 264.695);
@@ -67,7 +69,12 @@ nextjs-portal {
 }
 
 .primary-btn{
+  color: var(--btnTxtPrimaryColor);
   background-color: var(--btnPrimaryColor);
+}
+
+.required-Color {
+  color: var(--requiredOrErrorColor);
 }
 
 .banner-img{

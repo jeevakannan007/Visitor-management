@@ -3,8 +3,8 @@ import strings from "../stringFiles/dashboard/sideMenu.json";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import DashboardPage from "./components/DashboardPage";
-import Visitor from "./components/visitor";
-import Employee from "./components/employee";
+import Visitor from "./components/Visitor";
+import Employee from "./components/Employee";
 
 export default function Dashboard() {
   const router = useRouter();
@@ -46,7 +46,7 @@ export default function Dashboard() {
   };
   
   return (
-    <div className="w-full h-full flex flex-row">
+    <div className="w-full h-full flex flex-row transition-all duration-300">
       {/* Side Bar Menu */}
       <div className="w-[272px] h-full bg-[#142A38] py-8 px-6">
         {/* LOGO */}
@@ -131,7 +131,7 @@ export default function Dashboard() {
 
         </div>
       </div>
-      <div className="w-full bg-gray-100 h-full px-6 pt-4">
+      <div className="w-full bg-gray-100 h-full px-6">
       {renderComponent()}
       </div>
 
