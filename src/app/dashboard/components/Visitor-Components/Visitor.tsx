@@ -1,8 +1,21 @@
-import React, { useState, useEffect } from 'react';
-import strings from '../../stringFiles/dashboard/visitor.json';
+import React, { useState, useEffect, useRef } from 'react';
+import strings from '../../../stringFiles/dashboard/visitor.json';
 import Calendar from './Calender';
 import { format } from "date-fns";
 import AddVisitorModal from './AddVisitor';
+import TableHeader from './VisitorTableHeaders';
+import VisitorPagination from './VisitorPagination';
+import VisitorRowComponent from './VisitorRowComponent';
+
+interface VisitorForm {
+    entryId: string;
+    avatar: string;
+    name: string;
+    host: string;
+    checkInTime: string;
+    checkOutTime?: string;
+    status: "Checked-In" | "Checked-Out";
+}
 
 function Visitor() {
 
@@ -11,6 +24,31 @@ function Visitor() {
     const [todayLabel, setTodayLabel] = useState<string>("");
     const [showAddVisitor, setShowAddVisitor] = useState(false);
     const [selectedVisitor, setSelectedVisitor] = useState<any>(null);
+    const searchInputRef = useRef<HTMLInputElement>(null);
+    const [visitorsFormData, setVisitorsFormData] = useState<VisitorForm[]>([]);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [sortKey, setSortKey] = useState("name");
+  const [sortOrder, setSortOrder] = useState<"asc" | "desc">("asc");
+
+  useEffect(() => {
+    const fetchVisitors = async () => {
+      //const res = await axios.get(`https://your-api.com/visitors?page=${currentPage}&limit=10`);
+    //   setVisitorsFormData(res.data.visitors);
+    //   setTotalPages(res.data.totalPages);
+    };
+    fetchVisitors();
+  }, [currentPage, sortKey, sortOrder]);
+
+  const handleSort = (key: string) => {
+    const order = sortKey === key && sortOrder === "asc" ? "desc" : "asc";
+    setSortKey(key);
+    setSortOrder(order);
+  };
+
+    const handleSearchIconClick = () => {
+        searchInputRef.current?.focus();
+    };
 
     useEffect(() => {
         const today = new Date();
@@ -40,9 +78,9 @@ function Visitor() {
                     <div className='text-[18px] font-bold'>{strings.visitorManagementTitle}</div>
                     <button
                         onClick={() => setShowCalendar(true)}
-                        className="flex items-center ml-4 px-1 py-[2px] bg-gray-100 text-[12px] rounded-[4px] text-[#515F69] border border-[#A6B4BA]"
+                        className="flex items-center ml-4 px-1 py-[2px] bg-gray-100 text-[12px] rounded-[4px] text-[#515F69] border border-[#A6B4BA] cursor-pointer"
                     >
-                        <i><img src="/calenderIcon.svg" alt="icon" className="w-[20px] h-[20px] mr-[8.4px] " /></i>
+                        <i className="flex items-center justify-center min-w-[24px] min-h-[24px] ml-[4px]"><img src="/calenderIcon.svg" alt="icon" className="w-[20px] h-[20px] mr-[8.4px] " /></i>
                         <div className='font-normal'>{todayLabel}</div>
                     </button>
 
@@ -68,32 +106,65 @@ function Visitor() {
             </div>
             <div className="mx-auto w-full h-[87%] rounded-md bg-white border border-[#A6B4BA] flex flex-col overflow-hidden">
                 <div className='h-[79px] w-full bg-white flex flex-row justify-between'>
-                    <div className='flex items-center h-full w-[218px] my-auto ml-6'>
-                        <i className="flex items-center justify-center min-w-[24px] min-h-[24px]"><img src="/searchIcon.svg" alt="icon" className="w-[24px] h-[24px] mr-[6.4px]" /></i>
-                        <div className='text-[14px] text-[#A6B4BA] flex-1'>
+                    <div className='flex items-center h-full flex-1 my-auto ml-6'>
+                        <i className="flex items-center justify-center min-w-[24px] min-h-[24px] mr-3" onClick={handleSearchIconClick}><img src="/searchIcon.svg" alt="icon" className="w-[18px] h-[18px]" /></i>
+                        <div className='text-[14px] text-gray/20 flex-1'>
                             <input
                                 type='text'
+                                ref={searchInputRef}
                                 name="search"
+                                autoComplete='off'
                                 placeholder={strings.search_here}
-                                className="font-semibold border-0 focus:outline-none focus:ring-0 focus:shadow-none focus-visible:outline-none focus-visible:ring-0"
+                                className="font-bold w-full search-input p-0 !p-0"
                                 onChange={handleSearchChange}>
                             </input>
                         </div>
                     </div>
                     <div className='flex w-[227px] h-[40px] my-auto mr-4'>
-                        <button className='w-[92px] h-[40px] rounded-md border border-[#A6B4BA] flex items-center mr-2'>
+                        <button className='w-[92px] h-[40px] rounded-md border border-[#A6B4BA] flex items-center mr-2 cursor-pointer'>
                             <i className="flex items-center justify-center min-w-[20px] min-h-[20px]"><img src="/reportBtnIcon.svg" alt="icon" className="w-[20px] h-[20px] mr-[4px] ml-[6px]" /></i>
                             <div className='font-medium'>{strings.report_btn}</div>
                         </button>
-                        <button className='w-[127px] h-[40px] primary-btn rounded-md flex items-center' onClick={() => setShowAddVisitor(true)}>
+                        <button className='w-[127px] h-[40px] primary-btn rounded-md flex items-center cursor-pointer' onClick={() => setShowAddVisitor(true)}>
                             <i className="flex items-center justify-center min-w-[14px] min-h-[14px]"><img src="/AddVisitorBtnIcon.svg" alt="icon" className="w-[14px] h-[14px] mr-[8px] ml-[12px]" /></i>
                             <div className='font-medium'>{strings.add_visitor_btn}</div>
                         </button>
                         {showAddVisitor && <AddVisitorModal onClose={() => setShowAddVisitor(false)} onSave={console.log} />}
                     </div>
                 </div>
-                <div className='h-full w-full bg-gray-200'>
+                <div className='h-full w-full'>
+                <div className="container mx-auto p-4">
+      <table className="min-w-full bg-white border rounded-lg">
+        
+        {/* Header with dynamic widths */}
+        <TableHeader
+          headers={[
+            { label: "Entry ID", width: "120px" },
+            { label: "Visitor Name", responsive: true },
+            { label: "Host", width: "180px" },
+            { label: "Check-In Time", width: "220px" },
+            { label: "Check-Out Time", width: "177px" },
+            { label: "Status", width: "150px" },
+            { label: "Actions", width: "80px" }
+          ]}
+          sortKey={sortKey}
+          sortOrder={sortOrder}
+          onSort={handleSort}
+        />
 
+        <tbody>
+          {visitorsFormData.map((visitor) => (
+            <VisitorRowComponent key={visitor.entryId} visitorData={visitor} />
+          ))}
+        </tbody>
+      </table>
+
+      <VisitorPagination
+        currentPage={currentPage}
+        totalPages={totalPages}
+        onPageChange={setCurrentPage}
+      />
+    </div>
                 </div>
             </div>
         </div>

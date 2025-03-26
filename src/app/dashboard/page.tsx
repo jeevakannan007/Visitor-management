@@ -2,9 +2,9 @@
 import strings from "../stringFiles/dashboard/sideMenu.json";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import DashboardPage from "./components/DashboardPage";
-import Visitor from "./components/Visitor";
-import Employee from "./components/Employee";
+import DashboardPage from "./components/Dashboard-Components/DashboardPage";
+import Visitor from "./components/Visitor-Components/Visitor";
+import Employee from "./components/Employee-Components/Employee";
 
 export default function Dashboard() {
   const router = useRouter();
@@ -67,8 +67,8 @@ export default function Dashboard() {
           {/* Navigator */}
           <div className="space-y-3">
             {/* Dash Board */}
-            <div className={`flex items-center h-[36px] w-[224px] pl-2 cursor-pointer 
-            ${ activeComponent === "dashboard" ?"bg-[#FFFFFF1A] text-[#F4F6F7]" : "text-[#7A8C96]" }`}
+            <div className={`flex items-center h-[36px] w-[224px] pl-2 cursor-pointer rounded-[4px]
+            ${ activeComponent === "dashboard" ?"bg-[#FFFFFF1A] text-[#F4F6F7]" : "text-[#7A8C96]  hover:bg-[#FFFFFF08]" }`}
               onClick={() => setActiveComponent("dashboard")}>
               <div className="w-[18px] h-[19px]">
                 <i >
@@ -83,8 +83,8 @@ export default function Dashboard() {
             </div>
 
             {/* Visitor */}
-            <div className={`flex items-center h-[36px] w-[224px] pl-2 cursor-pointer 
-            ${ activeComponent === "visitor" ? "bg-[#FFFFFF1A] text-[#F4F6F7]" : "text-[#7A8C96]" }`}
+            <div className={`flex items-center h-[36px] w-[224px] pl-2 cursor-pointer rounded-[4px]
+            ${ activeComponent === "visitor" ? "bg-[#FFFFFF1A] text-[#F4F6F7]" : "text-[#7A8C96] hover:bg-[#FFFFFF08]" }`}
               onClick={() => setActiveComponent("visitor")}>
               <div className="w-[18px] h-[18px]">
                 <i >
@@ -99,8 +99,8 @@ export default function Dashboard() {
             </div>
 
             {/* Employee */}
-            <div className={`flex items-center h-[36px] w-[224px] pl-2 cursor-pointer 
-            ${ activeComponent === "employee" ? "bg-[#FFFFFF1A] text-[#F4F6F7]" : "text-[#7A8C96]" }`}
+            <div className={`flex items-center h-[36px] w-[224px] pl-2 cursor-pointer rounded-[4px]
+            ${ activeComponent === "employee" ? "bg-[#FFFFFF1A] text-[#F4F6F7]" : "text-[#7A8C96] hover:bg-[#FFFFFF08]" }`}
               onClick={() => setActiveComponent("employee")}>
               <div className="w-[24px] h-[24px]">
                 <i >
