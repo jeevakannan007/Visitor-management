@@ -6,6 +6,7 @@ import AddVisitorModal from './AddVisitor';
 import TableHeader from './VisitorTableHeaders';
 import VisitorPagination from './VisitorPagination';
 import VisitorRowComponent from './VisitorRowComponent';
+import vi from 'date-fns/esm/locale/vi/index.js';
 
 interface VisitorForm {
     entryId: string;
@@ -25,32 +26,134 @@ function Visitor() {
     const [showAddVisitor, setShowAddVisitor] = useState(false);
     const [selectedVisitor, setSelectedVisitor] = useState<any>(null);
     const searchInputRef = useRef<HTMLInputElement>(null);
-    const [visitorsFormData, setVisitorsFormData] = useState<VisitorForm[]>([]);
-  const [currentPage, setCurrentPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
-  const [sortKey, setSortKey] = useState("name");
-  const [sortOrder, setSortOrder] = useState<"asc" | "desc">("asc");
+    const [visitorsFormData, setVisitorsFormData] = useState<VisitorForm[]>([
+        {
+            entryId: "1",
+            avatar: "https://i.pravatar.cc/150?u=1",
+            name: "John Doe",
+            host: "Math Teacher",
+            checkInTime: "15 Apr 2014, 09:45AM",
+            checkOutTime: "-- -- -- -- --",
+            status: "Checked-In",
+        },
+        {
+            entryId: "1",
+            avatar: "https://i.pravatar.cc/150?u=1",
+            name: "John Doe",
+            host: "Math Teacher",
+            checkInTime: "15 Apr 2014, 09:45AM",
+            checkOutTime: "-- -- -- -- --",
+            status: "Checked-In",
+        },{
+            entryId: "1",
+            avatar: "https://i.pravatar.cc/150?u=1",
+            name: "John Doe",
+            host: "Math Teacher",
+            checkInTime: "15 Apr 2014, 09:45AM",
+            checkOutTime: "-- -- -- -- --",
+            status: "Checked-In",
+        },{
+            entryId: "1",
+            avatar: "https://i.pravatar.cc/150?u=1",
+            name: "John Doe",
+            host: "Math Teacher",
+            checkInTime: "15 Apr 2014, 09:45AM",
+            checkOutTime: "-- -- -- -- --",
+            status: "Checked-In",
+        },{
+            entryId: "1",
+            avatar: "https://i.pravatar.cc/150?u=1",
+            name: "John Doe",
+            host: "Math Teacher",
+            checkInTime: "15 Apr 2014, 09:45AM",
+            checkOutTime: "-- -- -- -- --",
+            status: "Checked-In",
+        },{
+            entryId: "1",
+            avatar: "https://i.pravatar.cc/150?u=1",
+            name: "John Doe",
+            host: "Math Teacher",
+            checkInTime: "15 Apr 2014, 09:45AM",
+            checkOutTime: "-- -- -- -- --",
+            status: "Checked-In",
+        },{
+            entryId: "1",
+            avatar: "https://i.pravatar.cc/150?u=1",
+            name: "John Doe",
+            host: "Math Teacher",
+            checkInTime: "15 Apr 2014, 09:45AM",
+            checkOutTime: "-- -- -- -- --",
+            status: "Checked-In",
+        },{
+            entryId: "1",
+            avatar: "https://i.pravatar.cc/150?u=1",
+            name: "John Doe",
+            host: "Math Teacher",
+            checkInTime: "15 Apr 2014, 09:45AM",
+            checkOutTime: "-- -- -- -- --",
+            status: "Checked-In",
+        },{
+            entryId: "1",
+            avatar: "https://i.pravatar.cc/150?u=1",
+            name: "John Doe",
+            host: "Math Teacher",
+            checkInTime: "15 Apr 2014, 09:45AM",
+            checkOutTime: "-- -- -- -- --",
+            status: "Checked-In",
+        },{
+            entryId: "1",
+            avatar: "https://i.pravatar.cc/150?u=1",
+            name: "John Doe",
+            host: "Math Teacher",
+            checkInTime: "15 Apr 2014, 09:45AM",
+            checkOutTime: "-- -- -- -- --",
+            status: "Checked-In",
+        },{
+            entryId: "1",
+            avatar: "https://i.pravatar.cc/150?u=1",
+            name: "John Doe",
+            host: "Math Teacher",
+            checkInTime: "15 Apr 2014, 09:45AM",
+            checkOutTime: "-- -- -- -- --",
+            status: "Checked-In",
+        },{
+            entryId: "1",
+            avatar: "https://i.pravatar.cc/150?u=1",
+            name: "John Doe",
+            host: "Math Teacher",
+            checkInTime: "15 Apr 2014, 09:45AM",
+            checkOutTime: "-- -- -- -- --",
+            status: "Checked-In",
+        }
+    ]);
+    const [currentPage, setCurrentPage] = useState(1);
+    const [totalPages, setTotalPages] = useState(1);
+    const [totalVisitors, setTotalVisitors] = useState(0);
+    const [sortKey, setSortKey] = useState("name");
+    const [sortOrder, setSortOrder] = useState<"asc" | "desc">("asc");
 
-  useEffect(() => {
-    const fetchVisitors = async () => {
-      //const res = await axios.get(`https://your-api.com/visitors?page=${currentPage}&limit=10`);
-    //   setVisitorsFormData(res.data.visitors);
-    //   setTotalPages(res.data.totalPages);
+    useEffect(() => {
+        const fetchVisitors = async () => {
+            //const res = await axios.get(`https://your-api.com/visitors?page=${currentPage}&limit=10`);
+            //   setVisitorsFormData(res.data.visitors);
+            //   setTotalPages(res.data.totalPages);
+        };
+        fetchVisitors();
+    }, []);
+
+    const handleSort = (key: string) => {
+        const order = sortKey === key && sortOrder === "asc" ? "desc" : "asc";
+        setSortKey(key);
+        setSortOrder(order);
     };
-    fetchVisitors();
-  }, [currentPage, sortKey, sortOrder]);
-
-  const handleSort = (key: string) => {
-    const order = sortKey === key && sortOrder === "asc" ? "desc" : "asc";
-    setSortKey(key);
-    setSortOrder(order);
-  };
 
     const handleSearchIconClick = () => {
         searchInputRef.current?.focus();
     };
 
     useEffect(() => {
+        setTotalVisitors(visitorsFormData.length);
+        setTotalPages(Math.ceil(totalVisitors/10));
         const today = new Date();
         setTodayLabel(`Today, ${format(today, "dd MMM, yyyy")}`);
     }, []);
@@ -84,7 +187,7 @@ function Visitor() {
                         <div className='font-normal'>{todayLabel}</div>
                     </button>
 
-                    {/* Display selected range */}
+                    
                     {selectedRange && (
                         <div className="mt-4">
                             <p>
@@ -93,7 +196,7 @@ function Visitor() {
                         </div>
                     )}
 
-                    {/* Calendar Modal */}
+                   
                     {showCalendar && (
                         <div className="fixed inset-0 pl-[29%] pt-[78px] z-10" onClick={handleClose}>
                             <Calendar
@@ -132,39 +235,40 @@ function Visitor() {
                         {showAddVisitor && <AddVisitorModal onClose={() => setShowAddVisitor(false)} onSave={console.log} />}
                     </div>
                 </div>
-                <div className='h-full w-full'>
-                <div className="container mx-auto p-4">
-      <table className="min-w-full bg-white border rounded-lg">
-        
-        {/* Header with dynamic widths */}
-        <TableHeader
-          headers={[
-            { label: "Entry ID", width: "120px" },
-            { label: "Visitor Name", responsive: true },
-            { label: "Host", width: "180px" },
-            { label: "Check-In Time", width: "220px" },
-            { label: "Check-Out Time", width: "177px" },
-            { label: "Status", width: "150px" },
-            { label: "Actions", width: "80px" }
-          ]}
-          sortKey={sortKey}
-          sortOrder={sortOrder}
-          onSort={handleSort}
-        />
+                <div className='h-full w-full relative'>
+                    <div className="container mx-auto">
+                        <table className="min-w-full bg-white border rounded-lg">
 
-        <tbody>
-          {visitorsFormData.map((visitor) => (
-            <VisitorRowComponent key={visitor.entryId} visitorData={visitor} />
-          ))}
-        </tbody>
-      </table>
-
-      <VisitorPagination
-        currentPage={currentPage}
-        totalPages={totalPages}
-        onPageChange={setCurrentPage}
-      />
-    </div>
+                            <TableHeader
+                                headers={[
+                                    { label: "Entry ID", width: "144px" },
+                                    { label: "Visitor Name", responsive: true },
+                                    { label: "Host", responsive: true },
+                                    { label: "Check-In Time", width: "204px" },
+                                    { label: "Check-Out Time", width: "204px" },
+                                    { label: "Status", width: "160px" },
+                                    { label: "", width: "72px" },
+                                    { label: "", width: "72px" }
+                                ]}
+                                sortKey={sortKey}
+                                sortOrder={sortOrder}
+                                onSort={handleSort}
+                            />
+                            <tbody>
+                                {visitorsFormData.map((visitor) => (
+                                    <VisitorRowComponent key={visitor.entryId} visitorData={visitor} />
+                                ))}
+                            </tbody>
+                        </table>
+                        <div className='absolute w-full bottom-0 right-0'>
+                            <VisitorPagination
+                                currentPage={currentPage}
+                                totalPages={totalPages}
+                                totalVisitors={totalVisitors}
+                                onPageChange={setCurrentPage}
+                            />
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>

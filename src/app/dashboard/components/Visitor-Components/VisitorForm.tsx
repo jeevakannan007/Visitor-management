@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
-import strings from "../../../stringFiles/dashboard/visitor.json"
+import strings from "../../../stringFiles/dashboard/visitor.json";
+import toast from "react-hot-toast";
+import stringsError from "../../../stringFiles/string-utils/validation.json";
 
 interface VisitorFormProps {
     visitorFormData: {
@@ -26,43 +28,90 @@ const VisitorForm: React.FC<VisitorFormProps> = ({
     isEditing = false
 }) => {
 
-    const inputRef = useRef<HTMLInputElement | null>(null);
-    const [isOther, setIsOther] = useState<boolean>(false);
-    const [hostOptions, setHostOptions] = useState<string[]>(["Meeting", "Other"]);
+    const purposeInputRef = useRef<HTMLInputElement | null>(null);
+    const [isPurposeOther, setIsPurposeOther] = useState<boolean>(false);
+    const [hostOptions, setHostOptions] = useState<string[]>(["Meeting", "Conference", "Interview", "Discussion"]);
+    const [filteredHostOption, setFilteredHostOption] = useState<string[]>([]);
+    const [purposeOptions, setPurposeOptions] = useState<string[]>(["Inspection"]);
+    const [searchValue, setSearchValue] = useState<string>("");
+    const [isDropDownOpen, setIsDropDownOpen] = useState(false);
+    const [isHostDropDownOpen, setIsHostDropDownOpen] = useState(false);
     const [isLoading, setIsLoading] = useState<boolean>(false);
 
     //  Fetch hosts from API
     //   useEffect(() => {
-    //     const fetchHosts = async () => {
-    //       setIsLoading(true);
-    //       try {
-    //         const response = await axios.get("https://your-api.com/hosts"); // Replace with your API
-    //         const hosts = response.data.map((item: any) => item.name); // Assuming API returns host names
-    //         const uniqueHosts = [...new Set([...hosts, "Other"])];
-    //        setHostOptions(uniqueHosts);
-    //       } catch (error) {
-    //         console.error("Error fetching hosts:", error);
-    //       } finally {
-    //         setIsLoading(false);
-    //       }
-    //     };
-
     //     fetchHosts();
     //   }, []);
 
-    const handleHostChange = (e: React.ChangeEvent<HTMLSelectElement | HTMLInputElement>) => {
-        const { value } = e.target;
+    useEffect(() => {
+        if (isPurposeOther && purposeInputRef.current) {
+            purposeInputRef.current.focus();
+        }
+    }, [isPurposeOther]);
 
-        if (value === "Other") {
-            setIsOther(true);
-            inputRef.current?.focus();
-        } else {
-            setIsOther(false);
+    useEffect(() => {
+        setFilteredHostOption(hostOptions);
+    }, []);
+
+    useEffect(() => {
+        const handleClickOutside = (e: MouseEvent) => {
+            setIsHostDropDownOpen(false);  // Close dropdown when clicking outside
+        };
+
+        if (isHostDropDownOpen) {
+            window.addEventListener("click", handleClickOutside);
         }
 
+        return () => {
+            window.removeEventListener("click", handleClickOutside);
+        };
+    }, [isHostDropDownOpen]);
+
+    const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const value = e.target.value;
+        setSearchValue(value);
+
+        const filtered = value
+            ? hostOptions.filter((host) =>
+                host.toLowerCase().includes(value.toLowerCase())
+            )
+            : hostOptions;
+
+        setFilteredHostOption(filtered);
+    };
+
+    const handleNumbersChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const { value } = e.target;
+        toast.dismiss();
+        if (!/^\d*$/.test(value)) { toast.error(stringsError.numbers_fields_error_message); return; }
         onChange(e);
     };
 
+    const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const { value } = e.target;
+        toast.dismiss;
+        if (value && !/(\.jpg|\.jpeg|\.png|\.gif|\.bmp|\.webp|\.svg)$/i.test(value)) { toast.error(stringsError.visitor_image_error_message); return; }
+        onChange(e);
+    };
+
+    const handleSelect = (host: string) => {
+        const event = {
+            target: {
+                name: "host",             
+                value: host              
+            }
+        } as React.ChangeEvent<HTMLInputElement>; 
+
+        onChange(event); 
+        setIsHostDropDownOpen(false);
+    };
+
+    const handleOutOfHostSelect = (e: React.MouseEvent<HTMLDivElement, MouseEvent>) => {
+            if (e.target === e.currentTarget) {
+                setIsHostDropDownOpen(false);    
+            }
+    
+        };
 
     return (
         <div className="pt-8">
@@ -79,7 +128,7 @@ const VisitorForm: React.FC<VisitorFormProps> = ({
                         name="mobileNumber"
                         value={visitorFormData.mobileNumber}
                         autoComplete="off"
-                        onChange={onChange}
+                        onChange={handleNumbersChange}
                         placeholder={strings.mobile_field_place_holder}
                         className="border p-2 rounded w-[100%] h-[40px] primary-border"
                     />
@@ -99,13 +148,13 @@ const VisitorForm: React.FC<VisitorFormProps> = ({
 
                 <div>
                     <label className='block mb-[4px]'>{strings.purpose_label}<span className="required-Color">*</span></label>
-                    {isOther ? (
+                    {isPurposeOther ? (
                         <div className="relative">
                             <input
-                                ref={inputRef}
+                                ref={purposeInputRef}
                                 type="text"
-                                name="host"
-                                value={visitorFormData.host.startsWith("Other: ") ? visitorFormData.host : `Other: `}
+                                name="purpose"
+                                value={visitorFormData.purpose.startsWith("Other: ") ? visitorFormData.purpose : `Other: `}
                                 onChange={(e) => {
                                     const inputValue = e.target.value;
                                     if (!inputValue.startsWith("Other: ")) {
@@ -119,56 +168,103 @@ const VisitorForm: React.FC<VisitorFormProps> = ({
                                 }}
                                 className="border p-2 rounded w-full h-[40px] primary-border"
                             />
+                            <i
+                                className="absolute right-3 top-1/2 transform -translate-y-1/2 pointer-events-auto transition-all duration-400 cursor-pointer"
+                                onClick={() => setIsPurposeOther(false)}
+                            >
+                                <img
+                                    src="/dropDownArrowIcon.svg"
+                                    alt="icon"
+                                    className="w-[15px] h-[15px]"
+                                />
+                            </i>
                         </div>
                     ) : (
-                        <select
-                            name="host"
-                            value={visitorFormData.host}
-                            onChange={handleHostChange}
-                            className={`border p-2 rounded w-full h-[40px] primary-border appearance-none ${visitorFormData.host === "" ? "text-gray-400" : "text-gray-900"
-                                }`}
-                        >
-                            <option className="text-gray-400" value="" disabled hidden>
-                                {strings.host_field_place_holder}
-                            </option>
-                            {hostOptions.map((host, index) => (
-                                <option key={index} value={host} className="text-gray-900">
-                                    {host}
+                        <div className="relative">
+                            <select
+                                name="purpose"
+                                value={visitorFormData.purpose}
+                                onChange={(e) => {
+                                    if (e.target.value === "Other") {
+                                        setIsPurposeOther(true);
+                                    } else {
+                                        onChange(e);
+                                    }
+                                }}
+                                onClick={() => setIsDropDownOpen((prev) => !prev)}
+                                className={`border p-2 rounded w-full h-[40px] primary-border appearance-none ${visitorFormData.purpose === "" ? "text-gray-400" : "text-gray-900"}`}
+                            >
+                                <option className="text-gray-400" value="" disabled hidden>
+                                    {strings.purpose_field_place_holder}
                                 </option>
-                            ))}
-                        </select>
+                                {purposeOptions.map((purpose, index) => (
+                                    <option key={index} value={purpose} className="text-gray-900">
+                                        {purpose}
+                                    </option>
+                                ))}
+                                <option value="Other" className="text-gray-900">Other</option>
+                            </select>
+                            <i className="absolute right-3 top-1/2 transform -translate-y-1/2 pointer-events-none transition-all duration-700">
+                                <img
+                                    src={isDropDownOpen ? "/dropUpArrowIcon.svg" : "/dropDownArrowIcon.svg"}
+                                    alt="icon"
+                                    className="w-[15px] h-[15px]"
+                                />
+                            </i>
+                        </div>
                     )}
                 </div>
 
                 <div>
-                    <label className='block mb-[4px]'>{strings.host_label}<span className="required-Color">*</span></label>
-                    {isOther ? (
-                        <input
-                            type="text"
-                            name="host"
-                            value={visitorFormData.host}
-                            onChange={onChange}
-                            placeholder="Enter host name"
-                            className="border p-2 rounded w-full h-[40px] primary-border"
-                        />
-                    ) : (
-                        <select
-                            name="host"
-                            value={visitorFormData.host}
-                            onChange={handleHostChange}
-                            className={`border p-2 rounded w-full h-[40px] primary-border appearance-none ${visitorFormData.host === "" ? "text-gray-400" : "text-gray-900"
-                                }`}
+                    <label className='block mb-[4px]'>{strings.num_of_visitors_label}<span className="required-Color">*</span></label>
+                    <div className="relative w-full" onClick={handleOutOfHostSelect}>
+                        <div
+                            onClick={(e) => {
+                                e.stopPropagation(); 
+                                setIsHostDropDownOpen((prev) => !prev)
+                            }}
+                            className={`border rounded w-full h-[40px] px-4 flex items-center justify-between cursor-pointer 
+                                ${visitorFormData.host ? "text-gray-900" : "text-gray-400"} primary-border`}
                         >
-                            <option className="text-gray-400" value="" disabled hidden>
-                                Select host
-                            </option>
-                            {hostOptions.map((host, index) => (
-                                <option key={index} value={host} className="text-gray-900">
-                                    {host}
-                                </option>
-                            ))}
-                        </select>
-                    )}
+                            {visitorFormData.host || "Select host"}
+                            <img
+                                src={isHostDropDownOpen ? "/dropUpArrowIcon.svg" : "/dropDownArrowIcon.svg"}
+                                alt="icon"
+                                className="w-[15px] h-[15px]"
+                            />
+                        </div>
+
+                        {isHostDropDownOpen && (
+                            <div className="absolute z-10 w-full bg-white shadow-lg border rounded-md"
+                            onClick={(e) => e.stopPropagation()}>
+                                <div className="flex items-center px-1 pt-2 pb-1 h-[42px]">
+                                <i className="flex items-center justify-center min-w-[24px] min-h-[24px] "><img src="/searchIcon.svg" alt="icon" className="w-[18px] h-[18px]" /></i>
+                                <input
+                                        type="text"
+                                        value={searchValue}
+                                        onChange={handleSearchChange}
+                                        placeholder="Search by host"
+                                        className="w-full h-[40px] px-1 outline-none text-gray-700 border-none focus:outline-none focus:ring-0 search-input"
+                                    />
+                                </div>
+                                <div className="max-h-[100px] overflow-y-auto">
+                                    {filteredHostOption.length > 0 ? (
+                                        filteredHostOption.map((host, index) => (
+                                            <div
+                                                key={index}
+                                                onClick={() => handleSelect(host)}
+                                                className="px-3 py-1 hover:bg-gray-100 cursor-pointer"
+                                            >
+                                                {host}
+                                            </div>
+                                        ))
+                                    ) : (
+                                        <div className="px-4 py-2 text-gray-500">No hosts found</div>
+                                    )}
+                                </div>
+                            </div>
+                        )}
+                    </div>
                 </div>
 
                 <div>
@@ -177,7 +273,7 @@ const VisitorForm: React.FC<VisitorFormProps> = ({
                         name="noOfVisitors"
                         value={visitorFormData.noOfVisitors}
                         autoComplete="off"
-                        onChange={onChange}
+                        onChange={handleNumbersChange}
                         placeholder={strings.num_of_visitor_field_place_holder}
                         className="border p-2 rounded w-[100%] h-[40px] primary-border"
                     />
@@ -189,7 +285,7 @@ const VisitorForm: React.FC<VisitorFormProps> = ({
                         name="aadharNumber"
                         value={visitorFormData.aadharNumber}
                         autoComplete="off"
-                        onChange={onChange}
+                        onChange={handleNumbersChange}
                         placeholder={strings.aadhar_number_field_place_holder}
                         className="border p-2 rounded w-[100%] h-[40px] primary-border"
                     />
@@ -214,7 +310,7 @@ const VisitorForm: React.FC<VisitorFormProps> = ({
                         name="visitorImage"
                         id="visitorImage"
                         value={visitorFormData.visitorImage}
-                        onChange={onChange}
+                        onChange={handleImageChange}
                         placeholder={strings.visitor_image_field_place_holder}
                         className="hidden"
                     />

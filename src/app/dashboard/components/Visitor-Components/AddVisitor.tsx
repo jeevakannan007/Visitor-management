@@ -50,13 +50,13 @@ const AddVisitorModal: React.FC<AddVisitorModalProps> = ({ onClose, onSave }) =>
     let toastErrors = [];
 
     if (!visitorFormData.mobileNumber) toastErrors.push(strings.mobile_number_label);
-    if (!visitorFormData.name) toastErrors.push(strings.name_label);
-    if (!visitorFormData.purpose) toastErrors.push(strings.purpose_label);
-    if (!visitorFormData.host) toastErrors.push(strings.host_label);
-    if (!visitorFormData.noOfVisitors) toastErrors.push(strings.num_of_visitors_label);
+    else if (!visitorFormData.name) toastErrors.push(strings.name_label);
+    else if (!visitorFormData.purpose) toastErrors.push(strings.purpose_label);
+    else if (!visitorFormData.host) toastErrors.push(strings.host_label);
+    else if (!visitorFormData.noOfVisitors) toastErrors.push(strings.num_of_visitors_label);
 
     if (toastErrors.length > 0) {
-      toast.error(`${toastErrors.join("\n")} ${strings.requiredFieldsMessage}`);
+      toast.error(`${toastErrors.join(" ")} ${strings.requiredFieldsMessage}`);
       return;
     }
 
@@ -74,21 +74,14 @@ const AddVisitorModal: React.FC<AddVisitorModalProps> = ({ onClose, onSave }) =>
       visitorImage: visitorImage || ""
     });
 
-    let toastInvalids = [];
-
-    if (mobileNumber) toastInvalids.push(mobileNumber);
-    if (name) toastInvalids.push(name);
-    if (purpose) toastInvalids.push(purpose);
-    if (host) toastInvalids.push(host);
-    if (noOfVisitors) toastInvalids.push(noOfVisitors);
-    if (aadharNumber) toastInvalids.push(aadharNumber);
-    if (email) toastInvalids.push(email);
-    if (visitorImage) toastInvalids.push(visitorImage);
-
-    if (toastInvalids.length > 0) {
-      toast.error(`${toastInvalids.join("\n")}\n${strings.invalid_fields}`);
-      return;
-    }
+    if (mobileNumber) {toast.error(mobileNumber); return;}
+    if (name) {toast.error(name); return;}
+    if (purpose) {toast.error(purpose); return;}
+    if (host) {toast.error(host); return;}
+    if (noOfVisitors) {toast.error(noOfVisitors); return;}
+    if (aadharNumber) {toast.error(aadharNumber); return;}
+    if (email) {toast.error(email); return;}
+    if (visitorImage) {toast.error(visitorImage); return;}
 
     if (validation.isValid) {
         onSave(visitorFormData);

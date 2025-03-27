@@ -4,6 +4,7 @@
 
 @custom-variant dark (&:is(.dark *));
 @import url('https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -119,6 +120,7 @@ input, select, textarea {
 .search-input{
   outline: none !important;
   border: none !important;
+  padding: 5px;
 }
 
 .dark {
