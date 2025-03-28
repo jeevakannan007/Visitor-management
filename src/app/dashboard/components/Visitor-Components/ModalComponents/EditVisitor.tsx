@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import VisitorForm from './VisitorForm';
+import VisitorForm from '../VisitorForm';
 
 interface EditVisitorModalProps {
   visitorFormData: any;

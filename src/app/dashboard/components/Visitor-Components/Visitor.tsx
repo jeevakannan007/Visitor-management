@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import strings from '../../../stringFiles/dashboard/visitor.json';
-import Calendar from './Calender';
+import Calendar from './ModalComponents/Calender';
 import { format } from "date-fns";
-import AddVisitorModal from './AddVisitor';
+import AddVisitorModal from './ModalComponents/AddVisitor';
 import TableHeader from './VisitorTableHeaders';
 import VisitorPagination from './VisitorPagination';
 import VisitorRowComponent from './VisitorRowComponent';
@@ -16,6 +16,9 @@ interface VisitorForm {
     checkInTime: string;
     checkOutTime?: string;
     status: "Checked-In" | "Checked-Out";
+    email?: string;
+    verifyBy?: string;  
+    purpose?: string;
 }
 
 function Visitor() {
@@ -35,9 +38,12 @@ function Visitor() {
             checkInTime: "15 Apr 2014, 09:45AM",
             checkOutTime: "-- -- -- -- --",
             status: "Checked-In",
+            email: "john.doe@example.com",
+            verifyBy: "Doe",
+            purpose: "Parent Teacher Meeting"
         },
         {
-            entryId: "1",
+            entryId: "2",
             avatar: "https://i.pravatar.cc/150?u=1",
             name: "John Doe",
             host: "Math Teacher",
@@ -45,7 +51,7 @@ function Visitor() {
             checkOutTime: "-- -- -- -- --",
             status: "Checked-In",
         },{
-            entryId: "1",
+            entryId: "3",
             avatar: "https://i.pravatar.cc/150?u=1",
             name: "John Doe",
             host: "Math Teacher",
@@ -53,7 +59,7 @@ function Visitor() {
             checkOutTime: "-- -- -- -- --",
             status: "Checked-In",
         },{
-            entryId: "1",
+            entryId: "4",
             avatar: "https://i.pravatar.cc/150?u=1",
             name: "John Doe",
             host: "Math Teacher",
@@ -61,7 +67,7 @@ function Visitor() {
             checkOutTime: "-- -- -- -- --",
             status: "Checked-In",
         },{
-            entryId: "1",
+            entryId: "5",
             avatar: "https://i.pravatar.cc/150?u=1",
             name: "John Doe",
             host: "Math Teacher",
@@ -69,7 +75,7 @@ function Visitor() {
             checkOutTime: "-- -- -- -- --",
             status: "Checked-In",
         },{
-            entryId: "1",
+            entryId: "6",
             avatar: "https://i.pravatar.cc/150?u=1",
             name: "John Doe",
             host: "Math Teacher",
@@ -77,7 +83,7 @@ function Visitor() {
             checkOutTime: "-- -- -- -- --",
             status: "Checked-In",
         },{
-            entryId: "1",
+            entryId: "7",
             avatar: "https://i.pravatar.cc/150?u=1",
             name: "John Doe",
             host: "Math Teacher",
@@ -85,7 +91,7 @@ function Visitor() {
             checkOutTime: "-- -- -- -- --",
             status: "Checked-In",
         },{
-            entryId: "1",
+            entryId: "8",
             avatar: "https://i.pravatar.cc/150?u=1",
             name: "John Doe",
             host: "Math Teacher",
@@ -93,7 +99,7 @@ function Visitor() {
             checkOutTime: "-- -- -- -- --",
             status: "Checked-In",
         },{
-            entryId: "1",
+            entryId: "9",
             avatar: "https://i.pravatar.cc/150?u=1",
             name: "John Doe",
             host: "Math Teacher",
@@ -101,7 +107,24 @@ function Visitor() {
             checkOutTime: "-- -- -- -- --",
             status: "Checked-In",
         },{
-            entryId: "1",
+            entryId: "10",
+            avatar: "",
+            name: "John Doe",
+            host: "Math Teacher",
+            checkInTime: "15 Apr 2014, 09:45AM",
+            checkOutTime: "-- -- -- -- --",
+            status: "Checked-In",
+        },{
+            entryId: "11",
+            avatar: "https://i.pravatar.cc/150?u=1",
+            name: "John Doe",
+            host: "Math Teacher",
+            checkInTime: "15 Apr 2014, 09:45AM",
+            checkOutTime: "-- -- -- -- --",
+            status: "Checked-In",
+        },
+        {
+            entryId: "12",
             avatar: "https://i.pravatar.cc/150?u=1",
             name: "John Doe",
             host: "Math Teacher",
@@ -109,7 +132,7 @@ function Visitor() {
             checkOutTime: "-- -- -- -- --",
             status: "Checked-In",
         },{
-            entryId: "1",
+            entryId: "13",
             avatar: "https://i.pravatar.cc/150?u=1",
             name: "John Doe",
             host: "Math Teacher",
@@ -117,7 +140,96 @@ function Visitor() {
             checkOutTime: "-- -- -- -- --",
             status: "Checked-In",
         },{
-            entryId: "1",
+            entryId: "14",
+            avatar: "https://i.pravatar.cc/150?u=1",
+            name: "John Doe",
+            host: "Math Teacher",
+            checkInTime: "15 Apr 2014, 09:45AM",
+            checkOutTime: "-- -- -- -- --",
+            status: "Checked-In",
+        },{
+            entryId: "15",
+            avatar: "https://i.pravatar.cc/150?u=1",
+            name: "John Doe",
+            host: "Math Teacher",
+            checkInTime: "15 Apr 2014, 09:45AM",
+            checkOutTime: "-- -- -- -- --",
+            status: "Checked-In",
+        },{
+            entryId: "16",
+            avatar: "https://i.pravatar.cc/150?u=1",
+            name: "John Doe",
+            host: "Math Teacher",
+            checkInTime: "15 Apr 2014, 09:45AM",
+            checkOutTime: "-- -- -- -- --",
+            status: "Checked-In",
+        },{
+            entryId: "17",
+            avatar: "https://i.pravatar.cc/150?u=1",
+            name: "John Doe",
+            host: "Math Teacher",
+            checkInTime: "15 Apr 2014, 09:45AM",
+            checkOutTime: "-- -- -- -- --",
+            status: "Checked-In",
+        },{
+            entryId: "18",
+            avatar: "https://i.pravatar.cc/150?u=1",
+            name: "John Doe",
+            host: "Math Teacher",
+            checkInTime: "15 Apr 2014, 09:45AM",
+            checkOutTime: "-- -- -- -- --",
+            status: "Checked-In",
+        },{
+            entryId: "19",
+            avatar: "https://i.pravatar.cc/150?u=1",
+            name: "John Doe",
+            host: "Math Teacher",
+            checkInTime: "15 Apr 2014, 09:45AM",
+            checkOutTime: "-- -- -- -- --",
+            status: "Checked-In",
+        },{
+            entryId: "20",
+            avatar: "",
+            name: "John Doe",
+            host: "Math Teacher",
+            checkInTime: "15 Apr 2014, 09:45AM",
+            checkOutTime: "-- -- -- -- --",
+            status: "Checked-In",
+        },{
+            entryId: "11",
+            avatar: "https://i.pravatar.cc/150?u=1",
+            name: "John Doe",
+            host: "Math Teacher",
+            checkInTime: "15 Apr 2014, 09:45AM",
+            checkOutTime: "-- -- -- -- --",
+            status: "Checked-In",
+        },
+        {
+            entryId: "12",
+            avatar: "https://i.pravatar.cc/150?u=1",
+            name: "John Doe",
+            host: "Math Teacher",
+            checkInTime: "15 Apr 2014, 09:45AM",
+            checkOutTime: "-- -- -- -- --",
+            status: "Checked-In",
+        },{
+            entryId: "13",
+            avatar: "https://i.pravatar.cc/150?u=1",
+            name: "John Doe",
+            host: "Math Teacher",
+            checkInTime: "15 Apr 2014, 09:45AM",
+            checkOutTime: "-- -- -- -- --",
+            status: "Checked-In",
+        },{
+            entryId: "14",
+            avatar: "https://i.pravatar.cc/150?u=1",
+            name: "John Doe",
+            host: "Math Teacher",
+            checkInTime: "15 Apr 2014, 09:45AM",
+            checkOutTime: "-- -- -- -- --",
+            status: "Checked-In",
+        },{
+            entryId: "15",
             avatar: "https://i.pravatar.cc/150?u=1",
             name: "John Doe",
             host: "Math Teacher",
@@ -127,6 +239,7 @@ function Visitor() {
         }
     ]);
     const [currentPage, setCurrentPage] = useState(1);
+    const [currentVisitors, setCurrentVisitors] = useState<VisitorForm[]>([]);
     const [totalPages, setTotalPages] = useState(1);
     const [totalVisitors, setTotalVisitors] = useState(0);
     const [sortKey, setSortKey] = useState("name");
@@ -152,11 +265,21 @@ function Visitor() {
     };
 
     useEffect(() => {
-        setTotalVisitors(visitorsFormData.length);
-        setTotalPages(Math.ceil(totalVisitors/10));
         const today = new Date();
         setTodayLabel(`Today, ${format(today, "dd MMM, yyyy")}`);
     }, []);
+
+    useEffect(() => {
+        setTotalVisitors(visitorsFormData.length);
+        setTotalPages(Math.ceil(visitorsFormData.length/10.0));
+        console.log("Pages:::", totalPages);
+    }, [visitorsFormData]);
+
+    useEffect(() => {
+        setCurrentVisitors(visitorsFormData.slice( (currentPage - 1) * 10, currentPage*10));
+    }, [currentPage])
+
+
 
     const handleRangeSelect = (range: { startDate: Date; endDate: Date }) => {
         setSelectedRange(range);
@@ -175,7 +298,7 @@ function Visitor() {
 
 
     return (
-        <div className="w-full bg-gray-100 h-full text-[#373D42]">
+        <div className="w-full bg-gray-100 h-full text-[#373D42] overflow-hidden">
             <div className='w-full h-[72px] flex flex-row justify-between'>
                 <div className='py-5 flex flex-row items-center'>
                     <div className='text-[18px] font-bold'>{strings.visitorManagementTitle}</div>
@@ -236,9 +359,8 @@ function Visitor() {
                     </div>
                 </div>
                 <div className='h-full w-full relative'>
-                    <div className="container mx-auto">
+                    <div className="container mx-auto h-[535px] overflow-y-auto">
                         <table className="min-w-full bg-white border rounded-lg">
-
                             <TableHeader
                                 headers={[
                                     { label: "Entry ID", width: "144px" },
@@ -255,8 +377,8 @@ function Visitor() {
                                 onSort={handleSort}
                             />
                             <tbody>
-                                {visitorsFormData.map((visitor) => (
-                                    <VisitorRowComponent key={visitor.entryId} visitorData={visitor} />
+                                {currentVisitors.map((visitor, index) => (
+                                    <VisitorRowComponent key={visitor.entryId} visitorData={visitor} index={index} />
                                 ))}
                             </tbody>
                         </table>

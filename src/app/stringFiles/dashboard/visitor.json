@@ -32,5 +32,14 @@
      "status_column": "Status",
      "allFields": "All fields are required!",
      "requiredFieldsMessage": "field(s) are required!",
-     "invalid_fields": "Please fill in the correct information!"
+     "invalid_fields": "Please fill in the correct information!",
+     "yes_btn": "Yes",
+     "checkout_confirm_msg": "Are you sure you want to checkout this Visitor?",
+     "visitor_details_title": "Visit Details",
+     "email_address_label": "Email Address",
+     "visit_purpose_label": "Visit Purpose",
+     "verified_by_label": "Verified By",
+     "modify_option": "Modify",
+     "mark_checkout_options": "Mark CheckOut",
+     "delete_options": "Delete"
 }

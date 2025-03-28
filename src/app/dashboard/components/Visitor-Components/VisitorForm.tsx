@@ -326,10 +326,10 @@ const VisitorForm: React.FC<VisitorFormProps> = ({
 
 
             <div className="flex justify-end mt-7 pt-3 border-t border-gray-300 w-full">
-                <button onClick={onCancel} className="p-auto mr-3 border border-[#A6B4BA] w-[80px] h-[36px] rounded-[8px]">
+                <button onClick={onCancel} className="p-auto mr-3 border border-[#A6B4BA] w-[80px] h-[36px] rounded-[8px] cursor-pointer">
                     {strings.cancel_button}
                 </button>
-                <button onClick={onSubmit} className="p-auto mr-6 bg-blue-500 text-white rounded-[8px] primary-btn w-[80px] h-[36px]">
+                <button onClick={onSubmit} className="p-auto mr-6 bg-blue-500 text-white rounded-[8px] primary-btn w-[80px] h-[36px] cursor-pointer">
                     {strings.save_button}
                 </button>
             </div>

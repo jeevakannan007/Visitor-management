@@ -39,7 +39,7 @@ const TableHeader: React.FC<Props> = ({ headers, sortKey, sortOrder, onSort }) =
   };
 
   return (
-    <thead className="bg-gray-100 text-gray/50 font-inter text-[12px] font-medium">
+    <thead className="sticky top-0 z-5 bg-gray-100 text-gray/50 font-inter text-[12px] font-medium">
       <tr>
         {headers.map((header, index) => {
           const isSortable = header.label !== "Status" && header.label !== "";
@@ -47,7 +47,7 @@ const TableHeader: React.FC<Props> = ({ headers, sortKey, sortOrder, onSort }) =
           return (
             <th
               key={index}
-              className={`px-4 py-3 select-none box-border ${
+              className={`px-4 py-3 bg-gray-100 select-none box-border ${
                 header.responsive ? "w-auto" : `w-[${header.width}]`}
                 ${isSortable ? "cursor-pointer" : ""} 
                 ${activeColumn === header.label ? "bg-[#E3E7EA]" : ""}`

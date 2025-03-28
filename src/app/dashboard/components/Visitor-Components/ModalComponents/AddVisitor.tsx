@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import VisitorForm from './VisitorForm';
+import VisitorForm from '../VisitorForm';
 import toast from "react-hot-toast";
-import strings from '../../../stringFiles/dashboard/visitor.json'
+import strings from '../../../../stringFiles/dashboard/visitor.json'
 import validateForm from '@/src/app/utils/validations/visitor-details-validation';
 
 interface AddVisitorModalProps {
