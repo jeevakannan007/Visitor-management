@@ -64,7 +64,7 @@ export default function validateForm(visitorFormData :VisitorData): ValidationRe
         isValid = false;
     }
 
-    if (visitorFormData.aadharNumber && !/^[2-9]\d{3}[\s]?\d{4}[\s]?\d{4}$/.test(visitorFormData.aadharNumber)) {
+    if (visitorFormData.aadharNumber && !/^[2-9]\d{3}\s?\d{4}\s?\d{4}$/.test(visitorFormData.aadharNumber)) {
         errors.aadharNumber = strings.aadhar_number_error_message;
         isValid = false;
     }

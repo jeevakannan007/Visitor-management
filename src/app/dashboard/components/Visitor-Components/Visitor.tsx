@@ -7,6 +7,7 @@ import TableHeader from './VisitorTableHeaders';
 import VisitorPagination from './VisitorPagination';
 import VisitorRowComponent from './VisitorRowComponent';
 import vi from 'date-fns/esm/locale/vi/index.js';
+import OTPVerfication from './ModalComponents/OTPVerfication';
 
 interface VisitorForm {
     entryId: string;
@@ -35,7 +36,7 @@ function Visitor() {
             avatar: "https://i.pravatar.cc/150?u=1",
             name: "John Doe",
             host: "Math Teacher",
-            checkInTime: "15 Apr 2014, 09:45AM",
+            checkInTime: "15 Apr 2014, 02:45AM",
             checkOutTime: "-- -- -- -- --",
             status: "Checked-In",
             email: "john.doe@example.com",
@@ -47,7 +48,7 @@ function Visitor() {
             avatar: "https://i.pravatar.cc/150?u=1",
             name: "John Doe",
             host: "Math Teacher",
-            checkInTime: "15 Apr 2014, 09:45AM",
+            checkInTime: "15 Apr 2014, 03:45AM",
             checkOutTime: "-- -- -- -- --",
             status: "Checked-In",
         },{
@@ -63,7 +64,7 @@ function Visitor() {
             avatar: "https://i.pravatar.cc/150?u=1",
             name: "John Doe",
             host: "Math Teacher",
-            checkInTime: "15 Apr 2014, 09:45AM",
+            checkInTime: "15 Apr 2014, 05:57AM",
             checkOutTime: "-- -- -- -- --",
             status: "Checked-In",
         },{
@@ -87,7 +88,7 @@ function Visitor() {
             avatar: "https://i.pravatar.cc/150?u=1",
             name: "John Doe",
             host: "Math Teacher",
-            checkInTime: "15 Apr 2014, 09:45AM",
+            checkInTime: "15 Apr 2014, 05:35AM",
             checkOutTime: "-- -- -- -- --",
             status: "Checked-In",
         },{
@@ -109,15 +110,15 @@ function Visitor() {
         },{
             entryId: "10",
             avatar: "",
-            name: "John Doe",
+            name: "Christopher",
             host: "Math Teacher",
-            checkInTime: "15 Apr 2014, 09:45AM",
+            checkInTime: "15 Apr 2014, 09:45PM",
             checkOutTime: "-- -- -- -- --",
             status: "Checked-In",
         },{
             entryId: "11",
             avatar: "https://i.pravatar.cc/150?u=1",
-            name: "John Doe",
+            name: "David",
             host: "Math Teacher",
             checkInTime: "15 Apr 2014, 09:45AM",
             checkOutTime: "-- -- -- -- --",
@@ -126,7 +127,7 @@ function Visitor() {
         {
             entryId: "12",
             avatar: "https://i.pravatar.cc/150?u=1",
-            name: "John Doe",
+            name: "Gershon",
             host: "Math Teacher",
             checkInTime: "15 Apr 2014, 09:45AM",
             checkOutTime: "-- -- -- -- --",
@@ -144,21 +145,21 @@ function Visitor() {
             avatar: "https://i.pravatar.cc/150?u=1",
             name: "John Doe",
             host: "Math Teacher",
-            checkInTime: "15 Apr 2014, 09:45AM",
+            checkInTime: "15 Apr 2014, 11:45AM",
             checkOutTime: "-- -- -- -- --",
             status: "Checked-In",
         },{
             entryId: "15",
             avatar: "https://i.pravatar.cc/150?u=1",
-            name: "John Doe",
+            name: "Doe",
             host: "Math Teacher",
-            checkInTime: "15 Apr 2014, 09:45AM",
+            checkInTime: "15 Apr 2014, 00:45AM",
             checkOutTime: "-- -- -- -- --",
             status: "Checked-In",
         },{
             entryId: "16",
             avatar: "https://i.pravatar.cc/150?u=1",
-            name: "John Doe",
+            name: "Michael",
             host: "Math Teacher",
             checkInTime: "15 Apr 2014, 09:45AM",
             checkOutTime: "-- -- -- -- --",
@@ -168,7 +169,7 @@ function Visitor() {
             avatar: "https://i.pravatar.cc/150?u=1",
             name: "John Doe",
             host: "Math Teacher",
-            checkInTime: "15 Apr 2014, 09:45AM",
+            checkInTime: "15 Apr 2014, 01:45AM",
             checkOutTime: "-- -- -- -- --",
             status: "Checked-In",
         },{
@@ -182,9 +183,9 @@ function Visitor() {
         },{
             entryId: "19",
             avatar: "https://i.pravatar.cc/150?u=1",
-            name: "John Doe",
+            name: "Alice",
             host: "Math Teacher",
-            checkInTime: "15 Apr 2014, 09:45AM",
+            checkInTime: "15 Apr 2014, 07:45AM",
             checkOutTime: "-- -- -- -- --",
             status: "Checked-In",
         },{
@@ -242,9 +243,13 @@ function Visitor() {
     const [currentVisitors, setCurrentVisitors] = useState<VisitorForm[]>([]);
     const [totalPages, setTotalPages] = useState(1);
     const [totalVisitors, setTotalVisitors] = useState(0);
-    const [sortKey, setSortKey] = useState("name");
+    const [sortKey, setSortKey] = useState("");
     const [sortOrder, setSortOrder] = useState<"asc" | "desc">("asc");
-
+    const [filteredVisitorForm, setFilteredVisitorForm]  = useState<VisitorForm[]>(visitorsFormData);
+    const [overflow, setOverflow] = useState("overflow-hidden");
+    const [showOTPVerfication, setShowOTPVerification] = useState<boolean>(false);
+    const [phoneNumber, setPhoneNumber] = useState("");
+    
     useEffect(() => {
         const fetchVisitors = async () => {
             //const res = await axios.get(`https://your-api.com/visitors?page=${currentPage}&limit=10`);
@@ -253,33 +258,69 @@ function Visitor() {
         };
         fetchVisitors();
     }, []);
+    
+    useEffect(() => {
+        const today = new Date();
+        setTodayLabel(`Today, ${format(today, "dd MMM, yyyy")}`);
+    }, []);
+    
+    useEffect(() => {
+        setTotalVisitors(visitorsFormData.length);
+        setTotalPages(Math.ceil(visitorsFormData.length/10.0));
+    }, [visitorsFormData]);
+    
+    useEffect(() => {
+        setOverflow("overflow-hidden");
+      const timer = setTimeout(() => {
+        setOverflow("overflow-y-auto");
+      }, 2000); 
+  
+      return () => clearTimeout(timer);
+    }, [currentPage, filteredVisitorForm]);
+
+    useEffect(() => {
+        setCurrentVisitors(filteredVisitorForm.slice( (currentPage - 1) * 10, currentPage*10));
+    }, [currentPage, filteredVisitorForm])
+    
 
     const handleSort = (key: string) => {
         const order = sortKey === key && sortOrder === "asc" ? "desc" : "asc";
         setSortKey(key);
         setSortOrder(order);
+        setFilteredVisitorForm(sortEntries(filteredVisitorForm, sortKey as keyof VisitorForm, sortOrder));
+
+        console.log(`KEY::::${sortKey} ORDER:::${sortOrder}`);
+        console.log("DATA::::", filteredVisitorForm);
+        
+        
     };
+
+    const sortEntries = (entries: VisitorForm[], sortKey: keyof VisitorForm, sortOrder: "asc" | "desc") => {
+        return [...entries].sort((a, b) => {
+          const valueA = a[sortKey] ?? "";
+          const valueB = b[sortKey] ?? "";
+      
+          // 1️⃣ Handling Date-Time Sorting
+          if (sortKey.includes("Time")) {
+            const dateA = new Date(valueA).getTime() || 0;
+            const dateB = new Date(valueB).getTime() || 0;
+            return sortOrder === "asc" ? dateA - dateB : dateB - dateA;
+          }
+      
+          // 2️⃣ Handling String Sorting (Names, Hosts, Status, etc.)
+          if (typeof valueA === "string" && typeof valueB === "string") {
+            return sortOrder === "asc"
+              ? valueA.localeCompare(valueB)
+              : valueB.localeCompare(valueA);
+          }
+      
+          return 0; // Default case if values are not sortable
+        });
+      };
 
     const handleSearchIconClick = () => {
         searchInputRef.current?.focus();
     };
-
-    useEffect(() => {
-        const today = new Date();
-        setTodayLabel(`Today, ${format(today, "dd MMM, yyyy")}`);
-    }, []);
-
-    useEffect(() => {
-        setTotalVisitors(visitorsFormData.length);
-        setTotalPages(Math.ceil(visitorsFormData.length/10.0));
-        console.log("Pages:::", totalPages);
-    }, [visitorsFormData]);
-
-    useEffect(() => {
-        setCurrentVisitors(visitorsFormData.slice( (currentPage - 1) * 10, currentPage*10));
-    }, [currentPage])
-
-
 
     const handleRangeSelect = (range: { startDate: Date; endDate: Date }) => {
         setSelectedRange(range);
@@ -294,6 +335,11 @@ function Visitor() {
 
     const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
 
+    }
+
+    const handleSaveVisitor = (data: any) => {
+        setPhoneNumber(data.mobileNumber);
+        setShowOTPVerification(true);
     }
 
 
@@ -355,11 +401,16 @@ function Visitor() {
                             <i className="flex items-center justify-center min-w-[14px] min-h-[14px]"><img src="/AddVisitorBtnIcon.svg" alt="icon" className="w-[14px] h-[14px] mr-[8px] ml-[12px]" /></i>
                             <div className='font-medium'>{strings.add_visitor_btn}</div>
                         </button>
-                        {showAddVisitor && <AddVisitorModal onClose={() => setShowAddVisitor(false)} onSave={console.log} />}
+                        {showAddVisitor && <AddVisitorModal onClose={() => setShowAddVisitor(false)} onSave={(data) => handleSaveVisitor(data)} />}
+                            {showOTPVerfication && <OTPVerfication
+                            phoneNumber = {phoneNumber}  
+                            onClose={() => setShowOTPVerification(false)} 
+                            onVerfied={() => {console.log("Verfied Successful");}} />}
+                        
                     </div>
                 </div>
                 <div className='h-full w-full relative'>
-                    <div className="container mx-auto h-[535px] overflow-y-auto">
+                    <div className={`container mx-auto h-[535px] ${overflow}`}>
                         <table className="min-w-full bg-white border rounded-lg">
                             <TableHeader
                                 headers={[

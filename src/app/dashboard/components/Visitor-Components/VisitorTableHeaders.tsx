@@ -15,9 +15,15 @@ interface Props {
 
 const TableHeader: React.FC<Props> = ({ headers, sortKey, sortOrder, onSort }) => {
   const [activeColumn, setActiveColumn] = useState<string | null>("Check-In Time");
+  const visitorColumnName: Record<string, string> = {
+    "Entry ID" : "entryId",
+    "Visitor Name": "name",
+    "Host": "host",
+    "Check-In Time": "checkInTime",
+    "Check-Out Time": "checkOutTime"
+  }
 
   useEffect(() => {
-    // Apply default sorting on mount
     if (sortKey === "") {
       onSort("Check-In Time");
     }
@@ -26,7 +32,8 @@ const TableHeader: React.FC<Props> = ({ headers, sortKey, sortOrder, onSort }) =
   const handleColumnClick = (key: string) => {
     if (key === "Status" || key === "") return; // No sorting for Status and empty headers
     setActiveColumn(key);
-    onSort(key);
+    const sortKey = visitorColumnName[key];
+    onSort(sortKey);
   };
 
   const getSortIcon = (key: string) => {
@@ -50,7 +57,7 @@ const TableHeader: React.FC<Props> = ({ headers, sortKey, sortOrder, onSort }) =
               className={`px-4 py-3 bg-gray-100 select-none box-border ${
                 header.responsive ? "w-auto" : `w-[${header.width}]`}
                 ${isSortable ? "cursor-pointer" : ""} 
-                ${activeColumn === header.label ? "bg-[#E3E7EA]" : ""}`
+                ${activeColumn === header.label ? "bg-[#E3E7EA]" : "bg-[#F4F6F7]"}`
               }
               onClick={isSortable ? () => handleColumnClick(header.label) : undefined}
             >
