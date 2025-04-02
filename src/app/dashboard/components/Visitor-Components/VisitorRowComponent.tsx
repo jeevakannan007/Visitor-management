@@ -94,7 +94,7 @@ const VisitorRowComponent: React.FC<Props> = ({ visitorData, index }) => {
                 initial={{ opacity: 0, x: 10 }}  
                 animate={{ opacity: 1, x: 0 }}    
                 transition={{ duration: 0.1, delay: index * 0.05 }} 
-                className="border-b hover:bg-gray-50 transition text-[14px] text-[#5F717B] font-normal font-['Open_Sans'] h-[11%] overflow-hidden"
+                className="border-b hover:bg-[#EFF3F6] transition text-[14px] text-[#5F717B] font-normal font-['Open_Sans'] h-[11%] overflow-hidden"
             >
                 <td className="px-4 py-[0.72%] w-[144px]">{visitorData.entryId}</td>
 

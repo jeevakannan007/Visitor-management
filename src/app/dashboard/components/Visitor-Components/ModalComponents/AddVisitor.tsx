@@ -42,6 +42,10 @@ const AddVisitorModal: React.FC<AddVisitorModalProps> = ({ onClose, onSave }) =>
     const handleSubmit = () => {
         toast.dismiss();
 
+    if(visitorFormData.purpose.startsWith("Other: ")) {
+        visitorFormData.purpose = visitorFormData.purpose.replace("Other: ", "");
+    }
+
     if (!visitorFormData.mobileNumber && !visitorFormData.name && !visitorFormData.purpose && !visitorFormData.host && !visitorFormData.noOfVisitors) {
       toast.error(strings.allFields);
       return;

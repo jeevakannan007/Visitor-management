@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import strings from '../../../../stringFiles/dashboard/visitor.json'
 import toast from 'react-hot-toast';
 
@@ -11,9 +11,11 @@ interface Props {
 const OTPVerfication: React.FC<Props> = ({ phoneNumber, onVerfied, onClose }) => {
 
     const [isClickedOutOfModal, setIsClickedOutOfModal] = useState(false);
-    const [otp, setOtp] = useState<string>("");
+    const [otp, setOtp] = useState(Array(6).fill(""));
     const [resendDisabled, setResendDisabled] = useState(true);
     const [timer, setTimer] = useState<number>(59);
+    const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
+    
 
 
     useEffect(() => {
@@ -48,19 +50,42 @@ const OTPVerfication: React.FC<Props> = ({ phoneNumber, onVerfied, onClose }) =>
         }
     };
 
-    const handleOTPInput = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const { value } = e.target;
-        toast.dismiss();
-        if (!/^\d*$/.test(value)) { toast.error(strings.numbers_fields_error_message); return; }
-        else if(value.length > 6) return;
-        else { setOtp(value) }
+    const handleChange = (index: number, value: string) => {
+        if (!/^\d*$/.test(value)) return;
+
+        const newOtp = [...otp];
+        newOtp[index] = value.slice(-1);
+        setOtp(newOtp);
+
+        if (value && index < 5) {
+            inputRefs.current[index + 1]?.focus();
+        }
+    };
+
+    const handleKeyDown = (index: number, e: React.KeyboardEvent) => {
+        if (e.key === "Backspace" && !otp[index] && index > 0) {
+            inputRefs.current[index - 1]?.focus();
+        }
+    };
+
+    const handlePaste = (e: React.ClipboardEvent<HTMLInputElement>) => {
+        e.preventDefault();
+        const pastedData = e.clipboardData.getData("text").trim();
+        if (/^\d{6}$/.test(pastedData)) {
+            const newOtp = pastedData.split("").slice(0, 6);
+            setOtp(newOtp);
+
+            inputRefs.current[5]?.focus();
+        }
     };
 
     const handleResendOTP = async () => {
         toast.dismiss();
         setResendDisabled(true);
         setTimer(59);
-        setOtp("");
+         const newOtp = Array(6).fill("");
+        setOtp(newOtp);
+        inputRefs.current[0]?.focus();
 
 
         // const response = await signup(registrationData);
@@ -77,7 +102,7 @@ const OTPVerfication: React.FC<Props> = ({ phoneNumber, onVerfied, onClose }) =>
 
     return (
         <div className={`fixed inset-0 bg-black/50 flex justify-center items-center z-20 pl-[272px]`} onClick={handleOutModal}>
-            <div className={`relative bg-white rounded-lg shadow-lg w-[480px] h-[289px] transition-all duration-300
+            <div className={`relative bg-white rounded-lg shadow-lg w-[480px] h-[289px] transition-all duration-300 box-border
                     ${isClickedOutOfModal ? "scale-105" : "scale-100"}`}>
                 <div className='absolute top-4 right-4 cursor-pointer'
                     onClick={(e) => {
@@ -86,31 +111,41 @@ const OTPVerfication: React.FC<Props> = ({ phoneNumber, onVerfied, onClose }) =>
                     }}>
                     <img src="/closeIcon.svg" alt="Close icon" className='w-4 h-4' />
                 </div>
-                <div className='mx-6 mt-7 mb-6 text-[16px]'>
-                    <p className='text-[#3E454C] text-[18px] font-bold font-inter flex justify-center mb-7'>{strings.otpVerification}</p>
-                    <p className='text-[#465058] text-[16px] font-normal flex justify-center mb-6'>{strings.otpSubTitleMsg}<span className='font-semibold'>{phoneNumber}</span></p>
-                    <input
-                        type="text"
-                        value={otp}
-                        onChange={handleOTPInput}
-                        className="w-full h-11 text-[16px] text-[#515F69] mb-7 border border-[#7A8C96]"
-                        placeholder={strings.otp_place_holder}
-                    />
+                <div className='mx-6 mt-7 mb-6 text-[16px] box-border'>
+                    <p className='text-[#3E454C] text-[18px] font-bold font-inter flex justify-center mb-5 box-border'>{strings.otpVerification}</p>
+                    <p className='text-[#465058] text-[16px] font-normal flex justify-center mb-6 box-border'>{strings.otpSubTitleMsg} <span className='font-semibold'>{phoneNumber}</span></p>
+                    <div className="flex space-x-[18px] mb-5">
+                        {otp.map((digit, index) => (
+                            <input
+                                key={index}
+                                ref={(el) => {
+                                    inputRefs.current[index] = el;
+                                }}
+                                type="text"
+                                value={digit}
+                                onChange={(e) => handleChange(index, e.target.value)}
+                                onKeyDown={(e) => handleKeyDown(index, e)}
+                                onPaste={handlePaste}
+                                className="w-14 h-14 text-center text-xl border border-gray-400 rounded focus:outline-none box-border "
+                                maxLength={1}
+                            />
+                        ))}
+                    </div>
                     <button onClick={(e) => {
                         e.stopPropagation();
                         onVerfied();
                     }}
-                        className="p-auto rounded-[8px] primary-btn w-full h-[40px] cursor-pointer">
+                        className="p-auto rounded-[8px] primary-btn w-full h-[40px] cursor-pointer box-border">
                         {strings.verify_btn}
                     </button>
-                    <div className='flex justify-between mt-2'>
+                    <div className='flex justify-center mt-2'>
                         <button
                             onClick={handleResendOTP}
                             disabled={resendDisabled}
-                            className={`text-[#3B82F6]  text-[14px] font-normal ${resendDisabled ? "opacity-50 cursor-not-allowed" : "hover:underline cursor-pointer"}`}
-                        >{strings.resend_otp}</button>
-                        <p className='text-[#515F69] text-[14px] text-normal'>{`00:${timer<10 ? '0' : ''}${timer}` }</p>
-
+                            className={`text-[#3B82F6] text-[14px] font-normal box-border ${resendDisabled ? "cursor-not-allowed text-black" : "hover:underline cursor-pointer"}`}
+                        >
+                            {resendDisabled ? `00:${timer < 10 ? '0' : ''}${timer}` : "Resend OTP"}
+                        </button>
                     </div>
                 </div>
 
