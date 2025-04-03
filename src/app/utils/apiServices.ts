@@ -53,14 +53,3 @@ export const signin = async (signInData: any) => {
     throw new Error(error.response?.data?.message);
   }
 };
-
-const fetchHosts = async () => {
-        try {
-          const response = await axios.get("https://your-api.com/hosts");
-          const hosts = response.data.map((item: any) => item.name);
-          const uniqueHosts = [...new Set([...hosts, "Other"])];
-          return uniqueHosts;
-        } catch (error: any) {
-          throw new Error(error.response?.data?.message);
-        } 
-      };

@@ -33,7 +33,6 @@ export default function Login() {
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    toast.dismiss();
 
     if (!signInFormData.username_or_email && !signInFormData.password) {
       toast.error(strings.allFields);
