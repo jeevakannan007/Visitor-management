@@ -4,6 +4,7 @@
 
 @custom-variant dark (&:is(.dark *));
 @import url('https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -21,6 +22,9 @@ html, body {
 
 :root {
   --btnPrimaryColor : #285D76 ;
+  --btnTxtPrimaryColor: white;
+  --requiredOrErrorColor: #F24141;
+  --inputFieldBorderColor: #A6B4BA;
   --iconBgColor: #285D76;
   --background: oklch(1 0 0);
   --foreground: oklch(0.129 0.042 264.695);
@@ -67,7 +71,20 @@ nextjs-portal {
 }
 
 .primary-btn{
+  color: var(--btnTxtPrimaryColor);
   background-color: var(--btnPrimaryColor);
+}
+
+.required-Color {
+  color: var(--requiredOrErrorColor);
+}
+
+.primary-border {
+  border-color: var(--inputFieldBorderColor);
+}
+
+.primary-border:focus {
+  border: 1px solid var(--inputFieldBorderColor)
 }
 
 .banner-img{
@@ -78,6 +95,14 @@ nextjs-portal {
 
 input::placeholder {
   color: #7A8C96;
+}
+
+button:active {
+ transform: translateY(1px);
+}
+
+button:hover {
+  opacity: 90%;
 }
 
 input:focus {
@@ -91,6 +116,11 @@ input, select, textarea {
   appearance: none;
   border-radius: 4px;
   padding: 10px;
+}
+.search-input{
+  outline: none !important;
+  border: none !important;
+  padding: 5px;
 }
 
 .dark {
