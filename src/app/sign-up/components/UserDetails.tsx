@@ -46,7 +46,6 @@ export default function UserDetails({ onNext, onBack, setIsLoading }: UserDetail
     const organisationData = getLocalStorageItem(strings.organisation_form_data);
     if (organisationData) {
       const parsedData = JSON.parse(organisationData);
-      console.log("ORganisation Details::::", parsedData);
       
       const mergedData = {
         ...parsedData,

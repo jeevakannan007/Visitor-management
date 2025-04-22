@@ -58,9 +58,10 @@ export default function validateForm(visitorFormData :VisitorData): ValidationRe
         isValid = false;
     }
 
+    const num = Number(visitorFormData.noOfVisitors);
     if (!visitorFormData.noOfVisitors) {
         isValid = false;
-    } else if (!/^[0-9]+$/.test(visitorFormData.noOfVisitors)) {
+    } else if (num <= 0 || !/^[0-9]+$/.test(visitorFormData.noOfVisitors)) {
         errors.noOfVisitors = strings.no_of_visitor_error_message;
         isValid = false;
     }

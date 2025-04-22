@@ -129,7 +129,6 @@ const OTPVerfication: React.FC<Props> = ({ phoneNumber, onClose, visitorData, vi
     }
 
     const handleResendOTP = async () => {
-        console.log("RESEND OTP CLICKED::::::::::::", visitorData);
         setResendDisabled(true);
         setTimer(59);
         const newOtp = Array(6).fill('');

@@ -6,17 +6,26 @@ import DashboardPage from "./components/Dashboard-Components/DashboardPage";
 import Visitor from "./components/Visitor-Components/Visitor";
 import Employee from "./components/Employee-Components/Employee";
 import { removeAllLocalStorageItem } from "../utils/helpers";
-import { removeToken } from "../utils/CookiesManagement";
+import { getToken, removeToken } from "../utils/CookiesManagement";
 import { hasPagePermission } from "../RBAC_utilities/permission";
 import ConfirmSignOut from "./components/Visitor-Components/ModalComponents/ConfirmSignOut";
+import { NextResponse } from "next/server";
+
 
 export default function Dashboard() {
   const router = useRouter();
   const [activeComponent, setActiveComponent] = useState("visitor");
   const [isSignOutBoxOpened, setIsSignOutBoxOpened] = useState<boolean>(false);
 
-
-  
+  useEffect(() => {
+    const token = getToken('auth-token');
+    console.log("token::::",token);
+    if (!token) {
+      router.push("/");
+    }else{
+      router.replace("/visitor");
+    }
+  }, [])  
 
   const renderComponent = () => {
     switch (activeComponent) {
