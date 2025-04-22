@@ -1,5 +1,7 @@
 
 export const Config = {
-    baseUrl: "http://localhost:8000/api/v1/",
-
+    // LOCAL SERVER
+    baseUrl: "http://192.168.1.118:8000/api/v1/", //192.168.1.71
+    // PRODUCTION SERVER
+    // baseUrl: "https://d11wvbw0i9f63q.cloudfront.net/api/v1/", 
 };

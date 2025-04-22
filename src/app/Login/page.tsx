@@ -4,15 +4,15 @@ import strings from "../stringFiles/string-signin/login.json";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useState } from "react";
-import toast, { Toaster } from "react-hot-toast";
+import toast from "react-hot-toast";
 import { Eye, EyeOff } from "lucide-react";
-import validateForm from "../utils/validations/sign-in-validation";
-import ForgotPassword from "./components/ForgotPassword";
 import { signin } from "../utils/apiServices";
 import { storeToken } from "../utils/CookiesManagement";
+import { setLocalStorageItem } from "../utils/helpers";
 
 export default function Login() {
   const router = useRouter();
+  const [isSubmitLoading, setIsSubmitLoading] = useState<boolean>(false);
 
   const [signInFormData, setSignInFormData] = useState({
     username_or_email: "",
@@ -26,69 +26,37 @@ export default function Login() {
   });
 
   const [showPassword, setShowPassword] = useState(false);
- 
+
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setSignInFormData({ ...signInFormData, [e.target.name]: e.target.value.trim() });
   };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    toast.dismiss();
 
     if (!signInFormData.username_or_email && !signInFormData.password) {
       toast.error(strings.allFields);
       return;
     }
+    setIsSubmitLoading(true);
+    const response = await signin(signInFormData);
 
-    let toastErrors = [];
-
-    if (!signInFormData.username_or_email) {
-      toastErrors.push(strings.userNameField);
+    if (response.status_code === 200) {
+      router.replace("/visitor");
+      storeToken(JSON.stringify(response.body.token));
+      setLocalStorageItem("Permission_list", JSON.stringify(response.body.userInfo.feature_permissions));
+      setLocalStorageItem("userInfo", JSON.stringify(response.body.userInfo));
+      toast.dismiss();
+      toast.success(response.body.message)
+      setIsSubmitLoading(false);
     }
-    if (!signInFormData.password) {
-      toastErrors.push(strings.passwordField);
-    }
-    if (toastErrors.length > 0) {
-      toast.error(`${toastErrors.join(", ")} ${strings.requiredFieldsMessage}`);
-      return;
-    }
-
-    const validation = validateForm(signInFormData);
-    const { username_or_email, password } = validation.errors;
-
-    setSignInErrors({
-      username_or_email: username_or_email || "",
-      password: password || "",
-    });
-
-
-    let toastUserInvalids = [];
-
-    if (username_or_email) {
-      toastUserInvalids.push(username_or_email);
-    }
-    if (password) {
-      toastUserInvalids.push(password);
-    }
-    if (toastUserInvalids.length > 0) {
-      toast.error(`${toastUserInvalids.join("\n")}\n${strings["Invalid fields"]}`);
-      return;
+    else {
+      toast.dismiss();
+      toast.error(response.message);
+      setIsSubmitLoading(false);
     }
 
-    if (validation.isValid) {
-     
-      const response = await signin(signInFormData);
-
-      if (response.status_code === 200) {
-        storeToken(JSON.stringify(response.body.token));
-        toast.dismiss();
-        toast.success(response.body.message)
-        router.push("/dashboard");
-      }
-      else {
-        toast.dismiss();
-        toast.error(response.message);
-      }
-    }
 
   };
 
@@ -169,24 +137,47 @@ export default function Login() {
                 placeholder={strings.passwordPlaceholder}
               />
               <div
-                className="absolute top-3 right-3 text-[#5F717B] cursor-pointer"
+                className="absolute top-4 right-3 text-[#5F717B] cursor-pointer"
                 onClick={() => setShowPassword(!showPassword)}
               >
                 {showPassword ? <Eye size={20} /> : <EyeOff size={20} />}
               </div>
             </div>
           </div>
-          <ForgotPassword />
-
+          {/* <ForgotPassword /> */}
           <button
             type="submit"
-            className="w-full primary-btn text-white p-2 mt-4 text-[#F4F6F7] text-[20px] rounded hover:opacity-90 active:translate-y-1 cursor-pointer">
-            {strings.signIn}
+            className="w-full primary-btn text-white p-2 mt-4 flex items-center justify-center text-[#F4F6F7] text-[20px] rounded hover:opacity-90 active:translate-y-1 cursor-pointer">
+            {isSubmitLoading ?
+              (
+                <svg
+                  className="animate-spin h-7 w-7 text-white"
+                  xmlns="http://www.w3.org/2000/svg"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                >
+                  <circle
+                    className="opacity-25"
+                    cx="12"
+                    cy="12"
+                    r="10"
+                    stroke="currentColor"
+                    strokeWidth="4"
+                  ></circle>
+                  <path
+                    className="opacity-75"
+                    fill="currentColor"
+                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
+                  ></path>
+                </svg>
+              ) : (
+                strings.signIn
+              )}
           </button>
         </form>
 
         <p className="text-center text-[16px] text-[#515F69] leading-[22px] my-4">{strings["don'tHaveAccount"]}
-          <Link href="/sign-up" className="text-[16px] underline text-[#285D76] leading-[22px] hover:text-[17px] cursor-pointer" >{strings.signUp}</Link>
+          <Link href="/sign-up" className="text-[16px] underline text-[#285D76] leading-[22px] hover:text-[17px] cursor-pointer" > {strings.signUp}</Link>
 
         </p>
       </div>

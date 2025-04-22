@@ -1,7 +1,13 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import "@fontsource/open-sans/index.css";
+import "@fontsource/poppins/index.css";
+import "@fontsource/inter/index.css";
 import { Toaster } from "react-hot-toast";
 import { Open_Sans } from "next/font/google";
+import "react-date-range/dist/styles.css";
+import "react-date-range/dist/theme/default.css";
+
 
 const openSans = Open_Sans({
   subsets: ["latin"],

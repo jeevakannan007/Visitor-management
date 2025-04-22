@@ -7,7 +7,7 @@
     "password": "Password",
     "passwordPlaceholder": "Enter password",
     "forgotPassword": "",
-    "don'tHaveAccount": "Don't have an account?",
+    "don'tHaveAccount": "Don't have an account ? ",
     "signUp": "Sign up",
     "next": "Next",
     "allFields": "All fields are required!",

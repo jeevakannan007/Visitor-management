@@ -9,4 +9,13 @@ export const ApiConstants = {
     login: {
         signIn: `${Config.baseUrl}login/web/login/with/username`,
     },
+    visitors: {
+        getHosts: `${Config.baseUrl}visitors/web/hosts`,
+        Purpose: `${Config.baseUrl}visitors/web/purposes`,
+        Visitors: `${Config.baseUrl}visitors/web/visitor`,
+        verifyVisitor: `${Config.baseUrl}visitors/web/visitor/validate`,
+        getVisitorDetailsByPhone: `${Config.baseUrl}visitors/web/visitor/details`,
+        updateCheckOut: `${Config.baseUrl}visitors/web/visitor/checkout`,
+        getPermissionList: `${Config.baseUrl}visitors/web/permission`
+    }
 };

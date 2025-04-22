@@ -7,5 +7,15 @@
     "userFirstNameMessage": "For first name only letters and spaces are allowed.",
     "userLastNameMessage": "For last name only letters and spaces are allowed.",
     "userEmailMessage": "Please enter a valid email (e.g., user@example.com).",
-    "userName/EmailMessage":"Only letters and digits are allowed or Please enter a valid email (e.g., user@example.com)."
+    "userName/EmailMessage":"Only letters and digits are allowed or Please enter a valid email (e.g., user@example.com).",
+    "visitorNameLimitExceedErrorMessage": "For name please enter ",
+    "mobileNumberErrorMessage": "Please enter a valid phone number.",
+    "visitorNameErrorMessage": "For name only letters and spaces are allowed.",
+    "visitor_purpose_error_message": "For purpose only letters and spaces are allowed.",
+    "host_error_message": "For host only letters and spaces are allowed.",
+    "no_of_visitor_error_message": "For number of visitors only digits are allowed.",
+    "aadhar_number_error_message": "Aadhaar number should be a valid 12-digit number starting with 2-9.",
+    "email_error_message": "Please enter a valid email (e.g., user@example.com).",
+    "visitor_image_error_message": "Please upload a valid image file (JPG, JPEG, PNG, GIF, BMP, WEBP, or SVG).",
+    "numbers_fields_error_message": "For this field only digits are allowed."
 }
