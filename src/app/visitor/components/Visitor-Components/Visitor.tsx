@@ -297,7 +297,7 @@ function Visitor() {
                         (
                             <div className='w-full relative' style={{ height: "calc(100% - 79px)" }}>
                                 <div className={`container mx-auto overflow-y-auto`} style={{ height: "calc(100% - 59px)" }}>
-                                    {visitorsFormData.length > 0 ?
+                                    {isVisitorsLoading || visitorsFormData.length > 0 ?
                                         <table className="min-w-full bg-white border rounded-lg">
                                             <TableHeader
                                                 headers={[
