@@ -15,17 +15,7 @@ import { NextResponse } from "next/server";
 export default function Dashboard() {
   const router = useRouter();
   const [activeComponent, setActiveComponent] = useState("visitor");
-  const [isSignOutBoxOpened, setIsSignOutBoxOpened] = useState<boolean>(false);
-
-  useEffect(() => {
-    const token = getToken('auth-token');
-    console.log("token::::",token);
-    if (!token) {
-      router.push("/");
-    }else{
-      router.replace("/visitor");
-    }
-  }, [])  
+  const [isSignOutBoxOpened, setIsSignOutBoxOpened] = useState<boolean>(false);  
 
   const renderComponent = () => {
     switch (activeComponent) {
