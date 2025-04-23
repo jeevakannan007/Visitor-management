@@ -1,13 +1,13 @@
 "use client";
 import strings from "../stringFiles/dashboard/sideMenu.json";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Visitor from "./components/Visitor-Components/Visitor";
 import { removeAllLocalStorageItem } from "../utils/helpers";
-import {  removeToken } from "../utils/CookiesManagement";
+import {  getToken, removeToken } from "../utils/CookiesManagement";
 import { hasPagePermission } from "../RBAC-utilities/permission";
 import ConfirmSignOut from "./components/Visitor-Components/ModalComponents/ConfirmSignOut";
-import MainSkeletonLoader from "@/src/Loader/MainSkeletonLoader";
+
 
 
 export default function Dashboard() {
@@ -26,15 +26,13 @@ export default function Dashboard() {
   };
 
   const handleSignOut = () => {
-    setIsLoading(true);
-    router.push("/");
     removeAllLocalStorageItem();
     removeToken('auth-token');
     removeToken('csrftoken');
-    setIsLoading(false);
+    router.replace("/");
   }
 
-  return isLoading ? <MainSkeletonLoader /> :
+  return <>
     <div className="w-full h-full flex flex-row transition-all duration-300">
       <div className="w-[272px] h-full bg-[#142A38] py-8 px-6">
         <div className="flex items-center pb-15">
@@ -124,5 +122,5 @@ export default function Dashboard() {
         onClose={() => setIsSignOutBoxOpened(false)}
       />}
     </div>
-  ;
+    </>
 }
