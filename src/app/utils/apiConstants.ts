@@ -1,6 +1,7 @@
 import { Config } from "./Config";
 
 export const ApiConstants = {
+    Countries: "https://restcountries.com/v3.1/all",
     registration: {
         register: `${Config.baseUrl}registration/web/registration`,
         verifyOtp: `${Config.baseUrl}registration/web/verify/registration/otp`,

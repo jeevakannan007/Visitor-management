@@ -83,7 +83,6 @@ const VisitorForm: React.FC<VisitorFormProps> = ({
             setIsHostLoading(true);
             const hosts = await fetchHosts();
             setHostOptions(hosts);
-            // setFilteredHostOption(hosts || []);
         } catch (error) {
             setErrorsInFetchAPIs(prev => [...prev, strings.host_api_error]);
         } finally {

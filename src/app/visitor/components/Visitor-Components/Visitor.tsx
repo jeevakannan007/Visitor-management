@@ -13,7 +13,7 @@ import { getFeaturePermissionList, getVisitors } from '@/src/app/utils/apiServic
 import toast from 'react-hot-toast';
 import { getLocalStorageItem, setLocalStorageItem } from '@/src/app/utils/helpers';
 import NavigationSkeletonLoader from '@/src/Loader/NavigationSkeletonLoader';
-import { hasPermission } from '@/src/app/RBAC_utilities/permission';
+import { hasPermission } from '@/src/app/RBAC-utilities/permission';
 
 
 type Host = {
@@ -297,32 +297,34 @@ function Visitor() {
                         (
                             <div className='w-full relative' style={{ height: "calc(100% - 79px)" }}>
                                 <div className={`container mx-auto overflow-y-auto`} style={{ height: "calc(100% - 59px)" }}>
-                                    <table className="min-w-full bg-white border rounded-lg">
-                                        <TableHeader
-                                            headers={[
-                                                { label: "Entry ID", width: "144px" },
-                                                { label: "Visitor Name", responsive: true },
-                                                { label: "Host", responsive: true },
-                                                { label: "Check-In Time", width: "204px" },
-                                                { label: "Check-Out Time", width: "204px" },
-                                                { label: "Status", width: "160px" },
-                                                { label: "", width: "52px" }
-                                            ]}
-                                            sortKey={sortKey}
-                                            sortOrder={sortOrder}
-                                            onSort={handleSort}
-                                        />
-                                        {isVisitorsLoading ? (
-                                            <VisitorTableSkeletonLoader />
-                                        ) : (
-                                            <tbody className='overflow-auto'>
-                                                {visitorsFormData.map((visitor, index) => (
-                                                    <VisitorRowComponent key={visitor.entry_id} visitorData={visitor} index={index} />
-                                                ))}
-                                            </tbody>
-                                        )}
-
-                                    </table>
+                                    {visitorsFormData.length > 0 ?
+                                        <table className="min-w-full bg-white border rounded-lg">
+                                            <TableHeader
+                                                headers={[
+                                                    { label: "Entry ID", width: "144px" },
+                                                    { label: "Visitor Name", responsive: true },
+                                                    { label: "Host", responsive: true },
+                                                    { label: "Check-In Time", width: "204px" },
+                                                    { label: "Check-Out Time", width: "204px" },
+                                                    { label: "Status", width: "160px" },
+                                                    { label: "", width: "52px" }
+                                                ]}
+                                                sortKey={sortKey}
+                                                sortOrder={sortOrder}
+                                                onSort={handleSort}
+                                            />
+                                            {isVisitorsLoading ? (
+                                                <VisitorTableSkeletonLoader />
+                                            ) : (
+                                                <tbody className='overflow-auto'>
+                                                    {visitorsFormData.map((visitor, index) => (
+                                                        <VisitorRowComponent key={visitor.entry_id} visitorData={visitor} index={index} />
+                                                    ))}
+                                                </tbody>
+                                            )}
+                                        </table>
+                                        : <div className='h-full w-full flex justify-center items-center'>{strings.no_visitor}</div>
+                                    }
                                 </div>
                                 <div className={`absolute w-full h-[59px] bottom-0 right-0`}>
                                     {isVisitorsLoading ?

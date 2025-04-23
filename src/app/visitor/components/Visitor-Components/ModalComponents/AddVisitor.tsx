@@ -169,19 +169,8 @@ const AddVisitorModal: React.FC<AddVisitorModalProps> = ({ onClose, onSave, set_
         if (email) { toast.error(email); return; }
 
         if (validation.isValid) {
-            // const addVisitorFormData = new FormData();
-            // addVisitorFormData.append('visitor_name', visitorFormData.name);
-            // addVisitorFormData.append('visitor_phone_no', visitorFormData.mobileNumber);
-            // addVisitorFormData.append('visitor_purpose_id', visitorFormData.purpose.purpose_id.toString());
-            // addVisitorFormData.append('visitor_host_id', visitorFormData.host.employee_id.toString());
-            // addVisitorFormData.append('visitor_num_of_visitors', visitorFormData.noOfVisitors);
-            // addVisitorFormData.append('visitor_email', visitorFormData.email);
-            // addVisitorFormData.append('visitor_aadhar_no', visitorFormData.aadharNumber);
-            // if (visitorFormData.visitorImage) {
-            //     addVisitorFormData.append('visitor_live_image', visitorFormData.visitorImage);
-            // }
-            set_visitor_image(visitorFormData.visitorImage);
 
+            set_visitor_image(visitorFormData.visitorImage);
 
             const VisitorData = {
               visitor_name : visitorFormData.name,

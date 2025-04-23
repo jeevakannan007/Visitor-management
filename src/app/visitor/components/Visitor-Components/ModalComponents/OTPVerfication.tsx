@@ -100,11 +100,6 @@ const OTPVerfication: React.FC<Props> = ({ phoneNumber, onClose, visitorData, vi
     };
 
     const onVerfied = async () => {
-        // const req = {
-        //     otp: otp.join(''),
-        //     phone_no: phoneNumber,
-        //     visitor_live_image: visitor_image
-        // }
         const OTPVerifyingFormData = new FormData();
         OTPVerifyingFormData.append('otp', otp.join(''));
         OTPVerifyingFormData.append('phone_no', phoneNumber);

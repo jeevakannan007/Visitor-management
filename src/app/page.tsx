@@ -17,7 +17,7 @@ export default function Home() {
   useEffect(() => {
 
     const token = getToken("auth-token");
-    console.log("TESTING3",token);
+    console.log("TESTING4",token);
     setIsAuthenticated(!!token);
     setIsLoading(false);
   }, []);

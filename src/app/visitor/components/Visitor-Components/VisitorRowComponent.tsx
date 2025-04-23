@@ -5,7 +5,7 @@ import VisitorProfile from "./ModalComponents/VisitorProfile";
 import strings from "../../../stringFiles/dashboard/visitor.json";
 import { updateCheckOutVisitorById } from "@/src/app/utils/apiServices";
 import toast from "react-hot-toast";
-import { hasPermission } from "@/src/app/RBAC_utilities/permission";
+import { hasPermission } from "@/src/app/RBAC-utilities/permission";
 
 interface VisitorData {
     entry_id: string;
@@ -80,18 +80,11 @@ const VisitorRowComponent: React.FC<Props> = ({ visitorData, index }) => {
             if (buttonRect) {
                 let menuHeight = 0;
                 let aboveHeight = 0;
-                // if(hasPermission("visitor.update")) {
-                //     menuHeight = 44;
-                //     aboveHeight -= 40;
-                // }
+               
                 if(hasPermission("visitor.checkout") && status !== strings.check_out_value) {
                     menuHeight += 44;
                     aboveHeight -= 40;
                 }
-                // if(hasPermission("visitor.delete")) {
-                //     menuHeight += 44;
-                //     aboveHeight -= 40;
-                // }
                 const above = buttonRect.bottom + menuHeight + 100 > windowHeight;
 
                 setPosition({

@@ -88,5 +88,6 @@
      "get_visitor_api_failed_message": "Error in Fecthing Visitor",
      "format_date_string": "yyyy-MM-dd",
      "get_visitor_permission_false": "Access to the visitor list is restricted. Kindly contact the Super Administrator to request authorization.",
-     "signout_confirm_msg": "Are you sure you want to sign out?"
+     "signout_confirm_msg": "Are you sure you want to sign out?",
+     "no_visitor": "No results found for visitors."
 }

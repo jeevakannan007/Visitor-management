@@ -1,43 +1,40 @@
 "use client";
 import strings from "../stringFiles/dashboard/sideMenu.json";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
-import DashboardPage from "./components/Dashboard-Components/DashboardPage";
 import Visitor from "./components/Visitor-Components/Visitor";
-import Employee from "./components/Employee-Components/Employee";
 import { removeAllLocalStorageItem } from "../utils/helpers";
-import { getToken, removeToken } from "../utils/CookiesManagement";
-import { hasPagePermission } from "../RBAC_utilities/permission";
+import {  removeToken } from "../utils/CookiesManagement";
+import { hasPagePermission } from "../RBAC-utilities/permission";
 import ConfirmSignOut from "./components/Visitor-Components/ModalComponents/ConfirmSignOut";
-import { NextResponse } from "next/server";
+import MainSkeletonLoader from "@/src/Loader/MainSkeletonLoader";
 
 
 export default function Dashboard() {
   const router = useRouter();
   const [activeComponent, setActiveComponent] = useState("visitor");
   const [isSignOutBoxOpened, setIsSignOutBoxOpened] = useState<boolean>(false);  
+  const [isLoading, setIsLoading] = useState<boolean>(false);
 
   const renderComponent = () => {
-    switch (activeComponent) {
-      case "dashboard":
-        return <DashboardPage />;
+    switch (activeComponent) {  
       case "visitor":
-        return <Visitor />;
-      case "employee":
-        return <Employee />;
+        return <Visitor />; 
       default:
         return <Visitor />;
     }
   };
 
   const handleSignOut = () => {
+    setIsLoading(true);
+    router.push("/");
     removeAllLocalStorageItem();
     removeToken('auth-token');
     removeToken('csrftoken');
-    router.push("/");
+    setIsLoading(false);
   }
 
-  return (
+  return isLoading ? <MainSkeletonLoader /> :
     <div className="w-full h-full flex flex-row transition-all duration-300">
       <div className="w-[272px] h-full bg-[#142A38] py-8 px-6">
         <div className="flex items-center pb-15">
@@ -127,5 +124,5 @@ export default function Dashboard() {
         onClose={() => setIsSignOutBoxOpened(false)}
       />}
     </div>
-  );
+  ;
 }
