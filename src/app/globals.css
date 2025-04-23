@@ -1,17 +1,15 @@
 @import "tailwindcss";
-
-@plugin "tailwindcss-animate";
-
-@custom-variant dark (&:is(.dark *));
 @import url('https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 html, body {
-  font-family: 'Open Sans', sans-serif;
+  font-family: "Open Sans", sans-serif;
   height: 100%;
   margin: 0;
+  overflow: hidden;
 }
 
 @theme {
@@ -19,8 +17,13 @@ html, body {
   --font-mono: var(--font-geist-mono);
 }
 
+
+
 :root {
   --btnPrimaryColor : #285D76 ;
+  --btnTxtPrimaryColor: white;
+  --requiredOrErrorColor: #F24141;
+  --inputFieldBorderColor: #A6B4BA;
   --iconBgColor: #285D76;
   --background: oklch(1 0 0);
   --foreground: oklch(0.129 0.042 264.695);
@@ -67,7 +70,20 @@ nextjs-portal {
 }
 
 .primary-btn{
+  color: var(--btnTxtPrimaryColor);
   background-color: var(--btnPrimaryColor);
+}
+
+.required-Color {
+  color: var(--requiredOrErrorColor);
+}
+
+.primary-border {
+  border-color: var(--inputFieldBorderColor);
+}
+
+.primary-border:focus {
+  border: 1px solid var(--inputFieldBorderColor)
 }
 
 .banner-img{
@@ -78,6 +94,18 @@ nextjs-portal {
 
 input::placeholder {
   color: #7A8C96;
+}
+
+button:active {
+ transform: translateY(1px);
+}
+
+button:hover {
+  opacity: 90%;
+}
+
+button {
+  cursor: pointer;
 }
 
 input:focus {
@@ -91,6 +119,16 @@ input, select, textarea {
   appearance: none;
   border-radius: 4px;
   padding: 10px;
+}
+.search-input{
+  outline: none !important;
+  border: none !important;
+  padding: 5px;
+}
+
+.search-input-host {
+  outline: none !important;
+  border: none !important;
 }
 
 .dark {
@@ -175,4 +213,180 @@ input, select, textarea {
     @apply bg-background text-foreground;
   }
 }
+.shimmer-effect {
+  position: relative;
+  overflow: hidden;
+}
 
+.shimmer-effect::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 200%;
+  height: 200%;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.1) 0%,
+    rgba(255, 255, 255, 0.2) 50%,
+    rgba(255, 255, 255, 0.1) 100%
+  );
+  transform: translate(-100%, -100%);
+  animation: shimmer 2.5s infinite;
+  pointer-events: none;
+  z-index: 1;
+}
+
+@keyframes shimmer {
+  0% {
+    transform: translate(-100%, -100%);
+  }
+  100% {
+    transform: translate(100%, 100%);
+  }
+}
+
+.input-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.input-shimmer::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 200%;
+  height: 200%;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.5) 0%,
+    rgba(240, 240, 240, 1) 50%,
+    rgba(255, 255, 255, 0.5) 100%
+  );
+  animation: shimmer 2.5s infinite;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.rdp-months nav.rdp-nav {
+  display: none;
+}
+
+.rdp-root .rdp-month_caption {
+  display: none;
+}
+
+button.rdp-day_button {
+  font-size: 14px;
+  font-weight: 400;
+  height: 32px;
+  width: 38px;
+  padding: 0 17px;
+}
+
+.rdp-range_middle {
+  background-color: white !important;
+} 
+
+.rdp-day {
+  height: 37px !important;
+  width: 38px !important;
+}
+
+
+td.rdp-range_start button,
+td.rdp-range_end button {
+  background-color: #285D76 !important;
+  border: none !important;
+  border-radius: 4px !important;
+  overflow: hidden;
+}
+
+
+td.rdp-range_start button {
+  border-radius: 4px 0 0 4px!important;
+}
+
+
+td.rdp-range_end button {
+  border-radius: 0 4px 4px 0 !important;
+}
+
+td.rdp-range_start.rdp-range_end button {
+  border-radius: 4px !important;
+}
+
+td.rdp-range_start,
+td.rdp-range_end {
+  background-color: #285D76 !important;
+  border-radius: 4px !important;
+  background: none !important;
+}
+
+.rdp-range_middle button {
+  background-color: rgba(40, 93, 118, 0.15) !important;
+}
+
+.rdp-range_middle {
+  background-color: none !important;
+}
+
+
+.rdp-weekday:nth-child(1)::after {
+  content: "n"; 
+}
+
+.rdp-weekday:nth-child(2)::after {
+  content: "e"; 
+}
+
+.rdp-weekday:nth-child(3)::after {
+  content: "d";
+}
+
+.rdp-weekday:nth-child(4)::after {
+  content: "u";
+}
+
+.rdp-weekday:nth-child(5)::after {
+  content: "i"; 
+}
+
+.rdp-weekday:nth-child(6)::after {
+  content: "t"; 
+}
+
+.rdp-weekday:nth-child(7)::after {
+  content: "n"; 
+}
+
+
+.custom-tooltip {
+  position: relative;
+  cursor: default;
+}
+
+.custom-tooltip:hover::after {
+  content: attr(data-title);
+  position: absolute;
+  left: 0;
+  top: 120%;
+  white-space: nowrap;
+  background-color: #333;
+  color: #fff;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  opacity: 0;
+  pointer-events: none;
+  animation: fadeInTooltip 0.3s ease-in forwards;
+  animation-delay: 1s;
+  z-index: 10;
+}
+
+@keyframes fadeInTooltip {
+  to {
+    opacity: 1;
+  }
+}

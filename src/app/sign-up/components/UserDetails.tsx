@@ -7,7 +7,7 @@ import Link from "next/link";
 import { Eye, EyeOff } from "lucide-react";
 import toast from "react-hot-toast";
 import { signup } from "../../utils/apiServices";
-import SkeletonLoader from "../../../Loader/SkeletonLoader";
+import SkeletonLoader from "../../../Loader/RegistrationSkeletonLoader";
 import { setLocalStorageItem, getLocalStorageItem } from "../../utils/helpers";
 
 interface UserDetailsProps {
@@ -46,7 +46,6 @@ export default function UserDetails({ onNext, onBack, setIsLoading }: UserDetail
     const organisationData = getLocalStorageItem(strings.organisation_form_data);
     if (organisationData) {
       const parsedData = JSON.parse(organisationData);
-      console.log("ORganisation Details::::", parsedData);
       
       const mergedData = {
         ...parsedData,

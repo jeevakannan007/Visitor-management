@@ -7,7 +7,7 @@ import { verifyOTP, signup } from "../../utils/apiServices";
 import toast from "react-hot-toast";
 import { useRouter } from "next/navigation";
 import { storeToken } from "../../utils/CookiesManagement";
-import { getLocalStorageItem, removeLocalStorageItem } from "../../utils/helpers";
+import { getLocalStorageItem, removeLocalStorageItem, setLocalStorageItem } from "../../utils/helpers";
 
 interface RegistrationData {
     organization_name: string;
@@ -29,7 +29,7 @@ export default function OtpVerification({ onBack }: { onBack: () => void }) {
     const [resendDisabled, setResendDisabled] = useState(true);
     const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
     const [timer, setTimer] = useState<number>(30);
-
+    const [isVerifyLoading, setIsVerifyLoading] = useState<boolean>(false);
 
     useEffect(() => {
         let interval: NodeJS.Timeout | undefined;
@@ -109,6 +109,7 @@ export default function OtpVerification({ onBack }: { onBack: () => void }) {
             otp: parseInt(otp.join(""), 10),
             email: email,
         }
+        setIsVerifyLoading(true);
         const response = await verifyOTP(otpVerifyData)
 
         if (response.status_code === 200) {
@@ -117,13 +118,18 @@ export default function OtpVerification({ onBack }: { onBack: () => void }) {
             removeLocalStorageItem(strings.label_email);
             removeLocalStorageItem(strings.user_form_data);
             removeLocalStorageItem(strings.registration_data);
+            setLocalStorageItem("Permission_list", JSON.stringify(response.body.userInfo.feature_permissions));
+            setLocalStorageItem("userInfo", JSON.stringify(response.body.userInfo));
+
             toast.dismiss();
             toast.success(response.body.message);
-            router.push("/dashboard");
+            setIsVerifyLoading(false);
+            router.push("/visitor");
         }
         else {
             toast.dismiss();
             toast.error(response.message);
+            setIsVerifyLoading(false);
         }
 
     };
@@ -142,7 +148,7 @@ export default function OtpVerification({ onBack }: { onBack: () => void }) {
         if (response.status_code === 200) {
             toast.dismiss();
             toast.success(response.body.message);
-        }            
+        }
         else {
             toast.dismiss();
             toast.error(strings.OTP_Error_message);
@@ -232,16 +238,38 @@ export default function OtpVerification({ onBack }: { onBack: () => void }) {
                             />
                         ))}
                     </div>
-
                     <button
                         onClick={handleVerify}
                         disabled={otp.includes("")}
-                        className={`w-full py-2 text-[20px] mb-1 text-white font-bold rounded-lg transition ${otp.includes("")
+                        className={`w-full flex items-center justify-center py-2 text-[20px] mb-1 text-white font-bold rounded-lg transition ${otp.includes("")
                             ? "bg-gray-400 cursor-not-allowed"
                             : "bg-[#285D76] hover:opacity-90 active:translate-y-1 cursor-pointer"
                             }`}
                     >
-                        {strings.verifyBtn}
+                        {isVerifyLoading ? (
+                            <svg
+                                className="animate-spin h-7 w-7 text-white"
+                                xmlns="http://www.w3.org/2000/svg"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                            >
+                                <circle
+                                    className="opacity-25"
+                                    cx="12"
+                                    cy="12"
+                                    r="10"
+                                    stroke="currentColor"
+                                    strokeWidth="4"
+                                ></circle>
+                                <path
+                                    className="opacity-75"
+                                    fill="currentColor"
+                                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
+                                ></path>
+                            </svg>
+                        ) : (
+                            strings.verifyBtn
+                        )}
                     </button>
 
                     <button

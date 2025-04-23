@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import OrganisationDetails from "./components/OrganisationDetails";
 import UserDetails from "./components/UserDetails";
 import OtpVerification from "./components/OtpVerification";
@@ -21,7 +21,7 @@ export default function SignUp() {
   return (
     <div className="flex flex-col md:flex-row w-full h-full items-center justify-center">
 
-      <div className="w-1/2 flex">
+      <div className="w-1/2 flex px-auto">
 
         {(step === 1 || step === 2) && isLoading ? (
 
