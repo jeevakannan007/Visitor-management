@@ -1,10 +1,10 @@
 "use client";
 import strings from "../stringFiles/dashboard/sideMenu.json";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Visitor from "./components/Visitor-Components/Visitor";
 import { removeAllLocalStorageItem } from "../utils/helpers";
-import {  getToken, removeToken } from "../utils/CookiesManagement";
+import { removeToken } from "../utils/CookiesManagement";
 import { hasPagePermission } from "../RBAC-utilities/permission";
 import ConfirmSignOut from "./components/Visitor-Components/ModalComponents/ConfirmSignOut";
 
@@ -14,7 +14,6 @@ export default function Dashboard() {
   const router = useRouter();
   const [activeComponent, setActiveComponent] = useState("visitor");
   const [isSignOutBoxOpened, setIsSignOutBoxOpened] = useState<boolean>(false);  
-  const [isLoading, setIsLoading] = useState<boolean>(false);
 
   const renderComponent = () => {
     switch (activeComponent) {  
@@ -30,6 +29,8 @@ export default function Dashboard() {
     removeToken('auth-token');
     removeToken('csrftoken');
     router.replace("/");
+    router.refresh();
+    window.location.href = "/";
   }
 
   return <>

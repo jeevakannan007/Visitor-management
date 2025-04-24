@@ -39,7 +39,7 @@ apiClient.interceptors.response.use(
     
     const statusCode = response?.data?.status_code;
 
-    if (statusCode === 440) {
+    if (statusCode === 440 || statusCode === 401) {
       removeAllLocalStorageItem();
           removeToken('auth-token');
           removeToken('csrftoken');
@@ -49,7 +49,7 @@ apiClient.interceptors.response.use(
     return response
   },
   (error) => {
-    if (error.response?.data?.status_code === 440) {
+    if (error.response?.data?.status_code === 440 || error.response?.data?.status_code === 401) {
       toast.error("Session expired,Please login again");
      removeAllLocalStorageItem();
          removeToken('auth-token');

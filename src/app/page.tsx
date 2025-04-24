@@ -4,6 +4,7 @@ import Login from "./Login/page";
 import Dashboard from "../app/visitor/page"
 import { getCookie } from 'cookies-next'; 
 import MainSkeletonLoader from "../Loader/MainSkeletonLoader";
+import { useRouter } from "next/navigation";
 
 export const getToken = (token_name: string) => {
   const token = getCookie(token_name);
@@ -13,11 +14,17 @@ export const getToken = (token_name: string) => {
 export default function Home() {
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
+  const router = useRouter();
 
   useEffect(() => {
 
     const token = getToken("auth-token");
     console.log("TESTING4",token);
+    if(token) {
+      router.replace("/visitor");
+    }else {
+      router.replace("/");
+    }
     setIsAuthenticated(!!token);
     setIsLoading(false);
   }, []);
