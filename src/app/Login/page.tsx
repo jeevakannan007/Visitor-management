@@ -57,7 +57,11 @@ export default function Login() {
       setIsSubmitLoading(false);
     }
 
+  };
 
+
+  const handleClick = () => {
+    router.replace('/sign-up');
   };
 
   return (
@@ -177,8 +181,14 @@ export default function Login() {
         </form>
 
         <p className="text-center text-[16px] text-[#515F69] leading-[22px] my-4">{strings["don'tHaveAccount"]}
-          <Link href="/sign-up" className="text-[16px] underline text-[#285D76] leading-[22px] hover:text-[17px] cursor-pointer" > {strings.signUp}</Link>
-
+          {/* <Link href="/sign-up" className="text-[16px] underline text-[#285D76] leading-[22px] hover:text-[17px] cursor-pointer" > {strings.signUp}</Link>
+           */}
+    <span
+      onClick={handleClick}
+      className="text-[16px] underline text-[#285D76] leading-[22px] hover:text-[17px] cursor-pointer"
+    >
+      {strings?.signUp ?? 'Sign Up'}
+    </span>
         </p>
       </div>
     </div>
