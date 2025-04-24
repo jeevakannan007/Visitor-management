@@ -10,7 +10,7 @@ import ConfirmSignOut from "./components/Visitor-Components/ModalComponents/Conf
 
 
 
-export default function Dashboard() {
+export default function VisitorPage() {
   const router = useRouter();
   const [activeComponent, setActiveComponent] = useState("visitor");
   const [isSignOutBoxOpened, setIsSignOutBoxOpened] = useState<boolean>(false);  
