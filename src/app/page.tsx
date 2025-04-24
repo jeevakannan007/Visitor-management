@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import Login from "./Login/page";
 import { getCookie } from 'cookies-next'; 
 import MainSkeletonLoader from "../Loader/MainSkeletonLoader";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import VisitorPage from "../app/visitor/page";
 
 export const getToken = (token_name: string) => {
@@ -15,15 +15,19 @@ export default function Home() {
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const router = useRouter();
+  const pathName = usePathname();
 
   useEffect(() => {
-
+    console.log("PathNAme", pathName)
     const token = getToken("auth-token");
     console.log("TESTING4",token);
     if(token) {
       router.replace("/visitor");
-    }else {
+    }else if (pathName !== "/sign-up") {
       router.replace("/");
+    }
+    else {
+      router.replace("/sign-up");
     }
     setIsAuthenticated(!!token);
     setIsLoading(false);
