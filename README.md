@@ -36,6 +36,15 @@ The easiest way to deploy your Next.js app is to use the [Vercel Platform](https
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
 
 
+## 🚀 Version 1.0.1
+
+- [x] New Features 
++ Meta description.
++ Added checks for required fields in login page, i.e., user name and password.
++ Added scroll for sign up page.
++ Removed image for country flag and also removed unnecessary code.
++ Changed the validation for password.
+
 ## 🚀 Version 1.0.0
 
 - [x] New Features 
