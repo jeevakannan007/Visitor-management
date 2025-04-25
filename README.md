@@ -38,7 +38,7 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 
 ## 🚀 Version 1.0.1
 
-- [x] New Features 
+- [x] Bug Fixes
 + Meta description.
 + Added checks for required fields in login page, i.e., user name and password.
 + Added scroll for sign up page.
