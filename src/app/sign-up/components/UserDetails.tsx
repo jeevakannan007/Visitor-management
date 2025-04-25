@@ -177,7 +177,7 @@ export default function UserDetails({ onNext, onBack, setIsLoading }: UserDetail
 
     <div className="flex flex-col md:flex-row w-full h-full items-center justify-center ">
 
-      <div className="w-[100%] h-[100%] flex flex-col items-center justify-center pt-4 mx-auto">
+      <div className="w-[100%] h-[100%] flex flex-col items-center justify-center py-4 mx-auto overflow-y-auto">
 
         <div className="flex items-center justify-center w-[91%]">
 

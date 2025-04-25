@@ -80,7 +80,7 @@ export default function SignUp() {
         </div>)}
       </div>
 
-      <div className="w-[100%] md:w-1/2 h-[100%] flex flex-col items-center justify-center">
+      <div className="w-[100%] md:w-1/2 h-[100%] flex flex-col items-center justify-center overflow-y-auto">
         {step === 1 && (
           <OrganisationDetails onNext={handleNext} setIsLoading={setIsLoading} />
         )}

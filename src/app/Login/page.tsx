@@ -39,6 +39,16 @@ export default function Login() {
       toast.error(strings.allFields);
       return;
     }
+
+    if (!signInFormData.username_or_email) {
+      toast.error(strings.userName+strings.requiredFieldsMessage);
+      return;
+    }
+
+    if (!signInFormData.password) {
+      toast.error(strings.password+strings.requiredFieldsMessage);
+      return;
+    }
     setIsSubmitLoading(true);
     const response = await signin(signInFormData);
 
