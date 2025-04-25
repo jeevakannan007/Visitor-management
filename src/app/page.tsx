@@ -23,11 +23,8 @@ export default function Home() {
     console.log("TESTING4",token);
     if(token) {
       router.replace("/visitor");
-    }else if (pathName !== "/sign-up") {
+    }else {
       router.replace("/");
-    }
-    else {
-      router.replace("/sign-up");
     }
     setIsAuthenticated(!!token);
     setIsLoading(false);
