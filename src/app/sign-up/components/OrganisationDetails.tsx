@@ -129,7 +129,7 @@ export default function OrganisationDetails({
 
     <div className="flex flex-col md:flex-row w-full h-full items-center justify-center overflow-y-auto">
 
-      <div className="w-[100%]  h-[100%] flex flex-col items-center justify-center pt-4 mx-auto">
+      <div className="w-[100%]  h-[100%] flex flex-col items-center justify-center pt-12 lg:pt-4 mx-auto overflow-y-auto">
 
         <div className="flex items-center justify-center w-[91%]">
 
@@ -177,12 +177,12 @@ export default function OrganisationDetails({
           </div>
         </div>
 
-        <h2 className="text-[18px] lg:text-[26px] font-semibold leading-[54px] mt-4 lg:mt-10  text-center font-['Open_Sans']">
+        <h2 className="text-[18px] lg:text-[26px] font-semibold leading-[54px] mt-1 lg:mt-8  text-center font-['Open_Sans']">
           {strings.organisationDetails}
         </h2>
 
         <form
-          onSubmit={handleSubmit} className="w-[85%] lg:w-[80%]  px-2  py-4 xl:px-1 md:py-10 space-y-5" >
+          onSubmit={handleSubmit} className="w-[85%] lg:w-[80%]  px-2  py-[2px] xl:px-1 md:py-10 space-y-5" >
 
           <div>
             <label className={`block text-[14px] text-[#465058] h-[20px] font-medium`}>{strings.name}<span className="text-[14px] text-[#F24141]">*</span></label>
