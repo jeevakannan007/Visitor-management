@@ -390,3 +390,25 @@ td.rdp-range_end {
     opacity: 1;
   }
 }
+
+.sign-in{
+  background: #b5abab26;
+    width: 43%;
+    border-color: #fff;
+    color: #fff;
+    padding: 0.5rem;
+    border-radius: 2rem;
+}
+
+.sign-up{
+  background: #b5abab26;
+  width: 43%;
+  border-color: #fff;
+  color: #fff;
+  padding: 0.5rem;
+  border-radius: 2rem;
+  border: 1px solid #ffffff3d;
+}
+.btn-main{
+  width: 15%;
+}

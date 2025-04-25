@@ -43,7 +43,7 @@ apiClient.interceptors.response.use(
       removeAllLocalStorageItem();
           removeToken('auth-token');
           removeToken('csrftoken');
-      window.location.href = "/";
+      window.location.href = "/Login";
       toast.error(response?.data?.message);
     }
     return response
@@ -54,7 +54,7 @@ apiClient.interceptors.response.use(
      removeAllLocalStorageItem();
          removeToken('auth-token');
          removeToken('csrftoken');
-      window.location.href = "/";
+      window.location.href = "/Login";
     }
     return Promise.reject(error);
   }
