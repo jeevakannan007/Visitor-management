@@ -49,7 +49,7 @@ export default function validateForm(formData: FormData): ValidationResult {
         isValid = false;
     }
 
-    if (!((/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&#])[A-Za-z\d@$!%*?&#]{8,}$/).test(formData.password))) {
+    if (formData.password.length <= 3) {
         errors.password = strings.userPasswordMessage;
         isValid = false;
     }

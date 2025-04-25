@@ -127,7 +127,7 @@ export default function OrganisationDetails({
 
   return (
 
-    <div className="flex flex-col md:flex-row w-full h-full items-center justify-center ">
+    <div className="flex flex-col md:flex-row w-full h-full items-center justify-center overflow-y-auto">
 
       <div className="w-[100%]  h-[100%] flex flex-col items-center justify-center pt-4 mx-auto">
 
@@ -223,7 +223,6 @@ export default function OrganisationDetails({
                 isSearchable
                 formatOptionLabel={(e: any) => (
                   <div className="flex items-center gap-2">
-                    <Image src={e.flag} alt={e.label} width={20} height={15} className="rounded-sm" />
                     {e.label}
                   </div>
                 )}
