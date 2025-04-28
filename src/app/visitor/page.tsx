@@ -28,7 +28,7 @@ export default function VisitorPage() {
     removeAllLocalStorageItem();
     removeToken('auth-token');
     removeToken('csrftoken');
-    window.location.href = "/Login";
+    window.location.href = "/sign-in";
   }
 
   return <>

@@ -43,7 +43,7 @@ apiClient.interceptors.response.use(
       removeAllLocalStorageItem();
           removeToken('auth-token');
           removeToken('csrftoken');
-      window.location.href = "/Login";
+      window.location.href = "/sign-in";
       toast.error(response?.data?.message);
     }
     return response
@@ -52,9 +52,9 @@ apiClient.interceptors.response.use(
     if (error.response?.data?.status_code === 440 || error.response?.data?.status_code === 401) {
       toast.error("Session expired,Please login again");
      removeAllLocalStorageItem();
-         removeToken('auth-token');
-         removeToken('csrftoken');
-      window.location.href = "/Login";
+     removeToken('auth-token');
+     removeToken('csrftoken');
+     window.location.href = "/sign-in";
     }
     return Promise.reject(error);
   }

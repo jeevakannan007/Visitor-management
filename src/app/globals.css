@@ -410,5 +410,6 @@ td.rdp-range_end {
   border: 1px solid #ffffff3d;
 }
 .btn-main{
-  width: 15%;
+  width: 18%;
+  justify-content: end;
 }

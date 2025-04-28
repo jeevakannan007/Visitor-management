@@ -1,5 +1,5 @@
 "use client"
-import LandingPage from "./LandingPage/page";
+import LandingPage from "./landing-page/page";
 
 export default function Home() {
   return  <LandingPage /> ;

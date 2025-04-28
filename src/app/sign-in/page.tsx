@@ -2,7 +2,6 @@
 
 import strings from "../stringFiles/string-signin/login.json";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
 import { useState } from "react";
 import toast from "react-hot-toast";
 import { Eye, EyeOff } from "lucide-react";
@@ -20,10 +19,6 @@ export default function Login() {
 
   });
 
-  const [signInErrors, setSignInErrors] = useState({
-    username_or_email: "",
-    password: "",
-  });
 
   const [showPassword, setShowPassword] = useState(false);
 

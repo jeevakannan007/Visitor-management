@@ -331,7 +331,7 @@ export default function UserDetails({ onNext, onBack, setIsLoading }: UserDetail
         </Link>
 
         <p className="text-center text-[16px] text-[#515F69] leading-[22px] my-4">{strings.signInDescription}
-          <Link href="../Login" className="text-[16px] underline text-[#515F69] leading-[22px] hover:text-[17px] cursor-pointer" >{strings.signIn}</Link>
+          <Link href="../sign-in" className="text-[16px] underline text-[#515F69] leading-[22px] hover:text-[17px] cursor-pointer" >{strings.signIn}</Link>
         </p>
       </div>
     </div>
