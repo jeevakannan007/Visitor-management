@@ -44,6 +44,7 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 + Added scroll for sign up page.
 + Removed image for country flag and also removed unnecessary code.
 + Changed the validation for password.
++ Added landing page & modified routing accordingly 
 
 ## 🚀 Version 1.0.0
 
