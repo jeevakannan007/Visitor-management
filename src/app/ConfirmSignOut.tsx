@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import strings from '../../../../stringFiles/dashboard/visitor.json'
+import strings from './stringFiles/dashboard/visitor.json'
 
 interface Props {
     onClose: () => void;
