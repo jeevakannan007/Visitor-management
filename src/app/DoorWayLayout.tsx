@@ -1,31 +1,27 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import ConfirmSignOut from "./ConfirmSignOut";
 import strings from "./stringFiles/dashboard/sideMenu.json";
 import { removeAllLocalStorageItem } from "./utils/helpers";
 import { removeToken } from "./utils/CookiesManagement";
-import { hasPagePermission } from "./RBAC-utilities/permission";
 import { usePathname,useRouter } from "next/navigation";
 
 const DoorWayLayout = ({ children }: { children: React.ReactNode }) => {
   const [isSignOutBoxOpened, setIsSignOutBoxOpened] = useState(false);
+  const [activeComponent, setActiveComponent] = useState("");
   const router = useRouter();
   const pathname = usePathname();
 
-  const getActiveComponent = () => {
-    console.log("PATH NAME:", pathname)
-    if (pathname.startsWith("/employee")) return "employee";
-    if (pathname.startsWith("/visitor")) return "visitor";
-    if (pathname.startsWith("/dashboard")) return "dashboard";
-    return ""; 
-  };
-  
-  const activeComponent = getActiveComponent();
+  useEffect(() => {
+    if (pathname.startsWith("/employee")) setActiveComponent("employee");
+    else if (pathname.startsWith("/visitor")) setActiveComponent("visitor");
+    else if (pathname.startsWith("/dashboard")) setActiveComponent("dashboard");
+    else setActiveComponent("");
+  }, [pathname]);
 
   const handleNavigation = ( path: string) => {
     router.push(path);
-    console.log("Routing", path)
   };
 
   const handleSignOut = () => {
@@ -77,7 +73,6 @@ const DoorWayLayout = ({ children }: { children: React.ReactNode }) => {
                     ? "bg-[#FFFFFF1A] text-[#F4F6F7]"
                     : "text-[#7A8C96] hover:bg-[#FFFFFF08]"
                     }  `}
-                    // ${hasPagePermission("visitor") ? "cursor-pointer" : "pointer-events-none"}
               onClick={() => handleNavigation("/visitor")}
             >
               <div className="w-[18px] h-[18px]">
