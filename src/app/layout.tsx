@@ -17,13 +17,23 @@ const openSans = Open_Sans({
 
 export const metadata: Metadata = {
   title: "Doorway",
-  description: "Doorway is a smart visitor management app for security guards, designed to streamline check-ins, check-outs, and access control at gated premises.",
-  icons: {
-    icon: '/DoorWayLogo.svg',             
-    shortcut: '/DoorWayLogo.svg',
-    apple: '/DoorWayLogo.svg',
-  },  
+  description: "Doorway is a smart visitor management app...",
+  openGraph: {
+    title: "Doorway",
+    description: "Doorway is a smart visitor management app...",
+    siteName: "Doorway",
+    images: [
+      {
+        url: "./public/DoorwayWebsiteIcon.png", 
+        width: 1200,
+        height: 630,
+        alt: "Doorway App Preview",
+      },
+    ],
+    type: "website",
+  },
 };
+
 
 export const viewport: Viewport = {
   width: 'device-width',

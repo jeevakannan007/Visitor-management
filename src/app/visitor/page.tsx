@@ -1,10 +1,10 @@
-import DoorWayLayout from "../DoorWayLayout";
+import DoorwayLayout from "../DoorWayLayout";
 import Visitor from "./components/Visitor-Components/Visitor";
 
 export default function VisitorPage() {
   return (
-    <DoorWayLayout>
+    <DoorwayLayout>
       <Visitor />
-    </DoorWayLayout>
+    </DoorwayLayout>
   );
 }

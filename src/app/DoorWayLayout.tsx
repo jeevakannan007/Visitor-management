@@ -7,7 +7,7 @@ import { removeAllLocalStorageItem } from "./utils/helpers";
 import { removeToken } from "./utils/CookiesManagement";
 import { usePathname,useRouter } from "next/navigation";
 
-const DoorWayLayout = ({ children }: { children: React.ReactNode }) => {
+const DoorwayLayout = ({ children }: { children: React.ReactNode }) => {
   const [isSignOutBoxOpened, setIsSignOutBoxOpened] = useState(false);
   const [activeComponent, setActiveComponent] = useState("");
   const router = useRouter();
@@ -147,4 +147,4 @@ const DoorWayLayout = ({ children }: { children: React.ReactNode }) => {
   );
 };
 
-export default DoorWayLayout;
+export default DoorwayLayout;
