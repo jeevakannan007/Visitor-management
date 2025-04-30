@@ -143,3 +143,19 @@ export const getFeaturePermissionList = async () => {
     handleError(error);
   }
 }
+
+export const getEmployees = async (getEmployeeData: any) => {
+  try {
+     const response = await apiClient.get(ApiConstants.employees.getEmployeees, {
+      params: {
+        page: getEmployeeData.page,
+        per_page: getEmployeeData.per_page,
+        sort: getEmployeeData.sort_param ,
+        search: getEmployeeData.search ,
+      },
+    });
+    return response.data;
+  } catch (error: any) {
+    handleError(error);
+  }
+};
