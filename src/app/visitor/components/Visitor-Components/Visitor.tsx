@@ -1,10 +1,11 @@
+"use client"
 import React, { useState, useEffect, useRef } from 'react';
 import strings from '../../../stringFiles/dashboard/visitor.json';
 import Calendar from './ModalComponents/Calender';
 import { format } from "date-fns";
 import AddVisitorModal from './ModalComponents/AddVisitor';
 import TableHeader from './VisitorTableHeaders';
-import VisitorPagination from './VisitorPagination';
+import Pagination from './VisitorPagination';
 import VisitorRowComponent from './VisitorRowComponent';
 import OTPVerfication from './ModalComponents/OTPVerfication';
 import VisitorTableSkeletonLoader from '@/src/Loader/VisitorTableSkeletonLoader';
@@ -346,11 +347,12 @@ function Visitor() {
                                                 <rect x="0" y="0" rx="12" ry="12" width={100} height="24" />
                                             </ContentLoader>
                                         </div>
-                                        : <VisitorPagination
+                                        : <Pagination
                                             currentPage={currentPage}
                                             totalPages={totalPages}
-                                            totalVisitors={totalVisitors}
+                                            totalCount={totalVisitors}
                                             onPageChange={(page) => handlePageChange(page)}
+                                            pageComponent='visitor'
                                         />}
                                 </div>
                             </div>

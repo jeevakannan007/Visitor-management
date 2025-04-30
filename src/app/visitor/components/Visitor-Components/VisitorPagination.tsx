@@ -4,12 +4,18 @@ import ReactPaginate from "react-paginate";
 interface Props {
   currentPage: number;
   totalPages: number;
-  totalVisitors: number;
+  totalCount: number;
   onPageChange: (page: number) => void;
+  pageComponent: string;
 }
 
-const VisitorPagination: React.FC<Props> = ({ currentPage, totalPages, totalVisitors, onPageChange }) => {
+const Pagination: React.FC<Props> = ({ currentPage, totalPages, totalCount, onPageChange, pageComponent }) => {
 
+  const [currentComponent, setCurrentComponent]= useState<string>("Visitors");
+  useEffect(() => {
+    if(pageComponent === "visitor") setCurrentComponent("Visitors");
+    if(pageComponent === "employee") setCurrentComponent("Employees");
+  }, [])
   const [pageInfo, setPageInfo] = useState({
     offSet: 1,
     limit: 10,
@@ -18,12 +24,12 @@ const VisitorPagination: React.FC<Props> = ({ currentPage, totalPages, totalVisi
   useEffect(() => {
     const calculatePageInfo = () => {
       let offSet = ((currentPage - 1) * 10) + 1 ;
-      if(!totalVisitors) offSet = 0;
-      const limit = Math.min(totalVisitors, currentPage * 10);
+      if(!totalCount) offSet = 0;
+      const limit = Math.min(totalCount, currentPage * 10);
       setPageInfo({ offSet, limit });
     };
     calculatePageInfo();
-  }, [currentPage, totalVisitors]);
+  }, [currentPage, totalCount]);
 
   const handlePageChange = (selectedItem: { selected: number }) => {
     onPageChange(selectedItem.selected + 1);
@@ -32,7 +38,7 @@ const VisitorPagination: React.FC<Props> = ({ currentPage, totalPages, totalVisi
   return (
     <div className="flex justify-between items-center h-[59px] w-full border-t border-gray/80 px-6 py-5">
       <div className="h-[15px] flex-1 text-[12px] font-inter]">
-        <span>{`Showing ${pageInfo.offSet}-${pageInfo.limit} of ${totalVisitors} Visitors`}</span>
+        <span>{`Showing ${pageInfo.offSet}-${pageInfo.limit} of ${totalCount} ${currentComponent}`}</span>
       </div>
       <div className="flex justify-end items-center h-[20px] w-[144px]">
       <ReactPaginate
@@ -56,4 +62,4 @@ const VisitorPagination: React.FC<Props> = ({ currentPage, totalPages, totalVisi
   );
 };
 
-export default VisitorPagination;
+export default Pagination;
