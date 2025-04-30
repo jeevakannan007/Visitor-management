@@ -24,7 +24,7 @@ export const metadata: Metadata = {
     siteName: "Doorway",
     images: [
       {
-        url: "./public/DoorwayWebsiteIcon.png", 
+        url: "./public/DoorwayWebsiteLogo.png", 
         width: 1200,
         height: 630,
         alt: "Doorway App Preview",
