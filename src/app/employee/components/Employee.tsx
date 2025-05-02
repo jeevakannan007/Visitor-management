@@ -1,9 +1,7 @@
 "use client"
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import strings from '../../stringFiles/dashboard/employee.json';
 import TableHeader from '../../visitor/components/Visitor-Components/VisitorTableHeaders';
-import VisitorPagination from '../../visitor/components/Visitor-Components/VisitorPagination';
-import VisitorTableSkeletonLoader from '@/src/Loader/VisitorTableSkeletonLoader';
 import ContentLoader from 'react-content-loader';
 import { getFeaturePermissionList, getEmployees } from '@/src/app/utils/apiServices';
 import toast from 'react-hot-toast';
@@ -11,7 +9,9 @@ import { getLocalStorageItem, setLocalStorageItem } from '@/src/app/utils/helper
 import NavigationSkeletonLoader from '@/src/Loader/NavigationSkeletonLoader';
 import { hasPermission } from '@/src/app/RBAC-utilities/permission';
 import CommonModalComponent from '../../CommonModalComponent';
-
+import EmployeeTableSkeletonLoader from '@/src/Loader/EmployeeTableSkeletonLoader copy';
+import Pagination from '../../visitor/components/Visitor-Components/VisitorPagination';
+import debounce from 'lodash.debounce';
 
 type Role = {
     role_id: number;
@@ -50,39 +50,28 @@ function Employee() {
 
     const searchInputRef = useRef<HTMLInputElement>(null);
     const dropdownRef = useRef<HTMLDivElement>(null);
-    const buttonRef = useRef<HTMLTableCellElement>(null);
+    const buttonRefs = useRef<{ [key: string]: HTMLTableCellElement | null }>({});
 
-    const [showAddVisitor, setShowAddVisitor] = useState(false);
     const [employeeFormData, setEmployeeFormData] = useState<EmployeeFormData>();
-    const [employeesData, setEmployeesData] = useState<EmployeeData[]>([
-        {
-            employee_id: "1",
-            org_employee_id: "SSPL-557",
-            employee_name: "Gershon",
-            email_address: "satvik.gurram@synclovis.com",
-            employee_designation: "Professor",
-            role: "Super Admin",
-            username: "gershon",
-            employee_profile_image: ""
-        }
-    ]);
+    const [employeesData, setEmployeesData] = useState<EmployeeData[]>([]);
     const [currentPage, setCurrentPage] = useState(1);
     const [totalPages, setTotalPages] = useState(1);
     const [totalEmployees, setTotalEmployees] = useState(0);
-    const [sortKey, setSortKey] = useState("employee_id");
+    const [sortKey, setSortKey] = useState("Employee_ID");
     const [sortOrder, setSortOrder] = useState<"asc" | "desc">("asc");
-    const [overflow, setOverflow] = useState("overflow-hidden");
     const [isEmployeesLoading, setIsEmployeessLoading] = useState(false);
-    const [columnSortValue, setColumnSortValue] = useState<string>("-employee_id");
+    const [columnSortValue, setColumnSortValue] = useState<string>("org_employee_id");
     const [userFullName, SetUserFullName] = useState<string>("");
     const [hasPermissionForGet, setHasPermissionForGet] = useState<boolean>(true);
     const [isDropdownOpen, setIsDropdownOpen] = useState(false);
     const [position, setPosition] = useState({ top: 0, left: 0 });
     const [isEmployeeProfileBoxOpen, setIsEmployeeProfileBoxOpen] = useState<boolean>(false);
+    const [activeDropdownId, setActiveDropdownId] = useState<string | null>(null);
+
 
 
     const employeeColumnName: Record<string, string> = {
-        "Employee ID": "employee_id",
+        "Employee ID": "org_employee_id",
         "Employee Name": "employee_name",
         "Email Address": "email_address",
         "Designation": "employee_designation",
@@ -118,22 +107,22 @@ function Employee() {
         setTotalPages(Math.ceil(employeesData.length / 10));
     }, [currentPage]);
 
-    const fetchEmployees = async (sortColumn: string = "-employee_id", searchKey: string = "") => {
-    //     if (hasPermission("visitor.view")) {
-        setIsEmployeessLoading(true);
+    const fetchEmployees = async (sortColumn: string = "org_employee_id", searchKey: string = "") => {
+        if (hasPermission("employee.view")) {
+            setIsEmployeessLoading(true);
             const employee_per_page = 10;
             try {
                 const getEmployeeData = {
                     page: currentPage,
                     per_page: employee_per_page,
                     sort_param: sortColumn,
-                     search: searchKey ,
-                   
+                    search: searchKey,
+
                 }
                 const response = await getEmployees(getEmployeeData);
                 if (response.status_code === 200) {
-                    setEmployeesData(response.body.visitor_list || []);
-                    const currentTotalVisitors = response.body.total_visitors;
+                    setEmployeesData(response.body.employee_list || []);
+                    const currentTotalVisitors = response.body.total_employees;
                     setTotalEmployees(currentTotalVisitors);
                     setTotalPages(Math.ceil(currentTotalVisitors / employee_per_page));
                 }
@@ -143,22 +132,13 @@ function Employee() {
                 }
             } catch (error) {
                 toast.dismiss();
-                toast.error(strings.get_visitor_api_failed_message);
+                toast.error(strings.get_employee_api_failed_message);
             } finally {
                 setIsEmployeessLoading(false);
             }
-        // }
+        }
         setIsEmployeessLoading(false);
     };
-
-
-    useEffect(() => {
-        setOverflow("overflow-hidden");
-        const timer = setTimeout(() => {
-            setOverflow("overflow-y-auto");
-        }, 2000);
-        return () => clearTimeout(timer);
-    }, [currentPage]);
 
     const handleSort = (key: string) => {
         const order = sortKey === key && sortOrder === strings.asc_order ? "desc" : "asc";
@@ -173,67 +153,90 @@ function Employee() {
         searchInputRef.current?.focus();
     };
 
+    const debouncedFetch = useCallback(
+        debounce(async (searchKey: string) => {
+            if (hasPermission("employee.view")) {
+                toast.dismiss();
+                toast.loading(strings.get_employee_api_loading_toast_message, {
+                    duration: 1300,
+                    style: {
+                        background: "#3B82F6",
+                        color: "white",
+                        fontSize: "14px",
+                        padding: "6px",
+                    },
+                });
+                fetchEmployees(columnSortValue, searchKey);
+                setTimeout(() => {
+                    const input = searchInputRef.current;
+                    input?.focus();
+                }, 100);
+            }
+        }, 800),
+        []
+    );
 
 
     const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const searchKey = e.target.value;
-        fetchEmployees(columnSortValue, searchKey);
+        debouncedFetch(searchKey)
     };
-
-    const handleSaveVisitor = (data: any) => {
-
-        setEmployeeFormData(data);
-
-    }
 
     const handlePageChange = (page: number) => {
         setCurrentPage(page);
     }
 
-    const toggleMenu = () => {
+    const toggleMenu = (employeeId: string) => {
         if (isDropdownOpen) {
             setIsDropdownOpen(false);
         } else {
-            const buttonRect = buttonRef.current?.getBoundingClientRect();
+            const buttonRect = buttonRefs.current[employeeId]?.getBoundingClientRect();
             const windowHeight = window.innerHeight;
-
+    
             if (buttonRect) {
                 let menuHeight = 0;
                 let aboveHeight = 0;
-
-                menuHeight += 44;
-                aboveHeight -= 40;
-                menuHeight += 44;
-                aboveHeight -= 40;
-                const above = buttonRect.bottom + menuHeight + 100 > windowHeight;
+                if (hasPermission("employee.update")) {
+                    menuHeight += 44;
+                    aboveHeight -= 40;
+                }
+                if (hasPermission("employee.delete")) {
+                    menuHeight += 44;
+                    aboveHeight -= 40;
+                }
+                const above = buttonRect.bottom + menuHeight + 80 > windowHeight;
                 setPosition({
                     top: above ? aboveHeight : 40,
                     left: -140,
                 });
-
             }
+    
             setIsDropdownOpen(true);
         }
     };
-
+    
     useEffect(() => {
-        const handleDropDownClickOutside = (event: MouseEvent) => {
+        const handleClickOutside = (event: MouseEvent) => {
+            const activeDropdown = dropdownRef.current;
+            const activeButton = buttonRefs.current[activeDropdownId ?? ""];
+    
             if (
-                dropdownRef.current &&
-                !dropdownRef.current.contains(event.target as Node) &&
-                buttonRef.current &&
-                !buttonRef.current.contains(event.target as Node)
+                activeDropdown &&
+                !activeDropdown.contains(event.target as Node) &&
+                activeButton &&
+                !activeButton.contains(event.target as Node)
             ) {
                 setIsDropdownOpen(false);
+                setActiveDropdownId(null);
             }
         };
-
-        document.addEventListener("mousedown", handleDropDownClickOutside);
+    
+        document.addEventListener("mousedown", handleClickOutside);
         return () => {
-            document.removeEventListener("mousedown", handleDropDownClickOutside);
+            document.removeEventListener("mousedown", handleClickOutside);
         };
-    }, []);
-
+    }, [activeDropdownId]);
+      
     return hasPermissionForGet ? (<NavigationSkeletonLoader />) :
         (
             <div className="w-full bg-gray-100 h-full text-[#373D42] overflow-hidden">
@@ -270,19 +273,15 @@ function Employee() {
                         </div>
                         <div className='flex w-[227px] h-[40px] my-auto mr-4 justify-end'>
                             <button
-                                className={`w-[157px] h-[40px] primary-btn rounded-md flex items-center cursor-pointer ${!hasPermission("visitor.create") && 'hidden'}`}
-                                onClick={() => setShowAddVisitor(true)}>
+                                className={`w-[157px] h-[40px] primary-btn rounded-md flex items-center cursor-pointer ${!hasPermission("visitor.create") && 'hidden'}`}>
                                 <i className="flex items-center justify-center min-w-[14px] min-h-[14px]"><img src="/AddVisitorBtnIcon.svg" alt="icon" className="w-[14px] h-[14px] mr-[8px] ml-[12px]" /></i>
                                 <div className='font-medium'>{strings.add_employee_btn}</div>
                             </button>
-                            {/* {showAddVisitor && <AddVisitorModal
-                                onClose={() => setShowAddVisitor(false)}
-                                onSave={(data) => handleSaveVisitor(data)}
-                                set_visitor_image={(data) => setVisitor_Image(data)} />} */}
+
 
                         </div>
                     </div>
-                    {hasPermission("visitor.view") ?
+                    {hasPermission("employee.view") ?
                         (
                             <div className='w-full relative' style={{ height: "calc(100% - 79px)" }}>
                                 <div className={`container mx-auto overflow-y-auto`} style={{ height: "calc(100% - 59px)" }}>
@@ -302,7 +301,7 @@ function Employee() {
                                                 onSort={handleSort}
                                             />
                                             {isEmployeesLoading ? (
-                                                <VisitorTableSkeletonLoader />
+                                                <EmployeeTableSkeletonLoader />
                                             ) : (
                                                 <tbody className='overflow-auto'>
                                                     {employeesData.map((employee) => (
@@ -336,29 +335,39 @@ function Employee() {
 
                                                             <td
                                                                 className={`pl-2 pr-3  py-[0.73%] w-[52px] text-blue-500  relative cursor-pointer`}
-                                                                ref={buttonRef}
+                                                                ref={(el) => {
+                                                                    buttonRefs.current[employee.employee_id] = el;
+                                                                }}
                                                                 onClick={(e) => {
                                                                     e.stopPropagation();
-                                                                    toggleMenu();
-                                                                }}>
+                                                                    if (activeDropdownId === employee.employee_id) {
+                                                                        setActiveDropdownId(null);
+                                                                    } else {
+                                                                        toggleMenu(employee.employee_id);
+                                                                        setActiveDropdownId(employee.employee_id);
+                                                                    }
+                                                                }}
+                                                                
+                                                            >
                                                                 <img src="/optionsVisitorIcon.svg" className="w-8 h-8" />
 
-                                                                {isDropdownOpen && (
+                                                                {activeDropdownId === employee.employee_id && (
                                                                     <div
                                                                         ref={dropdownRef}
-                                                                        className={`absolute w-[174px] font-normal bg-white shadow-lg rounded-lg border border-gray-300 z-50 transition-all `}
+                                                                        className={`absolute w-[174px] font-normal bg-white shadow-lg rounded-lg border border-gray-300 z-10 transition-all ${!(hasPermission("employee.update") || hasPermission("employee.delete")) && 'hidden'}`}
                                                                         style={{ top: `${position.top}px`, left: `${position.left}px` }}
                                                                     >
-                                                                        <div className={`px-1 py-2`}>
-                                                                            <div className={`hover:bg-blue-100 text-blue-600 rounded-md  px-2 py-2 cursor-pointer `}>
+                                                                        <div className="px-1 py-2">
+                                                                            <div className={`hover:bg-blue-100 text-blue-600 rounded-md px-2 py-2 cursor-pointer ${!hasPermission("employee.update") && 'hidden'}`}>
                                                                                 {strings.modify_option}
                                                                             </div>
-                                                                            <div className={`hover:bg-red-100 text-red-600 px-2 py-2 rounded-md cursor-pointer `}>
+                                                                            <div className={`hover:bg-red-100 text-red-600 px-2 py-2 rounded-md cursor-pointer ${!hasPermission("employee.delete") && 'hidden'}`}>
                                                                                 {strings.delete_options}
                                                                             </div>
                                                                         </div>
                                                                     </div>
                                                                 )}
+
                                                                 {isEmployeeProfileBoxOpen && (
                                                                     <CommonModalComponent>
                                                                         {(isClickedOutOfModal) => (
@@ -469,7 +478,7 @@ function Employee() {
                                                 <rect x="0" y="0" rx="12" ry="12" width={100} height="24" />
                                             </ContentLoader>
                                         </div>
-                                        : <VisitorPagination
+                                        : <Pagination
                                             currentPage={currentPage}
                                             totalPages={totalPages}
                                             totalCount={totalEmployees}
@@ -480,7 +489,7 @@ function Employee() {
                             </div>
                         ) : (
                             <div className='flex h-full w-full justify-center items-center'>
-                                {strings.get_visitor_permission_false}
+                                {strings.get_employee_permission_false}
                             </div>
 
                         )}
