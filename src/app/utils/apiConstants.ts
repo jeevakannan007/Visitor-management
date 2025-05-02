@@ -20,6 +20,6 @@ export const ApiConstants = {
         getPermissionList: `${Config.baseUrl}visitors/web/permission`
     },
     employees: {
-        getEmployeees: `${Config.baseUrl}visitors/web/get/employee`,
+        getEmployeees: `${Config.baseUrl}employees/web/get/employees`,
     }
 };

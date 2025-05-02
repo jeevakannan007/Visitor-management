@@ -19,7 +19,7 @@ function CommonModalComponent({ children }: CommonModalComponentProps) {
 
     return (
         <div
-            className="fixed inset-0 bg-black/50 flex justify-center items-center z-20 pl-[272px] box-border"
+            className="fixed inset-0 bg-[rgba(0,0,0,0.1)] flex justify-center items-center z-20 pl-[272px] box-border"
             onClick={handleProfileOutModal}
         >
             {children(isClickedOutOfModal)}
