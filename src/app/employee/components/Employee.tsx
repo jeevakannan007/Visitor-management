@@ -12,6 +12,7 @@ import CommonModalComponent from '../../CommonModalComponent';
 import EmployeeTableSkeletonLoader from '@/src/Loader/EmployeeTableSkeletonLoader copy';
 import Pagination from '../../visitor/components/Visitor-Components/VisitorPagination';
 import debounce from 'lodash.debounce';
+import AddEmployeeModal from './AddEmployee';
 
 type Role = {
     role_id: number;
@@ -68,9 +69,8 @@ function Employee() {
     const [position, setPosition] = useState({ top: 0, left: 0 });
     const [isEmployeeProfileBoxOpen, setIsEmployeeProfileBoxOpen] = useState<boolean>(false);
     const [activeDropdownId, setActiveDropdownId] = useState<string | null>(null);
-
-
-
+    const [showAddEmployee, setShowAddEmployee] = useState(false);
+    
     const employeeColumnName: Record<string, string> = {
         "Employee ID": "org_employee_id",
         "Employee Name": "employee_name",
@@ -123,9 +123,9 @@ function Employee() {
                 const response = await getEmployees(getEmployeeData);
                 if (response.status_code === 200) {
                     setEmployeesData(response.body.employee_list || []);
-                    const currentTotalVisitors = response.body.total_employees;
-                    setTotalEmployees(currentTotalVisitors);
-                    setTotalPages(Math.ceil(currentTotalVisitors / employee_per_page));
+                    const currentTotalEmployees = response.body.total_employees;
+                    setTotalEmployees(currentTotalEmployees);
+                    setTotalPages(Math.ceil(currentTotalEmployees / employee_per_page));
                 }
                 else {
                     toast.dismiss();
@@ -258,7 +258,7 @@ function Employee() {
                 </div>
                 <div className="mx-auto w-full h-[87%] rounded-md bg-white border border-[#A6B4BA] flex flex-col overflow-hidden">
                     <div className='h-[79px] w-full bg-white flex flex-row justify-between'>
-                        <div className={`flex items-center h-full flex-1 my-auto ml-6 ${!hasPermission("visitor.view") && 'invisible'}`}>
+                        <div className={`flex items-center h-full flex-1 my-auto ml-6 ${!hasPermission("employee.view") && 'invisible'}`}>
                             <i className="flex items-center justify-center min-w-[24px] min-h-[24px] mr-3" onClick={handleSearchIconClick}><img src="/searchIcon.svg" alt="icon" className="w-[18px] h-[18px]" /></i>
                             <div className='text-[14px] text-gray/20 flex-1'>
                                 <input
@@ -272,13 +272,17 @@ function Employee() {
                                 </input>
                             </div>
                         </div>
-                        <div className='flex w-[227px] h-[40px] my-auto mr-4 justify-end'>
+                        <div className='flex w-[157px] h-[40px] my-auto mr-4 justify-end'>
                             <button
-                                className={`w-[157px] h-[40px] primary-btn rounded-md flex items-center cursor-pointer ${!hasPermission("visitor.create") && 'hidden'}`}>
+                                className={`w-[157px] h-[40px] primary-btn rounded-md flex items-center cursor-pointer ${!hasPermission("employee.create") && 'hidden'}`}
+                                onClick={() => setShowAddEmployee(true)}>
                                 <i className="flex items-center justify-center min-w-[14px] min-h-[14px]"><img src="/AddVisitorBtnIcon.svg" alt="icon" className="w-[14px] h-[14px] mr-[8px] ml-[12px]" /></i>
                                 <div className='font-medium'>{strings.add_employee_btn}</div>
                             </button>
-
+                            {showAddEmployee && <AddEmployeeModal
+                                onClose={() => setShowAddEmployee(false)}
+                                onSave={(data) => {console.log(data)}}
+                               />}
 
                         </div>
                     </div>
@@ -328,11 +332,11 @@ function Employee() {
                                                             </td>
 
                                                             <td
-                                                                className="px-3  py-[0.73%] w-auto truncate whitespace-nowrap overflow-hidden"
+                                                                className="px-3  py-[0.73%] min-w-[80px] max-w-[180px] truncate whitespace-nowrap overflow-hidden"
                                                             >{employee.email_address}</td>
 
-                                                            <td className="px-3  py-[0.73%] w-auto whitespace-nowrap" >{employee.employee_designation}</td>
-                                                            <td className="px-3  py-[0.73%] w-auto whitespace-nowrap">{employee.role}</td>
+                                                            <td className="px-3  py-[0.73%] min-w-[70px] max-w-[180px] whitespace-nowrap" >{employee.employee_designation}</td>
+                                                            <td className="px-3  py-[0.73%] min-w-[100px] max-w-[180px] whitespace-nowrap">{employee.role}</td>
 
                                                             <td
                                                                 className={`pl-2 pr-3  py-[0.73%] w-[52px] text-blue-500  relative cursor-pointer`}

@@ -1,78 +1,72 @@
 import strings from '../../stringFiles/string-utils/validation.json'
 
+type Role = {
+    role_id: number;
+    role: string;
+};
 
-type Host = {
-    employee_id: number;
-    full_name: string;
-  };
+type Designation = {
+    designation_id: number;
+    designation: string;
+};
 
-type Purpose = {
-    purpose_id: number;
-    purpose: string;
-  };
-
-
-interface VisitorData {
-    mobileNumber: string,
-    name: string,
-    purpose: Purpose,
-    host: Host,
-    noOfVisitors: string,
-    aadharNumber: string,
-    email: string,
-    visitorImage: File | null
+interface EmployeeFormData {
+    employee_first_name: string,
+    employee_last_name: string,
+    employee_email_id: string,
+    designation: Designation;
+    role: Role;
+    employee_profile_image: File | null;
 }
 
 interface ValidationResult {
     errors: {
-        mobileNumber?: string,
-        name?: string,
-        purpose?: string,
-        host?: string,
-        noOfVisitors?: string,
-        aadharNumber?: string,
-        email?: string,
-        visitorImage?: File
+        employee_first_name?: string,
+        employee_last_name?: string,
+        employee_email_id?: string,
+        designation?: string,
+        role?: string,
+        employee_profile_image?: File
     };
     isValid: boolean;
   }
 
-export default function validateForm(visitorFormData :VisitorData): ValidationResult {
+export default function validateForm(employeeFormData :EmployeeFormData): ValidationResult {
     let errors: ValidationResult["errors"] = {};
     let isValid = true;
+
+    console.log("Employee Validation Data:::", employeeFormData, " (!/^[A-Za-z ]$/.test(employeeFormData.employee_first_name))::", (!/^[A-Za-z ]+$/.test(employeeFormData.employee_first_name)))
     
-    if (!visitorFormData.mobileNumber) {
+    if (!employeeFormData.employee_first_name) {
         isValid = false;
-    } else if (visitorFormData.mobileNumber.length > 100) {
-        errors.mobileNumber = strings.mobileNumberErrorMessage;
-        isValid = false;
-    } else if (!/^(\+91[-\s]?)?[6-9]\d{9}$/.test(visitorFormData.mobileNumber)) {
-        errors.mobileNumber = strings.mobileNumberErrorMessage;
+    } else if (!/^[A-Za-z ]+$/.test(employeeFormData.employee_first_name)) {
+        errors.employee_first_name = strings.userFirstNameMessage;
         isValid = false;
     }
 
-    if (!visitorFormData.name) {
-        isValid = false;
-    } else if (!/^[A-Za-z ]+$/.test(visitorFormData.name)) {
-        errors.name = strings.visitorNameErrorMessage;
+    if (employeeFormData.employee_last_name && (!/^[A-Za-z ]+$/.test(employeeFormData.employee_last_name))) {
+        errors.employee_last_name = strings.userLastNameMessage;
         isValid = false;
     }
 
-    const num = Number(visitorFormData.noOfVisitors);
-    if (!visitorFormData.noOfVisitors) {
+    if (!employeeFormData.employee_email_id) {
         isValid = false;
-    } else if (num <= 0 || !/^[0-9]+$/.test(visitorFormData.noOfVisitors)) {
-        errors.noOfVisitors = strings.no_of_visitor_error_message;
-        isValid = false;
-    }
-
-    if (visitorFormData.aadharNumber && !/^[2-9]\d{3}\s?\d{4}\s?\d{4}$/.test(visitorFormData.aadharNumber)) {
-        errors.aadharNumber = strings.aadhar_number_error_message;
+    } else if (!/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(employeeFormData.employee_email_id)) {
+        errors.employee_email_id = strings.userEmailMessage;
         isValid = false;
     }
 
-    if (visitorFormData.email && !/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(visitorFormData.email)) {
-        errors.email = strings.email_error_message;
+    if (!employeeFormData.designation) {
+        isValid = false;
+    } else if (employeeFormData.designation.designation_id < 1) {
+        errors.designation = strings.designation_invalid_message;
+        isValid = false;
+    }
+
+    if (!employeeFormData.role) {
+        isValid = false;
+    } else if (employeeFormData.role.role_id < 1) {
+        errors.role = strings.role_invalid_message;
         isValid = false;
     }
 
