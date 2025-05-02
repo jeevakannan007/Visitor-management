@@ -24,7 +24,8 @@ type Designation = {
 };
 
 interface EmployeeFormData {
-    employee_name: string,
+    employee_first_name: string,
+    employee_last_name: string,
     employee_email_id: string,
     designation: Designation;
     role: Role;
