@@ -13,25 +13,6 @@ import EmployeeTableSkeletonLoader from '@/src/Loader/EmployeeTableSkeletonLoade
 import Pagination from '../../visitor/components/Visitor-Components/VisitorPagination';
 import debounce from 'lodash.debounce';
 
-type Role = {
-    role_id: number;
-    role: string;
-};
-
-type Designation = {
-    designation_id: number;
-    designation: string;
-};
-
-interface EmployeeFormData {
-    employee_first_name: string,
-    employee_last_name: string,
-    employee_email_id: string,
-    designation: Designation;
-    role: Role;
-    employee_profile_image: File | null;
-}
-
 interface EmployeeData {
     employee_id: string,
     org_employee_id: string,
@@ -53,23 +34,20 @@ function Employee() {
     const dropdownRef = useRef<HTMLDivElement>(null);
     const buttonRefs = useRef<{ [key: string]: HTMLTableCellElement | null }>({});
 
-    const [employeeFormData, setEmployeeFormData] = useState<EmployeeFormData>();
     const [employeesData, setEmployeesData] = useState<EmployeeData[]>([]);
     const [currentPage, setCurrentPage] = useState(1);
     const [totalPages, setTotalPages] = useState(1);
     const [totalEmployees, setTotalEmployees] = useState(0);
-    const [sortKey, setSortKey] = useState("Employee_ID");
+    const [sortKey, setSortKey] = useState("Employee ID");
     const [sortOrder, setSortOrder] = useState<"asc" | "desc">("asc");
     const [isEmployeesLoading, setIsEmployeessLoading] = useState(false);
     const [columnSortValue, setColumnSortValue] = useState<string>("org_employee_id");
     const [userFullName, SetUserFullName] = useState<string>("");
-    const [hasPermissionForGet, setHasPermissionForGet] = useState<boolean>(true);
+    const [isEmployeePageLoading, setIsEmployeePageLoading] = useState<boolean>(true);
     const [isDropdownOpen, setIsDropdownOpen] = useState(false);
     const [position, setPosition] = useState({ top: 0, left: 0 });
     const [isEmployeeProfileBoxOpen, setIsEmployeeProfileBoxOpen] = useState<boolean>(false);
     const [activeDropdownId, setActiveDropdownId] = useState<string | null>(null);
-
-
 
     const employeeColumnName: Record<string, string> = {
         "Employee ID": "org_employee_id",
@@ -80,7 +58,7 @@ function Employee() {
     }
 
     useEffect(() => {
-        setHasPermissionForGet(false);
+        setIsEmployeePageLoading(false);
     }, [])
 
     useEffect(() => {
@@ -109,7 +87,7 @@ function Employee() {
     }, [currentPage]);
 
     const fetchEmployees = async (sortColumn: string = "org_employee_id", searchKey: string = "") => {
-        if (hasPermission("employee.view")) {
+        if (hasPermission(strings.employee_view)) {
             setIsEmployeessLoading(true);
             const employee_per_page = 10;
             try {
@@ -123,9 +101,9 @@ function Employee() {
                 const response = await getEmployees(getEmployeeData);
                 if (response.status_code === 200) {
                     setEmployeesData(response.body.employee_list || []);
-                    const currentTotalVisitors = response.body.total_employees;
-                    setTotalEmployees(currentTotalVisitors);
-                    setTotalPages(Math.ceil(currentTotalVisitors / employee_per_page));
+                    const currentTotalEmployees = response.body.total_employees;
+                    setTotalEmployees(currentTotalEmployees);
+                    setTotalPages(Math.ceil(currentTotalEmployees / employee_per_page));
                 }
                 else {
                     toast.dismiss();
@@ -156,7 +134,7 @@ function Employee() {
 
     const debouncedFetch = useCallback(
         debounce(async (searchKey: string) => {
-            if (hasPermission("employee.view")) {
+            if (hasPermission(strings.employee_view)) {
                 toast.dismiss();
                 toast.loading(strings.get_employee_api_loading_toast_message, {
                     duration: 1300,
@@ -177,7 +155,6 @@ function Employee() {
         []
     );
 
-
     const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const searchKey = e.target.value;
         debouncedFetch(searchKey)
@@ -197,11 +174,11 @@ function Employee() {
             if (buttonRect) {
                 let menuHeight = 0;
                 let aboveHeight = 0;
-                if (hasPermission("employee.update")) {
+                if (hasPermission(strings.employee_update)) {
                     menuHeight += 44;
                     aboveHeight -= 40;
                 }
-                if (hasPermission("employee.delete")) {
+                if (hasPermission(strings.employee_delete)) {
                     menuHeight += 44;
                     aboveHeight -= 40;
                 }
@@ -216,21 +193,22 @@ function Employee() {
         }
     };
     
+    const handleClickOutside = (event: MouseEvent) => {
+        const activeDropdown = dropdownRef.current;
+        const activeButton = buttonRefs.current[activeDropdownId ?? ""];
+
+        if (
+            activeDropdown &&
+            !activeDropdown.contains(event.target as Node) &&
+            activeButton &&
+            !activeButton.contains(event.target as Node)
+        ) {
+            setIsDropdownOpen(false);
+            setActiveDropdownId(null);
+        }
+    };
+
     useEffect(() => {
-        const handleClickOutside = (event: MouseEvent) => {
-            const activeDropdown = dropdownRef.current;
-            const activeButton = buttonRefs.current[activeDropdownId ?? ""];
-    
-            if (
-                activeDropdown &&
-                !activeDropdown.contains(event.target as Node) &&
-                activeButton &&
-                !activeButton.contains(event.target as Node)
-            ) {
-                setIsDropdownOpen(false);
-                setActiveDropdownId(null);
-            }
-        };
     
         document.addEventListener("mousedown", handleClickOutside);
         return () => {
@@ -238,7 +216,7 @@ function Employee() {
         };
     }, [activeDropdownId]);
       
-    return hasPermissionForGet ? (<NavigationSkeletonLoader />) :
+    return isEmployeePageLoading ? (<NavigationSkeletonLoader />) :
         (
             <div className="w-full bg-gray-100 h-full text-[#373D42] overflow-hidden">
                 <div className='w-full h-[72px] flex flex-row justify-between items-center'>
@@ -258,7 +236,7 @@ function Employee() {
                 </div>
                 <div className="mx-auto w-full h-[87%] rounded-md bg-white border border-[#A6B4BA] flex flex-col overflow-hidden">
                     <div className='h-[79px] w-full bg-white flex flex-row justify-between'>
-                        <div className={`flex items-center h-full flex-1 my-auto ml-6 ${!hasPermission("visitor.view") && 'invisible'}`}>
+                        <div className={`flex items-center h-full flex-1 my-auto ml-6 ${!hasPermission(strings.employee_view) && 'invisible'}`}>
                             <i className="flex items-center justify-center min-w-[24px] min-h-[24px] mr-3" onClick={handleSearchIconClick}><img src="/searchIcon.svg" alt="icon" className="w-[18px] h-[18px]" /></i>
                             <div className='text-[14px] text-gray/20 flex-1'>
                                 <input
@@ -274,15 +252,14 @@ function Employee() {
                         </div>
                         <div className='flex w-[227px] h-[40px] my-auto mr-4 justify-end'>
                             <button
-                                className={`w-[157px] h-[40px] primary-btn rounded-md flex items-center cursor-pointer ${!hasPermission("visitor.create") && 'hidden'}`}>
+                                className={`w-[157px] h-[40px] primary-btn rounded-md flex items-center cursor-pointer ${!hasPermission(strings.employee_create) && 'hidden'}`}>
                                 <i className="flex items-center justify-center min-w-[14px] min-h-[14px]"><img src="/AddVisitorBtnIcon.svg" alt="icon" className="w-[14px] h-[14px] mr-[8px] ml-[12px]" /></i>
                                 <div className='font-medium'>{strings.add_employee_btn}</div>
                             </button>
 
-
                         </div>
                     </div>
-                    {hasPermission("employee.view") ?
+                    {hasPermission(strings.employee_view) ?
                         (
                             <div className='w-full relative' style={{ height: "calc(100% - 79px)" }}>
                                 <div className={`container mx-auto overflow-y-auto`} style={{ height: "calc(100% - 59px)" }}>
@@ -402,7 +379,7 @@ function Employee() {
                                                                                             </div>
 
 
-                                                                                            <div className="flex items-center">
+                                                                                            <div className="flex items-center hidden">
                                                                                                 <img src="editIcon.svg" />
                                                                                             </div>
                                                                                         </div>

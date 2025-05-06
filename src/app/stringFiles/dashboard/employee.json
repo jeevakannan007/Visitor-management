@@ -17,5 +17,9 @@
     "get_employee_permission_false": "Access to the employee list is restricted. Kindly contact the Super Administrator to request authorization.",
     "employee_details": "Employee Details",
     "no_employee": "No results found for employees.",
-    "get_employee_api_failed_message": "Error in fetching the employees"
+    "get_employee_api_failed_message": "Error in fetching the employees",
+    "employee_view": "employee.view",
+    "employee_create": "employee.create",
+    "employee_update": "employee.update",
+    "employee_delete": "employee.delete"
 }

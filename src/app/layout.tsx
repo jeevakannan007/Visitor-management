@@ -17,10 +17,10 @@ const openSans = Open_Sans({
 
 export const metadata: Metadata = {
   title: "Doorway",
-  description: "Doorway is a smart visitor management app...",
+  description: "Doorway is a smart visitor management app for security guards, designed to streamline check-ins, check-outs, and access control at gated premises",
   openGraph: {
     title: "Doorway",
-    description: "Doorway is a smart visitor management app...",
+    description: "Doorway is a smart visitor management app for security guards, designed to streamline check-ins, check-outs, and access control at gated premises",
     siteName: "Doorway",
     images: [
       {
