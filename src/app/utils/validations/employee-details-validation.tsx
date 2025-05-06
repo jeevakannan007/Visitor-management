@@ -34,8 +34,6 @@ interface ValidationResult {
 export default function validateForm(employeeFormData :EmployeeFormData): ValidationResult {
     let errors: ValidationResult["errors"] = {};
     let isValid = true;
-
-    console.log("Employee Validation Data:::", employeeFormData, " (!/^[A-Za-z ]$/.test(employeeFormData.employee_first_name))::", (!/^[A-Za-z ]+$/.test(employeeFormData.employee_first_name)))
     
     if (!employeeFormData.employee_first_name) {
         isValid = false;

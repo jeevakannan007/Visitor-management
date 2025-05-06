@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import strings from "../../stringFiles/dashboard/employee.json";
 import toast from "react-hot-toast";
-import { fetchRoles, fetchDesignations, addDesignation} from '@/src/app/utils/apiServices';
+import { fetchRoles, fetchDesignations, addDesignation } from '@/src/app/utils/apiServices';
 
 type Role = {
     role_id: number;
@@ -23,7 +23,7 @@ interface EmployeeFormData {
 }
 
 interface EmployeeFormProps {
-    employeeFormData:EmployeeFormData;
+    employeeFormData: EmployeeFormData;
     onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => void;
     onSubmit: (data: any) => void;
     onCancel: () => void;
@@ -41,8 +41,10 @@ const EmployeeForm: React.FC<EmployeeFormProps> = ({
 }) => {
 
     const designationInputRef = useRef<HTMLInputElement | null>(null);
-    const roleInputRef = useRef<HTMLInputElement | null>(null);
     const designationDropDownRef = useRef<HTMLDivElement>(null);
+    const roleDropdownRef = useRef<HTMLDivElement>(null);
+    const roleInputRef = useRef<HTMLInputElement | null>(null);
+
 
     const [isDesignationOther, setIsDesignationOther] = useState<boolean>(false);
     const [roleOptions, setRoleOptions] = useState<Role[]>([]);
@@ -56,8 +58,10 @@ const EmployeeForm: React.FC<EmployeeFormProps> = ({
     const [isDesignationLoading, setIsDesignationLoading] = useState<boolean>(false);
     const [customDesignation, setCustomDesignation] = useState(strings.other_value);
     const [errorsInFetchAPIs, setErrorsInFetchAPIs] = useState<string[]>([]);
-   
 
+    useEffect(() => {
+        console.log("isRoleDropDownOpen ::", isRoleDropDownOpen);
+    }, [isRoleDropDownOpen])
 
     useEffect(() => {
         loadRoles();
@@ -95,7 +99,7 @@ const EmployeeForm: React.FC<EmployeeFormProps> = ({
 
     if (errorsInFetchAPIs.length > 0) {
         toast.dismiss();
-        if (errorsInFetchAPIs.length === 1)    toast.error(strings.error_fetch_message + errorsInFetchAPIs.join(""));
+        if (errorsInFetchAPIs.length === 1) toast.error(strings.error_fetch_message + errorsInFetchAPIs.join(""));
         toast.error(strings.error_fetch_message + errorsInFetchAPIs.join(", "));
     }
 
@@ -106,23 +110,28 @@ const EmployeeForm: React.FC<EmployeeFormProps> = ({
     }, [isDesignationOther]);
 
     useEffect(() => {
-        if (isRoleDropDownOpen && roleInputRef.current) {
+        if (isRoleDropDownOpen === true && roleInputRef.current) {
             roleInputRef.current.focus();
         }
     }, [isRoleDropDownOpen]);
 
     useEffect(() => {
         const handleClickOutside = (e: MouseEvent) => {
-            setIsRoleDropDownOpen(false);
+            if (roleDropdownRef.current && !roleDropdownRef.current.contains(e.target as Node)) {
+                console.log("Outside click");
+                setIsRoleDropDownOpen(false);
+            }
         };
 
         if (isRoleDropDownOpen) {
             window.addEventListener("click", handleClickOutside);
         }
+
         return () => {
             window.removeEventListener("click", handleClickOutside);
         };
     }, [isRoleDropDownOpen]);
+
 
     useEffect(() => {
         const handleClickOutside = (event: MouseEvent) => {
@@ -144,33 +153,33 @@ const EmployeeForm: React.FC<EmployeeFormProps> = ({
     const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const value = e.target.value;
         setSearchRoleValue(value);
-        
-        if(value.trim() === "") {
+
+        if (value.trim() === "") {
             setFilteredRoleOption(roleOptions);
         }
         else {
-            const filtered =  roleOptions.filter((role) =>
-            role.role.toLowerCase().includes(value.toLowerCase()));
+            const filtered = roleOptions.filter((role) =>
+                role.role.toLowerCase().includes(value.toLowerCase()));
 
             setFilteredRoleOption(filtered);
-        }       
+        }
     };
 
     const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
-      
+
         if (!file) return;
-      
+
         const validImageTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/bmp', 'image/webp', 'image/svg+xml'];
-      
+
         if (!validImageTypes.includes(file.type)) {
-          toast.dismiss(); 
-          toast.error(strings.employee_profile_image_error_message);
-          return;
+            toast.dismiss();
+            toast.error(strings.employee_profile_image_error_message);
+            return;
         }
-            onChange(e);
-      };
-      
+        onChange(e);
+    };
+
     const createSyntheticEvent = (name: string, value: string) =>
         ({ target: { name, value } } as React.ChangeEvent<HTMLInputElement>);
 
@@ -213,13 +222,6 @@ const EmployeeForm: React.FC<EmployeeFormProps> = ({
         }
     };
 
-
-    const handleOutOfRoleSelect = (e: React.MouseEvent<HTMLDivElement, MouseEvent>) => {
-        if (e.target === e.currentTarget) {
-            setIsRoleDropDownOpen(false);
-        }
-    };
-
     return (
         <div className="pt-8">
             <h2 className="text-[22px] font-semibold mb-2 px-6">
@@ -231,37 +233,37 @@ const EmployeeForm: React.FC<EmployeeFormProps> = ({
                 <div>
                     <label className='block mb-[4px]'>{strings.employee_first_name_label}<span className="required-Color">*</span></label>
                     <input
-                                name={strings.employee_first_name_field_name}
-                                value={employeeFormData.employee_first_name}
-                                autoComplete="off"
-                                onChange={onChange}
-                                placeholder={strings.first_name_field_place_holder}
-                                className="border p-2 rounded w-[100%] h-[40px] primary-border"
-                            />
+                        name={strings.employee_first_name_field_name}
+                        value={employeeFormData.employee_first_name}
+                        autoComplete="off"
+                        onChange={onChange}
+                        placeholder={strings.first_name_field_place_holder}
+                        className="border p-2 rounded w-[100%] h-[40px] primary-border"
+                    />
                 </div>
 
                 <div>
                     <label className={`block mb-[4px]`}>{strings.employee_last_name_label}</label>
                     <input
-                                name={strings.employee_last_name_field_name}
-                                value={employeeFormData.employee_last_name}
-                                autoComplete="off"
-                                onChange={onChange}
-                                placeholder={strings.last_name_field_place_holder}
-                                className="border p-2 rounded w-[100%] h-[40px] primary-border"
-                            />
+                        name={strings.employee_last_name_field_name}
+                        value={employeeFormData.employee_last_name}
+                        autoComplete="off"
+                        onChange={onChange}
+                        placeholder={strings.last_name_field_place_holder}
+                        className="border p-2 rounded w-[100%] h-[40px] primary-border"
+                    />
                 </div>
 
                 <div>
                     <label className={`block mb-[4px]`}>{strings.employee_email_id_label}<span className="required-Color">*</span></label>
                     <input
-                                name={strings.employee_email_id_field_name}
-                                value={employeeFormData.employee_email_id}
-                                autoComplete="off"
-                                onChange={onChange}
-                                placeholder={strings.email_id_field_place_holder}
-                                className="border p-2 rounded w-[100%] h-[40px] primary-border"
-                            />
+                        name={strings.employee_email_id_field_name}
+                        value={employeeFormData.employee_email_id}
+                        autoComplete="off"
+                        onChange={onChange}
+                        placeholder={strings.email_id_field_place_holder}
+                        className="border p-2 rounded w-[100%] h-[40px] primary-border"
+                    />
                 </div>
 
                 <div>
@@ -340,7 +342,7 @@ const EmployeeForm: React.FC<EmployeeFormProps> = ({
                                 </div>
 
                                 {isDesignationDropDownOpen && (
-                                    <ul className="absolute z-20 w-full border border-gray-300 rounded bg-white max-h-[150px] overflow-y-auto shadow-md">
+                                    <ul className="absolute z-20 w-full border border-gray-300 rounded bg-white max-h-[110px] overflow-y-auto shadow-md">
                                         {designationOptions.map((designation) => (
                                             <li
                                                 key={designation.designation_id}
@@ -400,13 +402,14 @@ const EmployeeForm: React.FC<EmployeeFormProps> = ({
 
                         </div>
                     ) : (
-                        <div className="relative w-full" onClick={handleOutOfRoleSelect}>
+                        <div className="relative w-full" ref={roleDropdownRef} >
                             <div
                                 className={`rounded w-full h-[40px]  flex items-center justify-between cursor-text 
                                         ${employeeFormData.role.role ? "text-gray-900" : "text-gray-400"} border primary-border focus-within:border-transparent`}
                             >
                                 <input
                                     type="text"
+                                    ref={roleInputRef}
                                     placeholder={strings.role_field_place_holder}
                                     className="w-full h-full  bg-transparent outline-none border-none focus:outline-none focus:ring-0 text-gray-700 search-input-host"
                                     onClick={(e) => {
@@ -419,16 +422,20 @@ const EmployeeForm: React.FC<EmployeeFormProps> = ({
                                         setIsRoleDropDownOpen(true);
                                     }}
                                 />
-                                 <img
-    src={isRoleDropDownOpen ? "/dropUpArrowIcon.svg" : "/dropDownArrowIcon.svg"}
-    alt="arrow"
-    className="w-[15px] h-[15px] mr-2"
-  />
+                                <img
+                                    src={isRoleDropDownOpen ? "/dropUpArrowIcon.svg" : "/dropDownArrowIcon.svg"}
+                                    alt="arrow"
+                                    className="w-[15px] h-[15px] mr-2 cursor-pointer"
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        setIsRoleDropDownOpen(prev => !prev);
+                                    }}
+                                />
                             </div>
 
                             {isRoleDropDownOpen && (
                                 <div
-                                    className="absolute z-20 w-full bg-white shadow-lg border rounded-md max-h-[150px] overflow-y-auto "
+                                    className="absolute z-20 w-full bg-white shadow-lg border rounded-md max-h-[80px] overflow-y-auto"
                                     onClick={(e) => e.stopPropagation()}
                                 >
                                     {filteredRoleOption.length > 0 ? (
@@ -482,7 +489,7 @@ const EmployeeForm: React.FC<EmployeeFormProps> = ({
                     {strings.cancel_button}
                 </button>
                 <button
-                    onClick={(data) => handleSave(data)}
+                    onClick={(data) => {handleSave(data); setIsCreateEmployeeLoading(true)}}
                     className={`mr-6 bg-blue-500 text-white rounded-[8px] primary-btn w-[80px] h-[36px] cursor-pointer flex items-center justify-center ${isCreateEmployeeLoading ? 'opacity-50 cursor-not-allowed' : ''
                         }`}
                     disabled={isCreateEmployeeLoading}
