@@ -42,13 +42,13 @@ const DoorwayLayout = ({ children }: { children: React.ReactNode }) => {
 
   return (
     <div className="w-full h-full flex flex-row transition-all duration-300">
-      <div className={`${isMenuOpen ? 'fixed inset-0 bg-[rgba(0,0,0,0.1)] flex justify-start z-20 w-full'  : '' }`} onClick={handleOutModal}>
-      <div className={`${isMenuOpen ? 'relative w-[75%] z-20' : 'md:w-[272px] w-[57px]  md:px-6 px-[10px]'} bg-[#142A38] h-full py-8`}>
+      <div className={`${isMenuOpen ? 'fixed inset-0 bg-[rgba(0,0,0,0.1)] flex justify-start z-20 w-full'  : 'md:block hidden' }`} onClick={handleOutModal}>
+      <div className={`${isMenuOpen ? 'relative w-[75%] sm:w-[252px] z-20' : 'w-[272px] px-6'} bg-[#142A38] h-full py-8`}>
         <div className={`${isMenuOpen && 'justify-center'} flex items-center pb-15`}>
           <div className="w-[30px] h-[30px]">
-            <img src="/DoorWayLogo.svg" alt="icon" className="w-full h-full md:ml-0 ml-1" />
+            <img src="/DoorWayLogo.svg" alt="icon" className="w-full h-full ml-0 " />
           </div>
-          <span className={`ml-2 text-[#B99439] font-[Poppins] text-[20px] ${isMenuOpen ? 'block' : 'md:block hidden'}`}>
+          <span className={`ml-2 text-[#B99439] font-[Poppins] text-[20px]`}>
             {strings.doorway}
           </span>
         </div>
@@ -70,7 +70,7 @@ const DoorwayLayout = ({ children }: { children: React.ReactNode }) => {
                   className="w-full h-full"
                 />
               </div>
-              <span className={`ml-4 font-[Poppins] text-[14px] ${isMenuOpen ? 'block' : 'md:block hidden'}`}>
+              <span className={`ml-4 font-[Poppins] text-[14px]`}>
                 {strings.dashboard}
               </span>
             </div>
@@ -80,7 +80,7 @@ const DoorwayLayout = ({ children }: { children: React.ReactNode }) => {
                 ${activeComponent === "visitor"
                   ? "bg-[#FFFFFF1A] text-[#F4F6F7]"
                   : "text-[#7A8C96] hover:bg-[#FFFFFF08]"
-                } ${isMenuOpen ? 'w-[224px]' : 'md:w-[224px] w-[38px]'}`}
+                } `}
                 onClick={() => handleNavigation("/visitor")}
             >
               <div className="w-[18px] h-[18px]">
@@ -93,17 +93,17 @@ const DoorwayLayout = ({ children }: { children: React.ReactNode }) => {
                   className="w-full h-full"
                 />
               </div>
-              <span className={`ml-4 font-[Poppins] text-[14px] ${isMenuOpen ? 'block' : 'md:block hidden'}`}>
+              <span className={`ml-4 font-[Poppins] text-[14px] `}>
                 {strings.visitor}
               </span>
             </div>
 
             <div
-              className={`flex items-center h-[36px] md:w-[224px] w-[38px] pl-2 cursor-pointer rounded-[4px]
+              className={`flex items-center h-[36px] w-[224px] pl-2 cursor-pointer rounded-[4px]
                 ${activeComponent === "employee"
                   ? "bg-[#FFFFFF1A] text-[#F4F6F7]"
                   : "text-[#7A8C96] hover:bg-[#FFFFFF08]"
-                } ${isMenuOpen ? 'w-[224px]' : 'md:w-[224px] w-[38px]'}`}
+                } `}
               onClick={() => handleNavigation("/employee")}
             >
               <div className="w-[24px] h-[24px]">
@@ -116,7 +116,7 @@ const DoorwayLayout = ({ children }: { children: React.ReactNode }) => {
                   className="w-full h-full"
                 />
               </div>
-              <span className={`ml-4 font-[Poppins] text-[14px] ${isMenuOpen ? 'block' : 'md:block hidden'}`}>
+              <span className={`ml-4 font-[Poppins] text-[14px]`}>
                 {strings.employee}
               </span>
             </div>
@@ -132,7 +132,7 @@ const DoorwayLayout = ({ children }: { children: React.ReactNode }) => {
                 className="w-full h-full md:ml-0 ml-[6px]"
               />
             </div>
-            <span className={`ml-6 text-[#7A8C96] text-[16px] ${isMenuOpen ? 'block' : 'md:block hidden'}`}>
+            <span className={`ml-6 text-[#7A8C96] text-[16px] `}>
               {strings.signOut}
             </span>
           </div>

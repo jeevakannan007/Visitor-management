@@ -3,7 +3,8 @@
     "designation_label": "Designation",
     "employeeManagementTitle": "Employee Management",
     "search_here": "Search here",
-    "add_employee_btn": "Add Employee",
+    "add_btn": "Add ",
+    "employee_btn": "Employee",
     "role_label": "Role",
     "username_label": "Username",
     "modify_option": "Modify",
@@ -48,5 +49,9 @@
     "create_designation_api_failed_message": "Failed to save custom designation",
     "role_api_error": "Role",
     "designation_api_error": "Designation",
-    "error_fetch_message": "Error in fetching "
+    "error_fetch_message": "Error in fetching ",
+    "employee_view": "employee.view",
+    "employee_create": "employee.create",
+    "employee_update": "employee.update",
+    "employee_delete": "employee.delete"
 }

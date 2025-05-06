@@ -14,25 +14,6 @@ import Pagination from '../../visitor/components/Visitor-Components/VisitorPagin
 import debounce from 'lodash.debounce';
 import AddEmployeeModal from './AddEmployee';
 
-type Role = {
-    role_id: number;
-    role: string;
-};
-
-type Designation = {
-    designation_id: number;
-    designation: string;
-};
-
-interface EmployeeFormData {
-    employee_first_name: string,
-    employee_last_name: string,
-    employee_email_id: string,
-    designation: Designation;
-    role: Role;
-    employee_profile_image: File | null;
-}
-
 interface EmployeeData {
     employee_id: string,
     org_employee_id: string,
@@ -44,14 +25,9 @@ interface EmployeeData {
     employee_profile_image: string
 }
 
-interface Props {
-    employee: EmployeeData;
-    onClose: () => void;
-}
-
 type EmployeeProps = {
     onToggleMenu?: () => void;
-  };
+};
 
 function Employee({ onToggleMenu }: EmployeeProps) {
 
@@ -59,17 +35,16 @@ function Employee({ onToggleMenu }: EmployeeProps) {
     const dropdownRef = useRef<HTMLDivElement>(null);
     const buttonRefs = useRef<{ [key: string]: HTMLTableCellElement | null }>({});
 
-    const [employeeFormData, setEmployeeFormData] = useState<EmployeeFormData>();
     const [employeesData, setEmployeesData] = useState<EmployeeData[]>([]);
     const [currentPage, setCurrentPage] = useState(1);
     const [totalPages, setTotalPages] = useState(1);
     const [totalEmployees, setTotalEmployees] = useState(0);
-    const [sortKey, setSortKey] = useState("Employee_ID");
+    const [sortKey, setSortKey] = useState("Employee ID");
     const [sortOrder, setSortOrder] = useState<"asc" | "desc">("asc");
     const [isEmployeesLoading, setIsEmployeessLoading] = useState(false);
     const [columnSortValue, setColumnSortValue] = useState<string>("org_employee_id");
     const [userFullName, SetUserFullName] = useState<string>("");
-    const [hasPermissionForGet, setHasPermissionForGet] = useState<boolean>(true);
+    const [isEmployeePageLoading, setIsEmployeePageLoading] = useState<boolean>(true);
     const [isDropdownOpen, setIsDropdownOpen] = useState(false);
     const [position, setPosition] = useState({ top: 0, left: 0 });
     const [isEmployeeProfileBoxOpen, setIsEmployeeProfileBoxOpen] = useState<boolean>(false);
@@ -85,7 +60,7 @@ function Employee({ onToggleMenu }: EmployeeProps) {
     }
 
     useEffect(() => {
-        setHasPermissionForGet(false);
+        setIsEmployeePageLoading(false)
     }, [])
 
     useEffect(() => {
@@ -114,7 +89,7 @@ function Employee({ onToggleMenu }: EmployeeProps) {
     }, [currentPage]);
 
     const fetchEmployees = async (sortColumn: string = "org_employee_id", searchKey: string = "") => {
-        if (hasPermission("employee.view")) {
+        if (hasPermission(strings.employee_view)) {
             setIsEmployeessLoading(true);
             const employee_per_page = 10;
             try {
@@ -161,7 +136,7 @@ function Employee({ onToggleMenu }: EmployeeProps) {
 
     const debouncedFetch = useCallback(
         debounce(async (searchKey: string) => {
-            if (hasPermission("employee.view")) {
+            if (hasPermission(strings.employee_view)) {
                 toast.dismiss();
                 toast.loading(strings.get_employee_api_loading_toast_message, {
                     duration: 1300,
@@ -202,11 +177,11 @@ function Employee({ onToggleMenu }: EmployeeProps) {
             if (buttonRect) {
                 let menuHeight = 0;
                 let aboveHeight = 0;
-                if (hasPermission("employee.update")) {
+                if (hasPermission(strings.employee_update)) {
                     menuHeight += 44;
                     aboveHeight -= 40;
                 }
-                if (hasPermission("employee.delete")) {
+                if (hasPermission(strings.employee_delete)) {
                     menuHeight += 44;
                     aboveHeight -= 40;
                 }
@@ -221,21 +196,22 @@ function Employee({ onToggleMenu }: EmployeeProps) {
         }
     };
 
-    useEffect(() => {
-        const handleClickOutside = (event: MouseEvent) => {
-            const activeDropdown = dropdownRef.current;
-            const activeButton = buttonRefs.current[activeDropdownId ?? ""];
+    const handleClickOutside = (event: MouseEvent) => {
+        const activeDropdown = dropdownRef.current;
+        const activeButton = buttonRefs.current[activeDropdownId ?? ""];
 
-            if (
-                activeDropdown &&
-                !activeDropdown.contains(event.target as Node) &&
-                activeButton &&
-                !activeButton.contains(event.target as Node)
-            ) {
-                setIsDropdownOpen(false);
-                setActiveDropdownId(null);
-            }
-        };
+        if (
+            activeDropdown &&
+            !activeDropdown.contains(event.target as Node) &&
+            activeButton &&
+            !activeButton.contains(event.target as Node)
+        ) {
+            setIsDropdownOpen(false);
+            setActiveDropdownId(null);
+        }
+    };
+
+    useEffect(() => {
 
         document.addEventListener("mousedown", handleClickOutside);
         return () => {
@@ -243,15 +219,15 @@ function Employee({ onToggleMenu }: EmployeeProps) {
         };
     }, [activeDropdownId]);
 
-    return hasPermissionForGet ? (<NavigationSkeletonLoader />) :
+    return isEmployeePageLoading ? (<NavigationSkeletonLoader />) :
         (
             <div className="w-full bg-gray-100 h-full text-[#373D42] overflow-auto">
                 <div className='w-full h-[72px] flex flex-row justify-between items-center'>
                     <div className='py-5 flex flex-row items-center'>
+                        <img src="sideMenu.svg" className='w-6 h-6 md:hidden block mr-3' onClick={onToggleMenu} />
                         <div className='text-[18px] font-bold'>{strings.employeeManagementTitle}</div>
                     </div>
                     <div className='flex flex-row items-center'>
-                        <img src="sideMenu.svg" className='w-6 h-6 md:hidden block mr-3' onClick={onToggleMenu}/>
                         <div className='flex flex-row items-center md:flex hidden'>
                             <img src="/defaultUserPic.svg" className='min-w-8 min-h-8' />
                             <div className='flex flex-row items-center ml-2 mr-3 text-[12px] font-normal'>
@@ -264,7 +240,7 @@ function Employee({ onToggleMenu }: EmployeeProps) {
                 </div>
                 <div className="mx-auto w-full h-[87%] rounded-md bg-white border border-[#A6B4BA] flex flex-col overflow-auto">
                     <div className='h-[79px] w-full bg-white flex flex-row justify-between'>
-                        <div className={`flex items-center h-full flex-1 my-auto ml-6 ${!hasPermission("employee.view") && 'invisible'}`}>
+                        <div className={`flex items-center h-full flex-1 my-auto ml-6 ${!hasPermission(strings.employee_view) && 'invisible'}`}>
                             <i className="flex items-center justify-center min-w-[24px] min-h-[24px] mr-3" onClick={handleSearchIconClick}><img src="/searchIcon.svg" alt="icon" className="w-[18px] h-[18px]" /></i>
                             <div className='text-[14px] text-gray/20 flex-1'>
                                 <input
@@ -278,12 +254,12 @@ function Employee({ onToggleMenu }: EmployeeProps) {
                                 </input>
                             </div>
                         </div>
-                        <div className='flex w-[157px] h-[40px] my-auto mr-4 justify-end'>
+                        <div className='flex sm:w-[157px] w-[77px] h-[40px] my-auto mr-4 justify-end'>
                             <button
-                                className={`w-[157px] h-[40px] primary-btn rounded-md flex items-center cursor-pointer ${!hasPermission("employee.create") && 'hidden'}`}
+                                className={`w-[157px] h-[40px] primary-btn rounded-md flex items-center cursor-pointer ${!hasPermission(strings.employee_create) && 'hidden'}`}
                                 onClick={() => setShowAddEmployee(true)}>
                                 <i className="flex items-center justify-center min-w-[14px] min-h-[14px]"><img src="/AddVisitorBtnIcon.svg" alt="icon" className="w-[14px] h-[14px] mr-[8px] ml-[12px]" /></i>
-                                <div className='font-medium'>{strings.add_employee_btn}</div>
+                                <div className='font-medium'>{strings.add_btn}<span className='sm:flex sm:inline hidden'>{strings.employee_btn}</span></div>
                             </button>
                             {showAddEmployee && <AddEmployeeModal
                                 onClose={() => setShowAddEmployee(false)}
@@ -295,7 +271,7 @@ function Employee({ onToggleMenu }: EmployeeProps) {
 
                         </div>
                     </div>
-                    {hasPermission("employee.view") ?
+                    {hasPermission(strings.employee_view) ?
                         (
                             <div className='w-full relative' style={{ height: "calc(100% - 79px)" }}>
                                 <div className={`container mx-auto overflow-y-auto`} style={{ height: "calc(100% - 59px)" }}>
@@ -324,7 +300,7 @@ function Employee({ onToggleMenu }: EmployeeProps) {
                                                                 setIsEmployeeProfileBoxOpen(true);
                                                             }
                                                         }}>
-                                                            <td className="px-3 py-[0.73%] w-[144px]">{employee.org_employee_id}</td>
+                                                            <td className="px-3 py-[0.73%] min-w-[144px]">{employee.org_employee_id}</td>
 
                                                             <td className="px-3 py-[0.73%]  min-w-[100px] max-w-[180px]">
                                                                 <div className="flex items-center space-x-3 overflow-hidden">
@@ -415,7 +391,7 @@ function Employee({ onToggleMenu }: EmployeeProps) {
                                                                                             </div>
 
 
-                                                                                            <div className="flex items-center">
+                                                                                            <div className="flex items-center hidden">
                                                                                                 <img src="editIcon.svg" />
                                                                                             </div>
                                                                                         </div>

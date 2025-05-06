@@ -1,4 +1,3 @@
-import { imageOptimizer } from "next/dist/server/image-optimizer";
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
