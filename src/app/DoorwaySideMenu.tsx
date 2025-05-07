@@ -16,6 +16,7 @@ const DoorwayLayout = ({ children }: { children: React.ReactNode }) => {
 
   useEffect(() => {
     if (pathname.startsWith("/employee")) setActiveComponent("employee");
+    if (pathname.startsWith("/role")) setActiveComponent("role");
     else if (pathname.startsWith("/visitor")) setActiveComponent("visitor");
     else if (pathname.startsWith("/dashboard")) setActiveComponent("dashboard");
     else setActiveComponent("");
@@ -120,6 +121,31 @@ const DoorwayLayout = ({ children }: { children: React.ReactNode }) => {
                 {strings.employee}
               </span>
             </div>
+
+            <div
+              className={`flex items-center h-[36px] responsive-hover-width pl-2 cursor-pointer rounded-[4px]
+                ${activeComponent === "role"
+                  ? "bg-[#FFFFFF1A] text-[#F4F6F7]"
+                  : "text-[#7A8C96] hover:bg-[#FFFFFF08]"
+                } `}
+              onClick={() => handleNavigation("/role")}
+            >
+              <div className="w-[24px] h-[24px]">
+                <img
+                  src={`${activeComponent === "role"
+                      ? "/activeRoleIcon.svg"
+                      : "/inactiveRolePermissionIcon.svg"
+                    }`}
+                  alt="icon"
+                  className="w-full h-full"
+                />
+              </div>
+              <span className={`ml-4 font-[Poppins] text-[14px]`}>
+                {strings.rolePermission}
+              </span>
+            </div>
+
+
           </div>
 
           <div
