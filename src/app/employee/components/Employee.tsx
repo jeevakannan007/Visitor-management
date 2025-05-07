@@ -17,7 +17,8 @@ import AddEmployeeModal from './AddEmployee';
 interface EmployeeData {
     employee_id: string,
     org_employee_id: string,
-    employee_name: string,
+    employee_first_name: string,
+    employee_last_name: string,
     email_address: string,
     employee_designation: string,
     role: string,
@@ -219,10 +220,10 @@ function Employee({ onToggleMenu }: EmployeeProps) {
                         <div className='text-[18px] font-bold'>{strings.employeeManagementTitle}</div>
                     </div>
                     <div className='flex flex-row items-center'>
-                        <div className='flex flex-row items-center md:flex hidden'>
+                        <div className='flex flex-row items-center'>
                             <img src="/defaultUserPic.svg" className='min-w-8 min-h-8' />
                             <div className='flex flex-row items-center ml-2 mr-3 text-[12px] font-normal'>
-                                <span>{userFullName}</span>
+                                <span className='hidden md:inline'>{userFullName}</span>
                                 <img src="dropDownArrowIcon.svg" className='min-w-2 min-h-2 ml-2 hidden' />
                             </div>
                         </div>
@@ -302,9 +303,9 @@ function Employee({ onToggleMenu }: EmployeeProps) {
                                                                     />
                                                                     <span
                                                                         className="font-semibold text-[#373D42] truncate whitespace-nowrap overflow-hidden block"
-                                                                        title={employee.employee_name}
+                                                                        title={employee.employee_first_name +" "+ employee.employee_last_name}
                                                                     >
-                                                                        {employee.employee_name}
+                                                                        {employee.employee_first_name + " " +employee.employee_last_name}
                                                                     </span>
                                                                 </div>
                                                             </td>
@@ -386,7 +387,7 @@ function Employee({ onToggleMenu }: EmployeeProps) {
                                                                     <div className='w-full h-full ml-3 flex justify-between items-center font-inter'>
 
                                                                         <div className='flex flex-col justify-center'>
-                                                                            <div className='text-[18px] font-medium text-[#373D42]'>{selectedEmployee.employee_name}</div>
+                                                                            <div className='text-[18px] font-medium text-[#373D42]'>{selectedEmployee.employee_first_name+" "+selectedEmployee.employee_last_name }</div>
                                                                             <div className='text-[12px] font-normal text-[#7A8C96]'>{selectedEmployee.email_address}</div>
                                                                         </div>
 

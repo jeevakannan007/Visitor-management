@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import strings from "../../stringFiles/dashboard/employee.json";
 import toast from "react-hot-toast";
 import { fetchRoles, fetchDesignations, addDesignation } from '@/src/app/utils/apiServices';
