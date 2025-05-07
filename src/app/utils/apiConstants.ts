@@ -18,5 +18,8 @@ export const ApiConstants = {
         getVisitorDetailsByPhone: `${Config.baseUrl}visitors/web/visitor/details`,
         updateCheckOut: `${Config.baseUrl}visitors/web/visitor/checkout`,
         getPermissionList: `${Config.baseUrl}visitors/web/permission`
+    },
+    employees: {
+        getEmployeees: `${Config.baseUrl}employees/web/get/employees`,
     }
 };
