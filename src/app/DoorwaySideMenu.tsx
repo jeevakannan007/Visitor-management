@@ -42,7 +42,7 @@ const DoorwayLayout = ({ children }: { children: React.ReactNode }) => {
 
   return (
     <div className="w-full h-full flex flex-row transition-all duration-300">
-      <div className={`${isMenuOpen ? 'fixed inset-0 bg-[rgba(0,0,0,0.1)] flex justify-start z-20 w-full'  : 'md:block hidden' }`} onClick={handleOutModal}>
+      <div className={`${isMenuOpen ? 'fixed inset-0 bg-[rgba(0,0,0,0.5)] flex justify-start z-20 w-full'  : 'md:block hidden' }`} onClick={handleOutModal}>
       <div className={`${isMenuOpen ? 'relative responsive-width z-20' : 'w-[272px] '} bg-[#142A38] h-full py-8 px-6`} >
         <div className={`flex items-center pb-15`}>
           <div className="w-[30px] h-[30px]">

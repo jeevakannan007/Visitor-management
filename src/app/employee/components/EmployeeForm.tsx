@@ -28,6 +28,7 @@ interface EmployeeFormProps {
     onSubmit: (data: any) => void;
     onCancel: () => void;
     onCustomDesignationSaved?: (newDesignation: Designation) => void;
+    isCreateBtnLoading: boolean;
     isEditing?: boolean;
 }
 
@@ -37,6 +38,7 @@ const EmployeeForm: React.FC<EmployeeFormProps> = ({
     onSubmit,
     onCancel,
     onCustomDesignationSaved,
+    isCreateBtnLoading,
     isEditing = false,
 }) => {
 
@@ -53,7 +55,6 @@ const EmployeeForm: React.FC<EmployeeFormProps> = ({
     const [searchRoleValue, setSearchRoleValue] = useState<string>("");
     const [isDesignationDropDownOpen, setIsDesignationDropDownOpen] = useState(false);
     const [isRoleDropDownOpen, setIsRoleDropDownOpen] = useState(false);
-    const [isCreateEmployeeLoading, setIsCreateEmployeeLoading] = useState<boolean>(false);
     const [isRoleLoading, setIsRoleLoading] = useState<boolean>(true);
     const [isDesignationLoading, setIsDesignationLoading] = useState<boolean>(false);
     const [customDesignation, setCustomDesignation] = useState(strings.other_value);
@@ -227,7 +228,7 @@ const EmployeeForm: React.FC<EmployeeFormProps> = ({
             <h2 className="text-[22px] font-semibold mb-2 px-6">
                 {isEditing ? strings.edit_employee_details : strings.add_employee_details}
             </h2>
-            <p className="text-gray-500 font-semibold mb-7 px-6">{strings.employee_form_subTitle}</p>
+            <p className="text-gray-500 font-semibold responsive-add-employee px-6 ">{strings.employee_form_subTitle}</p>
 
             <div className="grid grid-cols-2 gap-y-5 gap-x-5 px-6 text-[14px] font-normal ">
                 <div>
@@ -489,12 +490,12 @@ const EmployeeForm: React.FC<EmployeeFormProps> = ({
                     {strings.cancel_button}
                 </button>
                 <button
-                    onClick={(data) => {handleSave(data); setIsCreateEmployeeLoading(true)}}
-                    className={`mr-6 bg-blue-500 text-white rounded-[8px] primary-btn w-[80px] h-[36px] cursor-pointer flex items-center justify-center ${isCreateEmployeeLoading ? 'opacity-50 cursor-not-allowed' : ''
+                    onClick={(data) => {handleSave(data); }}
+                    className={`mr-6 bg-blue-500 text-white rounded-[8px] primary-btn w-[80px] h-[36px] cursor-pointer flex items-center justify-center ${isCreateBtnLoading ? 'opacity-50 cursor-not-allowed' : ''
                         }`}
-                    disabled={isCreateEmployeeLoading}
+                    disabled={isCreateBtnLoading}
                 >
-                    {isCreateEmployeeLoading ? (
+                    {isCreateBtnLoading ? (
                         <svg
                             className="animate-spin h-4 w-4 text-white"
                             xmlns="http://www.w3.org/2000/svg"
