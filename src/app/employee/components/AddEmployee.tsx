@@ -100,7 +100,6 @@ const AddEmployeeModal: React.FC<AddEmployeeModalProps> = ({ onClose, onSave }) 
     }
   };
 
-  useEffect(() => { console.log(employeeFormData) }, [employeeFormData])
 
   useEffect(() => {
     if (submitAfterDesignationSave) {
