@@ -414,6 +414,7 @@ td.rdp-range_end {
   justify-content: end;
 }
 
+
 @layer components {
   .responsive-width {
     width: 75%;
@@ -432,23 +433,6 @@ td.rdp-range_end {
   @media (min-width: 400px) {
     .responsive-hover-width {
       width: 204px;
-    }
-  }
-}
-
-@layer components {
-  .responsive-add-employee {
-    font-size: 16px;
-    margin-bottom: 28px;
-  }
-  @media (max-width: 490px) {
-    .responsive-add-employee {
-      font-size: 14px;
-    }
-  }
-  @media (max-width: 434px) {
-    .responsive-add-employee {
-      margin-bottom: 12px;
     }
   }
 }

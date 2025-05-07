@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import strings from "../../stringFiles/dashboard/employee.json";
 import toast from "react-hot-toast";
 import { fetchRoles, fetchDesignations, addDesignation } from '@/src/app/utils/apiServices';
+import styles from "../employee.module.css";
 
 type Role = {
     role_id: number;
@@ -228,18 +229,18 @@ const EmployeeForm: React.FC<EmployeeFormProps> = ({
             <h2 className="text-[22px] font-semibold mb-2 px-6">
                 {isEditing ? strings.edit_employee_details : strings.add_employee_details}
             </h2>
-            <p className="text-gray-500 font-semibold responsive-add-employee px-6 ">{strings.employee_form_subTitle}</p>
+            <p className={`text-gray-500 font-semibold px-6 ${styles['responsive-add-employee']}`}>{strings.employee_form_subTitle}</p>
 
             <div className="grid grid-cols-2 gap-y-5 gap-x-5 px-6 text-[14px] font-normal ">
                 <div>
-                    <label className='block mb-[4px]'>{strings.employee_first_name_label}<span className="required-Color">*</span></label>
+                    <label className='block mb-[4px]'>{strings.employee_first_name_label}<span className={styles['required-Color']}>*</span></label>
                     <input
                         name={strings.employee_first_name_field_name}
                         value={employeeFormData.employee_first_name}
                         autoComplete="off"
                         onChange={onChange}
                         placeholder={strings.first_name_field_place_holder}
-                        className="border p-2 rounded w-[100%] h-[40px] primary-border"
+                        className={`border p-2 rounded w-[100%] h-[40px] ${styles['primary-border']}`}
                     />
                 </div>
 
@@ -251,24 +252,24 @@ const EmployeeForm: React.FC<EmployeeFormProps> = ({
                         autoComplete="off"
                         onChange={onChange}
                         placeholder={strings.last_name_field_place_holder}
-                        className="border p-2 rounded w-[100%] h-[40px] primary-border"
+                        className={`border p-2 rounded w-[100%] h-[40px] ${styles['primary-border']}`}
                     />
                 </div>
 
                 <div>
-                    <label className={`block mb-[4px]`}>{strings.employee_email_id_label}<span className="required-Color">*</span></label>
+                    <label className={`block mb-[4px]`}>{strings.employee_email_id_label}<span className={styles['required-Color']}>*</span></label>
                     <input
                         name={strings.employee_email_id_field_name}
                         value={employeeFormData.employee_email_id}
                         autoComplete="off"
                         onChange={onChange}
                         placeholder={strings.email_id_field_place_holder}
-                        className="border p-2 rounded w-[100%] h-[40px] primary-border"
+                        className={`border p-2 rounded w-[100%] h-[40px] ${styles['primary-border']}`}
                     />
                 </div>
 
                 <div>
-                    <label className='block mb-[4px]'>{strings.designation_label}<span className="required-Color">*</span></label>
+                    <label className='block mb-[4px]'>{strings.designation_label}<span className={styles['required-Color']}>*</span></label>
                     {isDesignationLoading ? (
                         <div className="px-4 py-2 text-gray-500 border border-gray-400 rounded-[4px]  h-[40px] flex items-center justify-between gap-2">
                             {strings.loading_designation}
@@ -312,7 +313,7 @@ const EmployeeForm: React.FC<EmployeeFormProps> = ({
 
                                         setCustomDesignation(`${strings.other_value} ${userInput}`);
                                     }}
-                                    className="border p-2 rounded w-full h-[40px] primary-border"
+                                    className={`border p-2 rounded w-[100%] h-[40px] ${styles['primary-border']}`}
                                 />
                                 <i
                                     className="absolute right-3 top-1/2 transform -translate-y-1/2 pointer-events-auto transition-all duration-400 cursor-pointer"
@@ -328,7 +329,7 @@ const EmployeeForm: React.FC<EmployeeFormProps> = ({
                         ) : (
                             <div className="relative" ref={designationDropDownRef}>
                                 <div
-                                    className={`border p-2 rounded w-full h-[40px] primary-border flex justify-between items-center cursor-pointer ${employeeFormData.designation.designation === "" ? "text-gray-400" : "text-gray-900"
+                                    className={`border p-2 rounded w-full h-[40px] ${styles['primary-border']} flex justify-between items-center cursor-pointer ${employeeFormData.designation.designation === "" ? "text-gray-400" : "text-gray-900"
                                         }`}
                                     onClick={() => setIsDesignationDropDownOpen((prev) => !prev)}
                                 >
@@ -380,7 +381,7 @@ const EmployeeForm: React.FC<EmployeeFormProps> = ({
                 </div>
 
                 <div>
-                    <label className='block mb-[4px]'>{strings.role_label}<span className="required-Color">*</span></label>
+                    <label className='block mb-[4px]'>{strings.role_label}<span className={styles['required-Color']}>*</span></label>
                     {isRoleLoading ? (
                         <div className="px-4 py-2 text-gray-500 border border-gray-400 rounded-[4px] flex items-center justify-between gap-2">
                             {strings.loading_role}
@@ -406,13 +407,13 @@ const EmployeeForm: React.FC<EmployeeFormProps> = ({
                         <div className="relative w-full" ref={roleDropdownRef} >
                             <div
                                 className={`rounded w-full h-[40px]  flex items-center justify-between cursor-text 
-                                        ${employeeFormData.role.role ? "text-gray-900" : "text-gray-400"} border primary-border focus-within:border-transparent`}
+                                        ${employeeFormData.role.role ? "text-gray-900" : "text-gray-400"} border ${styles['primary-border']} focus-within:border-transparent`}
                             >
                                 <input
                                     type="text"
                                     ref={roleInputRef}
                                     placeholder={strings.role_field_place_holder}
-                                    className="w-full h-full  bg-transparent outline-none border-none focus:outline-none focus:ring-0 text-gray-700 search-input-host"
+                                    className={`w-full h-full  bg-transparent outline-none border-none focus:outline-none focus:ring-0 text-gray-700 ${styles['search-input-role']}`}
                                     onClick={(e) => {
                                         e.stopPropagation();
                                         setIsRoleDropDownOpen(true);
@@ -476,7 +477,7 @@ const EmployeeForm: React.FC<EmployeeFormProps> = ({
                     />
                     <label
                         htmlFor="employee_profile_image"
-                        className="border p-2 rounded w-[100%] h-[40px] block cursor-pointer text-gray-400 primary-border flex items-center overflow-hidden"
+                        className={`border p-2 rounded w-[100%] h-[40px] block cursor-pointer text-gray-400 ${styles['primary-border']}  flex items-center overflow-hidden`}
                     >
                         <i className="flex items-center justify-center min-w-[22px] min-h-[22px] shadow-sm mr-2 rounded-md"><img src="/uploadImageIcon.svg" alt="icon" className="w-[12px] h-[11px] m-[5px] " /></i>
                         <span className="truncate w-full">{employeeFormData.employee_profile_image ? employeeFormData.employee_profile_image.name : strings.employee_profile_image_field_place_holder}</span>
@@ -491,7 +492,7 @@ const EmployeeForm: React.FC<EmployeeFormProps> = ({
                 </button>
                 <button
                     onClick={(data) => {handleSave(data); }}
-                    className={`mr-6 bg-blue-500 text-white rounded-[8px] primary-btn w-[80px] h-[36px] cursor-pointer flex items-center justify-center ${isCreateBtnLoading ? 'opacity-50 cursor-not-allowed' : ''
+                    className={`mr-6 bg-blue-500 text-white rounded-[8px] w-[80px] h-[36px] cursor-pointer flex items-center justify-center ${styles['primary-btn']} ${isCreateBtnLoading ? 'opacity-50 cursor-not-allowed' : ''
                         }`}
                     disabled={isCreateBtnLoading}
                 >

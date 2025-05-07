@@ -13,6 +13,7 @@ import EmployeeTableSkeletonLoader from '@/src/Loader/EmployeeTableSkeletonLoade
 import Pagination from '../../visitor/components/Visitor-Components/VisitorPagination';
 import debounce from 'lodash.debounce';
 import AddEmployeeModal from './AddEmployee';
+import styles from "../employee.module.css"
 
 interface EmployeeData {
     employee_id: string,
@@ -240,14 +241,14 @@ function Employee({ onToggleMenu }: EmployeeProps) {
                                     name="search"
                                     autoComplete='off'
                                     placeholder={strings.search_here}
-                                    className="font-bold w-full search-input p-0 !p-0"
+                                    className={`font-bold w-full  p-0 !p-0 ${styles['search-input']}`}
                                     onChange={handleSearchChange}>
                                 </input>
                             </div>
                         </div>
                         <div className='flex sm:w-[157px] w-[77px] h-[40px] my-auto mr-4 justify-end'>
                             <button
-                                className={`w-[157px] h-[40px] primary-btn rounded-md flex items-center cursor-pointer ${!hasPermission(strings.employee_create) && 'hidden'}`}
+                                className={`w-[157px] h-[40px]  rounded-md flex items-center cursor-pointer ${styles['primary-btn']} ${!hasPermission(strings.employee_create) && 'hidden'}`}
                                 onClick={() => setShowAddEmployee(true)}>
                                 <i className="flex items-center justify-center min-w-[14px] min-h-[14px]"><img src="/AddVisitorBtnIcon.svg" alt="icon" className="w-[14px] h-[14px] mr-[8px] ml-[12px]" /></i>
                                 <div className='font-medium'>{strings.add_btn}<span className='sm:flex sm:inline hidden'>{strings.employee_btn}</span></div>
@@ -301,7 +302,8 @@ function Employee({ onToggleMenu }: EmployeeProps) {
                                                                         className="w-[24px] h-[24px] rounded-full shrink-0"
                                                                     />
                                                                     <span
-                                                                        className="font-semibold text-[#373D42] truncate whitespace-nowrap overflow-hidden block custom-tooltip"
+                                                                        className="font-semibold text-[#373D42] truncate whitespace-nowrap overflow-hidden block"
+                                                                        title={employee.employee_name}
                                                                     >
                                                                         {employee.employee_name}
                                                                     </span>
@@ -310,6 +312,7 @@ function Employee({ onToggleMenu }: EmployeeProps) {
 
                                                             <td
                                                                 className="px-3  py-[0.73%] min-w-[80px] max-w-[180px] truncate whitespace-nowrap overflow-hidden"
+                                                                title={employee.email_address}
                                                             >{employee.email_address}</td>
 
                                                             <td className="px-3  py-[0.73%] min-w-[70px] max-w-[180px] whitespace-nowrap" >{employee.employee_designation}</td>
