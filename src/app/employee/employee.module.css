@@ -21,25 +21,3 @@
     border: none !important;
   }
 
-.search-input{
-    outline: none !important;
-    border: none !important;
-    padding: 5px;
-  }
-  
-  .primary-btn{
-    color: var(--btnTxtPrimaryColor);
-    background-color: var(--btnPrimaryColor);
-  }
-
-  .required-Color {
-    color: var(--requiredOrErrorColor);
-  }
-
-  .primary-border {
-    border-color: var(--inputFieldBorderColor);
-  }
-
-  .primary-border:focus {
-    border: 1px solid var(--inputFieldBorderColor)
-  }
