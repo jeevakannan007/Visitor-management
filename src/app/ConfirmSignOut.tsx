@@ -11,6 +11,7 @@ const ConfirmSignOut: React.FC<Props> = ({ onConfirmed, onClose }) => {
     const [isClickedOutOfModal, setIsClickedOutOfModal] = useState(false);
 
     const handleOutModal = (e: React.MouseEvent<HTMLDivElement, MouseEvent>) => {
+        e.stopPropagation();
         if (e.target === e.currentTarget) {
             setIsClickedOutOfModal(true);
 
@@ -30,7 +31,7 @@ const ConfirmSignOut: React.FC<Props> = ({ onConfirmed, onClose }) => {
                         e.stopPropagation();
                         onClose();
                     }}>
-                    <img src="/closeIcon.svg" alt="Close icon" className='w-4 h-4' />
+                    {/* <img src="/closeIcon.svg" alt="Close icon" className='w-4 h-4' /> */}
                 </div>
                 <div className='mx-6 mt-7 mb-6 text-[16px]'>
                     <div className='w-full flex justify-center'>

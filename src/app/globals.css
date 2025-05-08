@@ -19,6 +19,12 @@ html, body {
 
 
 
+.animate-fade-down-1 {
+  animation: fade-down 0.3s ease-out;
+}
+
+
+
 :root {
   --btnPrimaryColor : #285D76 ;
   --btnTxtPrimaryColor: white;

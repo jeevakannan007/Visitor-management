@@ -119,23 +119,23 @@ const DoorwayLayout = ({ children }: { children: React.ReactNode }) => {
 
           <div
             className="flex items-end mt-auto h-[24px] w-[112px] cursor-pointer"
-            onClick={() => setIsSignOutBoxOpened(true)}
+            // onClick={() => setIsSignOutBoxOpened(true)}
           >
-            <div className="w-5 h-5 my-1 ml-1">
+            <div className="hidden w-5 h-5 my-1 ml-1">
               <img
                 src="/signOutIcon.svg"
                 alt="icon"
                 className="w-full h-full"
               />
             </div>
-            <span className="ml-6 text-[#7A8C96] text-[16px]">
+            <span className="hidden ml-6 text-[#7A8C96] text-[16px]">
               {strings.signOut}
             </span>
           </div>
         </div>
       </div>
 
-      <div className="w-full bg-gray-100 h-full px-6">{children}</div>
+      <div className=" w-full bg-gray-100 h-full px-6">{children}</div>
 
       {isSignOutBoxOpened && (
         <ConfirmSignOut
@@ -143,6 +143,7 @@ const DoorwayLayout = ({ children }: { children: React.ReactNode }) => {
           onClose={() => setIsSignOutBoxOpened(false)}
         />
       )}
+      
     </div>
   );
 };

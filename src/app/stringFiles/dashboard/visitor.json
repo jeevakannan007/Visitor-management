@@ -9,6 +9,8 @@
      "purpose_label": "Purpose",
      "purpose_field_place_holder": "Select Purpose",
      "host_label": "Host",
+     "change_password":"Change Password",
+     "sign_out_label":"Sign out",
      "num_of_visitors_label": "No. of Visitors",
      "aadhar_number_label": "Aadhar Number",
      "email_id_label": "Email Id",

@@ -39,20 +39,21 @@ export default function ForgotPassword() {
             <input
               type="email"
               className="w-full border border-[#5F717B] rounded-md p-2"
+              required
               placeholder={strings.emailPlaceHolder}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
             />
 
-            <div className="flex justify-center space-x-2 mt-4">
+            <div className="flex justify-between space-x-2 mt-6">
               <button
-                className="px-4 w-[49%] py-2 border rounded-md text-[#5F717B] hover:bg-gray-100"
+                className="px-4 w-[47%] py-2 border rounded-md text-[#5F717B] hover:bg-gray-100"
                 onClick={() => setOpen(false)}
               >
                 {strings.cancel}
               </button>
               <button
-                className="px-4 w-[49%] py-2 primary-btn text-white rounded-md hover:bg-blue-700"
+                className="px-4 w-[47%] py-2 primary-btn text-white rounded-md hover:bg-blue-700"
                 onClick={handleForgotPassword}
               >
                 {strings.submit}
