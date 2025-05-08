@@ -12,11 +12,13 @@ import CommonModalComponent from '../../CommonModalComponent';
 import EmployeeTableSkeletonLoader from '@/src/Loader/EmployeeTableSkeletonLoader copy';
 import Pagination from '../../visitor/components/Visitor-Components/VisitorPagination';
 import debounce from 'lodash.debounce';
+import AddEmployeeModal from './AddEmployee';
 
 interface EmployeeData {
     employee_id: string,
     org_employee_id: string,
-    employee_name: string,
+    employee_first_name: string,
+    employee_last_name: string,
     email_address: string,
     employee_designation: string,
     role: string,
@@ -24,11 +26,11 @@ interface EmployeeData {
     employee_profile_image: string
 }
 
-interface Props {
-    employee: EmployeeData;
-    onClose: () => void;
-}
-function Employee() {
+type EmployeeProps = {
+    onToggleMenu?: () => void;
+};
+
+function Employee({ onToggleMenu }: EmployeeProps) {
 
     const searchInputRef = useRef<HTMLInputElement>(null);
     const dropdownRef = useRef<HTMLDivElement>(null);
@@ -48,6 +50,8 @@ function Employee() {
     const [position, setPosition] = useState({ top: 0, left: 0 });
     const [isEmployeeProfileBoxOpen, setIsEmployeeProfileBoxOpen] = useState<boolean>(false);
     const [activeDropdownId, setActiveDropdownId] = useState<string | null>(null);
+    const [showAddEmployee, setShowAddEmployee] = useState(false);
+    const [selectedEmployee, setSelectedEmployee] = useState<EmployeeData | null>(null);
 
     const employeeColumnName: Record<string, string> = {
         "Employee ID": "org_employee_id",
@@ -58,7 +62,7 @@ function Employee() {
     }
 
     useEffect(() => {
-        setIsEmployeePageLoading(false);
+        setIsEmployeePageLoading(false)
     }, [])
 
     useEffect(() => {
@@ -135,16 +139,6 @@ function Employee() {
     const debouncedFetch = useCallback(
         debounce(async (searchKey: string) => {
             if (hasPermission(strings.employee_view)) {
-                toast.dismiss();
-                toast.loading(strings.get_employee_api_loading_toast_message, {
-                    duration: 1300,
-                    style: {
-                        background: "#3B82F6",
-                        color: "white",
-                        fontSize: "14px",
-                        padding: "6px",
-                    },
-                });
                 fetchEmployees(columnSortValue, searchKey);
                 setTimeout(() => {
                     const input = searchInputRef.current;
@@ -154,6 +148,7 @@ function Employee() {
         }, 800),
         []
     );
+
 
     const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const searchKey = e.target.value;
@@ -170,7 +165,7 @@ function Employee() {
         } else {
             const buttonRect = buttonRefs.current[employeeId]?.getBoundingClientRect();
             const windowHeight = window.innerHeight;
-    
+
             if (buttonRect) {
                 let menuHeight = 0;
                 let aboveHeight = 0;
@@ -188,11 +183,11 @@ function Employee() {
                     left: -140,
                 });
             }
-    
+
             setIsDropdownOpen(true);
         }
     };
-    
+
     const handleClickOutside = (event: MouseEvent) => {
         const activeDropdown = dropdownRef.current;
         const activeButton = buttonRefs.current[activeDropdownId ?? ""];
@@ -209,32 +204,33 @@ function Employee() {
     };
 
     useEffect(() => {
-    
+
         document.addEventListener("mousedown", handleClickOutside);
         return () => {
             document.removeEventListener("mousedown", handleClickOutside);
         };
     }, [activeDropdownId]);
-      
+
     return isEmployeePageLoading ? (<NavigationSkeletonLoader />) :
         (
-            <div className="w-full bg-gray-100 h-full text-[#373D42] overflow-hidden">
+            <div className="w-full bg-gray-100 h-full text-[#373D42] overflow-auto">
                 <div className='w-full h-[72px] flex flex-row justify-between items-center'>
                     <div className='py-5 flex flex-row items-center'>
+                        <img src="sideMenu.svg" className='w-6 h-6 md:hidden block mr-3' onClick={onToggleMenu} />
                         <div className='text-[18px] font-bold'>{strings.employeeManagementTitle}</div>
                     </div>
                     <div className='flex flex-row items-center'>
                         <div className='flex flex-row items-center'>
                             <img src="/defaultUserPic.svg" className='min-w-8 min-h-8' />
                             <div className='flex flex-row items-center ml-2 mr-3 text-[12px] font-normal'>
-                                <span>{userFullName}</span>
+                                <span className='hidden md:inline'>{userFullName}</span>
                                 <img src="dropDownArrowIcon.svg" className='min-w-2 min-h-2 ml-2 hidden' />
                             </div>
                         </div>
                         <img src="notificationBellIcon.svg" className='min-w-6 min-h-6 ml-6 hidden' />
                     </div>
                 </div>
-                <div className="mx-auto w-full h-[87%] rounded-md bg-white border border-[#A6B4BA] flex flex-col overflow-hidden">
+                <div className="mx-auto w-full h-[87%] rounded-md bg-white border border-[#A6B4BA] flex flex-col overflow-auto">
                     <div className='h-[79px] w-full bg-white flex flex-row justify-between'>
                         <div className={`flex items-center h-full flex-1 my-auto ml-6 ${!hasPermission(strings.employee_view) && 'invisible'}`}>
                             <i className="flex items-center justify-center min-w-[24px] min-h-[24px] mr-3" onClick={handleSearchIconClick}><img src="/searchIcon.svg" alt="icon" className="w-[18px] h-[18px]" /></i>
@@ -245,17 +241,25 @@ function Employee() {
                                     name="search"
                                     autoComplete='off'
                                     placeholder={strings.search_here}
-                                    className="font-bold w-full search-input p-0 !p-0"
+                                    className={`font-bold w-full  p-0 !p-0 search-input`}
                                     onChange={handleSearchChange}>
                                 </input>
                             </div>
                         </div>
-                        <div className='flex w-[227px] h-[40px] my-auto mr-4 justify-end'>
+                        <div className='flex sm:w-[157px] w-[77px] h-[40px] my-auto mr-4 justify-end'>
                             <button
-                                className={`w-[157px] h-[40px] primary-btn rounded-md flex items-center cursor-pointer ${!hasPermission(strings.employee_create) && 'hidden'}`}>
+                                className={`w-[157px] h-[40px]  rounded-md flex items-center cursor-pointer primary-btn ${!hasPermission(strings.employee_create) && 'hidden'}`}
+                                onClick={() => setShowAddEmployee(true)}>
                                 <i className="flex items-center justify-center min-w-[14px] min-h-[14px]"><img src="/AddVisitorBtnIcon.svg" alt="icon" className="w-[14px] h-[14px] mr-[8px] ml-[12px]" /></i>
-                                <div className='font-medium'>{strings.add_employee_btn}</div>
+                                <div className='font-medium'>{strings.add_btn}<span className='sm:flex sm:inline hidden'>{strings.employee_btn}</span></div>
                             </button>
+                            {showAddEmployee && <AddEmployeeModal
+                                onClose={() => setShowAddEmployee(false)}
+                                onSave={(data) => {
+                                    fetchEmployees();
+                                    console.log(data);
+                                }}
+                            />}
 
                         </div>
                     </div>
@@ -285,10 +289,11 @@ function Employee() {
                                                     {employeesData.map((employee) => (
                                                         <tr className="border-b hover:bg-[#EFF3F6] transition text-[14px] text-[#5F717B] font-normal font-['Open_Sans'] h-[11%] overflow-hidden cursor-pointer" onClick={() => {
                                                             if (!isEmployeeProfileBoxOpen) {
+                                                                setSelectedEmployee(employee);
                                                                 setIsEmployeeProfileBoxOpen(true);
                                                             }
                                                         }}>
-                                                            <td className="px-3 py-[0.73%] w-[144px]">{employee.org_employee_id}</td>
+                                                            <td className="px-3 py-[0.73%] min-w-[144px]">{employee.org_employee_id}</td>
 
                                                             <td className="px-3 py-[0.73%]  min-w-[100px] max-w-[180px]">
                                                                 <div className="flex items-center space-x-3 overflow-hidden">
@@ -297,22 +302,24 @@ function Employee() {
                                                                         className="w-[24px] h-[24px] rounded-full shrink-0"
                                                                     />
                                                                     <span
-                                                                        className="font-semibold text-[#373D42] truncate whitespace-nowrap overflow-hidden block custom-tooltip"
+                                                                        className="font-semibold text-[#373D42] truncate whitespace-nowrap overflow-hidden block"
+                                                                        title={employee.employee_first_name +" "+ employee.employee_last_name}
                                                                     >
-                                                                        {employee.employee_name}
+                                                                        {employee.employee_first_name + " " +employee.employee_last_name}
                                                                     </span>
                                                                 </div>
                                                             </td>
 
                                                             <td
-                                                                className="px-3  py-[0.73%] w-auto truncate whitespace-nowrap overflow-hidden"
+                                                                className="px-3  py-[0.73%] min-w-[80px] max-w-[180px] truncate whitespace-nowrap overflow-hidden"
+                                                                title={employee.email_address}
                                                             >{employee.email_address}</td>
 
-                                                            <td className="px-3  py-[0.73%] w-auto whitespace-nowrap" >{employee.employee_designation}</td>
-                                                            <td className="px-3  py-[0.73%] w-auto whitespace-nowrap">{employee.role}</td>
+                                                            <td className="px-3  py-[0.73%] min-w-[70px] max-w-[180px] whitespace-nowrap" >{employee.employee_designation}</td>
+                                                            <td className="px-3  py-[0.73%] min-w-[100px] max-w-[180px] whitespace-nowrap">{employee.role}</td>
 
                                                             <td
-                                                                className={`pl-2 pr-3  py-[0.73%] w-[52px] text-blue-500  relative cursor-pointer`}
+                                                                className={`pl-2 pr-3  py-[0.73%] min-w-[52px] text-blue-500  relative cursor-pointer`}
                                                                 ref={(el) => {
                                                                     buttonRefs.current[employee.employee_id] = el;
                                                                 }}
@@ -325,7 +332,7 @@ function Employee() {
                                                                         setActiveDropdownId(employee.employee_id);
                                                                     }
                                                                 }}
-                                                                
+
                                                             >
                                                                 <img src="/optionsVisitorIcon.svg" className="w-8 h-8" />
 
@@ -346,91 +353,92 @@ function Employee() {
                                                                     </div>
                                                                 )}
 
-                                                                {isEmployeeProfileBoxOpen && (
-                                                                    <CommonModalComponent>
-                                                                        {(isClickedOutOfModal) => (
-                                                                            <div
-                                                                                onClick={(e) => e.stopPropagation()}
-                                                                                className={`bg-white p-6 rounded-lg shadow-lg w-[382px] h-[335px] transition-all duration-300
-                                                                            ${isClickedOutOfModal ? "scale-105" : "scale-100"}`}>
-                                                                                <div className='h-full w-full flex flex-col text-black font-inter'>
-                                                                                    <div className=' h-[32px] w-full flex justify-between items-center'>
-                                                                                        <span className='text-[#3F434D] text-[14px] font-inter font-semibold'>{strings.employee_details}</span>
-                                                                                        <div className=' cursor-pointer'
-                                                                                            onClick={(e) => {
-                                                                                                e.stopPropagation();
-                                                                                                setIsEmployeeProfileBoxOpen(false);
-                                                                                            }}>
-                                                                                            <img src="/closeIcon.svg" alt="Close icon" className='w-[14px] h-[14px]' />
-                                                                                        </div>
-                                                                                    </div>
-                                                                                    <div className="w-full h-[2px] bg-[#CBD3D6] mt-2 mb-8" />
-                                                                                    <div className='w-full h-[52px] flex items-center'>
-                                                                                        <div className="w-[52px] h-[52px] flex items-center justify-center">
-                                                                                            <img src={"/defaultUserPic.svg"} alt="Visitor's avatar" className="w-[52px] h-[52px] rounded-full" />
-                                                                                        </div>
-
-
-                                                                                        <div className='w-full h-full ml-3 flex justify-between items-center font-inter'>
-
-                                                                                            <div className='flex flex-col justify-center'>
-                                                                                                <div className='text-[18px] font-medium text-[#373D42]'>{employee.employee_name}</div>
-                                                                                                <div className='text-[12px] font-normal text-[#7A8C96]'>{employee.email_address}</div>
-                                                                                            </div>
-
-
-                                                                                            <div className="flex items-center hidden">
-                                                                                                <img src="editIcon.svg" />
-                                                                                            </div>
-                                                                                        </div>
-                                                                                    </div>
-                                                                                    <div className='w-full h-[181px] border-t border-t-[#CBD3D6] mt-5 '>
-
-                                                                                        <div className='mt-7'>
-                                                                                            <div className=' w-full flex'>
-                                                                                                <span className='w-[50%] text-[12px] font-medium text-[#5F717B] pl-6 py-1 inline-block'>
-                                                                                                    {strings.employee_id_label}
-                                                                                                </span>
-                                                                                                <span className='w-[50%] text-[14px] font-semibold text-[#3E454C] pl-6 py-1 inline-block'>
-                                                                                                    {employee.org_employee_id}
-                                                                                                </span>
-                                                                                            </div>
-
-                                                                                            <div className=' w-full flex'>
-                                                                                                <span className='w-[50%] text-[12px] font-medium text-[#5F717B] pl-6 py-1 inline-block'>
-                                                                                                    {strings.designation_label}
-                                                                                                </span>
-                                                                                                <span className='w-[50%] text-[14px] font-semibold text-[#3E454C] pl-6 py-1 inline-block'>
-                                                                                                    {employee.employee_designation}
-                                                                                                </span>
-                                                                                            </div>
-                                                                                            <div className=' w-full flex'>
-                                                                                                <span className='w-[50%] text-[12px] font-medium text-[#5F717B] pl-6 py-1 inline-block'>
-                                                                                                    {strings.role_label}
-                                                                                                </span>
-                                                                                                <span className='w-[50%] text-[14px] font-semibold text-[#3E454C] pl-6 py-1 inline-block'>
-                                                                                                    {employee.role}
-                                                                                                </span>
-                                                                                            </div>
-                                                                                            <div className=' w-full flex'>
-                                                                                                <span className='w-[50%] text-[12px] font-medium text-[#5F717B] pl-6 py-1 inline-block'>
-                                                                                                    {strings.username_label}
-                                                                                                </span>
-                                                                                                <span className='w-[50%] text-[14px] font-semibold text-[#3E454C] pl-6 py-1 inline-block'>
-                                                                                                    {employee.username}
-                                                                                                </span>
-                                                                                            </div>
-                                                                                        </div>
-                                                                                    </div>
-                                                                                </div>
-                                                                            </div>
-                                                                        )}
-                                                                    </CommonModalComponent>
-                                                                )}
                                                             </td>
                                                         </tr>
                                                     ))}
                                                 </tbody>
+                                            )}
+                                            {isEmployeeProfileBoxOpen && selectedEmployee && (
+                                                <CommonModalComponent>
+                                                    {(isClickedOutOfModal) => (
+                                                        <div
+                                                            onClick={(e) => e.stopPropagation()}
+                                                            className={`bg-white p-6 rounded-lg shadow-lg md:w-[382px] w-[332px] h-[335px] transition-all duration-300
+                                                        ${isClickedOutOfModal ? "scale-105" : "scale-100"}`}>
+                                                            <div className='h-full w-full flex flex-col text-black font-inter'>
+                                                                <div className=' h-[32px] w-full flex justify-between items-center'>
+                                                                    <span className='text-[#3F434D] text-[14px] font-inter font-semibold'>{strings.employee_details}</span>
+                                                                    <div className=' cursor-pointer'
+                                                                        onClick={(e) => {
+                                                                            e.stopPropagation();
+                                                                            setIsEmployeeProfileBoxOpen(false);
+                                                                            setSelectedEmployee(null); 
+                                                                        }}>
+                                                                        <img src="/closeIcon.svg" alt="Close icon" className='w-[14px] h-[14px]' />
+                                                                    </div>
+                                                                </div>
+                                                                <div className="w-full h-[2px] bg-[#CBD3D6] mt-2 mb-8" />
+                                                                <div className='w-full h-[52px] flex items-center'>
+                                                                    <div className="w-[52px] h-[52px] flex items-center justify-center">
+                                                                        <img src={selectedEmployee.employee_profile_image || "/defaultUserPic.svg"} alt="Employee's avatar" className="w-[52px] h-[52px] rounded-full" />
+                                                                    </div>
+
+
+                                                                    <div className='w-full h-full ml-3 flex justify-between items-center font-inter'>
+
+                                                                        <div className='flex flex-col justify-center'>
+                                                                            <div className='text-[18px] font-medium text-[#373D42]'>{selectedEmployee.employee_first_name+" "+selectedEmployee.employee_last_name }</div>
+                                                                            <div className='text-[12px] font-normal text-[#7A8C96]'>{selectedEmployee.email_address}</div>
+                                                                        </div>
+
+
+                                                                        <div className="flex items-center hidden">
+                                                                            <img src="editIcon.svg" />
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                                <div className='w-full h-[181px] border-t border-t-[#CBD3D6] mt-5 '>
+
+                                                                    <div className='mt-7'>
+                                                                        <div className=' w-full flex'>
+                                                                            <span className='w-[50%] text-[12px] font-medium text-[#5F717B] pl-6 py-1 inline-block'>
+                                                                                {strings.employee_id_label}
+                                                                            </span>
+                                                                            <span className='w-[50%] text-[14px] font-semibold text-[#3E454C] pl-6 py-1 inline-block'>
+                                                                                {selectedEmployee.org_employee_id}
+                                                                            </span>
+                                                                        </div>
+
+                                                                        <div className=' w-full flex'>
+                                                                            <span className='w-[50%] text-[12px] font-medium text-[#5F717B] pl-6 py-1 inline-block'>
+                                                                                {strings.designation_label}
+                                                                            </span>
+                                                                            <span className='w-[50%] text-[14px] font-semibold text-[#3E454C] pl-6 py-1 inline-block'>
+                                                                                {selectedEmployee.employee_designation}
+                                                                            </span>
+                                                                        </div>
+                                                                        <div className=' w-full flex'>
+                                                                            <span className='w-[50%] text-[12px] font-medium text-[#5F717B] pl-6 py-1 inline-block'>
+                                                                                {strings.role_label}
+                                                                            </span>
+                                                                            <span className='w-[50%] text-[14px] font-semibold text-[#3E454C] pl-6 py-1 inline-block'>
+                                                                                {selectedEmployee.role}
+                                                                            </span>
+                                                                        </div>
+                                                                        <div className=' w-full flex'>
+                                                                            <span className='w-[50%] text-[12px] font-medium text-[#5F717B] pl-6 py-1 inline-block'>
+                                                                                {strings.username_label}
+                                                                            </span>
+                                                                            <span className='w-[50%] text-[14px] font-semibold text-[#3E454C] pl-6 py-1 inline-block'>
+                                                                                {selectedEmployee.username}
+                                                                            </span>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    )}
+                                                </CommonModalComponent>
                                             )}
                                         </table>
                                         : <div className='h-full w-full flex justify-center items-center'>{strings.no_employee}</div>
