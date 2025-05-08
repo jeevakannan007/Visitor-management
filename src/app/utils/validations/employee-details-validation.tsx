@@ -59,7 +59,7 @@ export default function validateForm(employeeFormData: EmployeeFormData): Valida
     } else if (!/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(employeeFormData.employee_email_id)) {
         errors.employee_email_id = strings.userEmailMessage;
         isValid = false;
-    } else if (employeeFormData.employee_first_name.length > 250) {
+    } else if (employeeFormData.employee_email_id.length > 250) {
         errors.employee_email_id = strings.userEmailIdlengthExcceds;
         isValid = false;
     }
