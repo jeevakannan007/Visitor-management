@@ -14,14 +14,18 @@ import Pagination from '../../visitor/components/Visitor-Components/VisitorPagin
 import debounce from 'lodash.debounce';
 import AddEmployeeModal from './AddEmployee';
 import styles from "../employee.module.css"
+import EditEmployeeModal from './EditEmployee';
 
 interface EmployeeData {
-    employee_id: string,
+    employee_id: number,
     org_employee_id: string,
-    employee_name: string,
+    employee_first_name: string,
+    employee_last_name: string,
     email_address: string,
     employee_designation: string,
+    employee_designation_id: number,
     role: string,
+    role_id: number,
     username: string,
     employee_profile_image: string
 }
@@ -49,9 +53,11 @@ function Employee({ onToggleMenu }: EmployeeProps) {
     const [isDropdownOpen, setIsDropdownOpen] = useState(false);
     const [position, setPosition] = useState({ top: 0, left: 0 });
     const [isEmployeeProfileBoxOpen, setIsEmployeeProfileBoxOpen] = useState<boolean>(false);
-    const [activeDropdownId, setActiveDropdownId] = useState<string | null>(null);
+    const [activeDropdownId, setActiveDropdownId] = useState<number | null>(null);
     const [showAddEmployee, setShowAddEmployee] = useState(false);
     const [selectedEmployee, setSelectedEmployee] = useState<EmployeeData | null>(null);
+    const [showEditEmployeePopUp, setShowEditEmployeePopUp] = useState<boolean>(false);
+    const [editEmployeeData, setEditEmployeeData] = useState<EmployeeData>();
 
     const employeeColumnName: Record<string, string> = {
         "Employee ID": "org_employee_id",
@@ -159,7 +165,7 @@ function Employee({ onToggleMenu }: EmployeeProps) {
         setCurrentPage(page);
     }
 
-    const toggleMenu = (employeeId: string) => {
+    const toggleMenu = (employeeId: number) => {
         if (isDropdownOpen) {
             setIsDropdownOpen(false);
         } else {
@@ -303,9 +309,9 @@ function Employee({ onToggleMenu }: EmployeeProps) {
                                                                     />
                                                                     <span
                                                                         className="font-semibold text-[#373D42] truncate whitespace-nowrap overflow-hidden block"
-                                                                        title={employee.employee_name}
+                                                                        title={`${employee.employee_first_name} ${employee.employee_last_name}`}
                                                                     >
-                                                                        {employee.employee_name}
+                                                                        {`${employee.employee_first_name} ${employee.employee_last_name}`}
                                                                     </span>
                                                                 </div>
                                                             </td>
@@ -343,7 +349,12 @@ function Employee({ onToggleMenu }: EmployeeProps) {
                                                                         style={{ top: `${position.top}px`, left: `${position.left}px` }}
                                                                     >
                                                                         <div className="px-1 py-2">
-                                                                            <div className={`hover:bg-blue-100 text-blue-600 rounded-md px-2 py-2 cursor-pointer ${!hasPermission("employee.update") && 'hidden'}`}>
+                                                                            <div className={`hover:bg-blue-100 text-blue-600 rounded-md px-2 py-2 cursor-pointer ${!hasPermission("employee.update") && 'hidden'}` } 
+                                                                            onClick={() => {
+                                                                                    setShowEditEmployeePopUp(true);
+                                                                                    setEditEmployeeData(employee);
+                                                                                }
+                                                                            }>
                                                                                 {strings.modify_option}
                                                                             </div>
                                                                             <div className={`hover:bg-red-100 text-red-600 px-2 py-2 rounded-md cursor-pointer ${!hasPermission("employee.delete") && 'hidden'}`}>
@@ -358,6 +369,13 @@ function Employee({ onToggleMenu }: EmployeeProps) {
                                                     ))}
                                                 </tbody>
                                             )}
+                                            {showEditEmployeePopUp && editEmployeeData && <EditEmployeeModal 
+                                                employeeData={editEmployeeData}
+                                                onClose={() => setShowEditEmployeePopUp(false)}
+                                                onUpdate={() => setShowEditEmployeePopUp(false)}
+                                                
+                                            />
+                                            }
                                             {isEmployeeProfileBoxOpen && selectedEmployee && (
                                                 <CommonModalComponent>
                                                     {(isClickedOutOfModal) => (
@@ -387,7 +405,7 @@ function Employee({ onToggleMenu }: EmployeeProps) {
                                                                     <div className='w-full h-full ml-3 flex justify-between items-center font-inter'>
 
                                                                         <div className='flex flex-col justify-center'>
-                                                                            <div className='text-[18px] font-medium text-[#373D42]'>{selectedEmployee.employee_name}</div>
+                                                                            <div className='text-[18px] font-medium text-[#373D42]'>{`${selectedEmployee.employee_first_name} ${selectedEmployee.employee_last_name}`}</div>
                                                                             <div className='text-[12px] font-normal text-[#7A8C96]'>{selectedEmployee.email_address}</div>
                                                                         </div>
 

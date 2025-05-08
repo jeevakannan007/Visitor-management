@@ -12,16 +12,18 @@ type Role = {
   };
 
   interface EmployeeData {
-    employee_id: string,
+    employee_id: number,
     org_employee_id: string,
-    employee_name: string,
+    employee_first_name: string,
+    employee_last_name: string,
     email_address: string,
     employee_designation: string,
+    employee_designation_id: number,
     role: string,
+    role_id: number,
     username: string,
     employee_profile_image: string
 }
-
 interface EditEmployeeModalProps {
   employeeData: EmployeeData;
   onClose: () => void;
@@ -30,11 +32,11 @@ interface EditEmployeeModalProps {
 
 const EditEmployeeModal: React.FC<EditEmployeeModalProps> = ({ employeeData, onClose, onUpdate }) => {
   const role: Role = {
-      role_id: 0,
+      role_id: employeeData.role_id,
       role: employeeData.role,
     };
     const designation: Designation = {
-      designation_id: 0,
+      designation_id: employeeData.employee_designation_id,
       designation: employeeData.employee_designation,
     }
   
@@ -48,8 +50,8 @@ const EditEmployeeModal: React.FC<EditEmployeeModalProps> = ({ employeeData, onC
       role: Role,
       employee_profile_image: File | null
     }>({
-      employee_first_name: employeeData.employee_name,
-      employee_last_name: '',
+      employee_first_name: employeeData.employee_first_name,
+      employee_last_name: employeeData.employee_last_name,
       employee_email_id: employeeData.email_address,
       designation: designation,
       role: role,
