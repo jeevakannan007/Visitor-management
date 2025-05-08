@@ -126,13 +126,13 @@ const AddEmployeeModal: React.FC<AddEmployeeModalProps> = ({ onClose, onSave }) 
     
     let toastErrors = [];
     
-    if (!employeeFormData.employee_first_name) toastErrors.push(strings.employee_first_name_label);
-    else if (!employeeFormData.employee_email_id) toastErrors.push(strings.employee_email_id_label);
-    else if (!employeeFormData.designation.designation_id) toastErrors.push(strings.designation_label);
-    else if (!employeeFormData.role.role_id) toastErrors.push(strings.role_label);
+    if (!employeeFormData.employee_first_name) toastErrors.push(strings.employee_first_name_required);
+    else if (!employeeFormData.employee_email_id) toastErrors.push(strings.employee_email_id_reuired);
+    else if (!employeeFormData.designation.designation_id) toastErrors.push(strings.designation_required);
+    else if (!employeeFormData.role.role_id) toastErrors.push(strings.role_required);
     
     if (toastErrors.length > 0) {
-      toast.error(`Please fill the ${toastErrors.join(` `)}`);
+      toast.error(`Please enter the ${toastErrors.join(` `)}`);
       return;
     }
     
