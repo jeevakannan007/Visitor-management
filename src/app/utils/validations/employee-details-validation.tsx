@@ -16,7 +16,7 @@ interface EmployeeFormData {
     employee_email_id: string,
     designation: Designation;
     role: Role;
-    employee_profile_image: File | null;
+    employee_profile_image: File | null | string;
 }
 
 interface ValidationResult {
@@ -26,7 +26,7 @@ interface ValidationResult {
         employee_email_id?: string,
         designation?: string,
         role?: string,
-        employee_profile_image?: File
+        employee_profile_image?: File | null | string
     };
     isValid: boolean;
   }

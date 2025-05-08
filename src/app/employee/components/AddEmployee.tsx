@@ -60,6 +60,9 @@ const AddEmployeeModal: React.FC<AddEmployeeModalProps> = ({ onClose, onSave }) 
   const [submitAfterDesignationSave, setSubmitAfterDesignationSave] = useState(false);
   const [isCreateBtnLoading, setIsCreateBtnLoading] = useState<boolean>(false);
 
+  useEffect(() => {console.log("employeeFormData::", employeeFormData);
+  }, [employeeFormData])
+
   const handleChange = async (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value, type } = e.target;
 
@@ -118,27 +121,26 @@ const AddEmployeeModal: React.FC<AddEmployeeModalProps> = ({ onClose, onSave }) 
   };
 
   const handleSubmit = async () => {
-    setIsCreateBtnLoading(true);
     toast.dismiss(); if (!employeeFormData.employee_first_name && !employeeFormData.employee_email_id && !employeeFormData.designation.designation_id && !employeeFormData.role.role_id) {
       toast.error(strings.allFields);
       return;
     }
-
+    
     let toastErrors = [];
-
+    
     if (!employeeFormData.employee_first_name) toastErrors.push(strings.employee_first_name_label);
     else if (!employeeFormData.employee_email_id) toastErrors.push(strings.employee_email_id_label);
     else if (!employeeFormData.designation.designation_id) toastErrors.push(strings.designation_label);
     else if (!employeeFormData.role.role_id) toastErrors.push(strings.role_label);
-
+    
     if (toastErrors.length > 0) {
       toast.error(`Please fill the ${toastErrors.join(` `)}`);
       return;
     }
-
+    
     const validation = validateForm(employeeFormData);
     const { employee_first_name, employee_last_name, employee_email_id, designation, role } = validation.errors;
-
+    
     setErrors({
       employee_first_name: employee_first_name || ``,
       employee_last_name: employee_last_name || ``,
@@ -146,19 +148,20 @@ const AddEmployeeModal: React.FC<AddEmployeeModalProps> = ({ onClose, onSave }) 
       designation: designation || ``,
       role: role || ``,
     });
-
+    
     if (employee_first_name) { toast.error(employee_first_name); return; }
     if (employee_last_name) { toast.error(employee_last_name); return; }
     if (employee_email_id) { toast.error(employee_email_id); return; }
     if (designation) { toast.error(designation); return; }
     if (role) { toast.error(role); return; }
-
-
+    
+    
+    setIsCreateBtnLoading(true);
     if (validation.isValid && hasPermission(strings.employee_create)) {
       const addEmployeeData = new FormData();
-      addEmployeeData.append("employee_first_name", employeeFormData.employee_first_name);
-      addEmployeeData.append("employee_last_name", employeeFormData.employee_last_name);
-      addEmployeeData.append("employee_email_id", employeeFormData.employee_email_id);
+      addEmployeeData.append("employee_first_name", employeeFormData.employee_first_name.trim());
+      addEmployeeData.append("employee_last_name", employeeFormData.employee_last_name.trim());
+      addEmployeeData.append("employee_email_id", employeeFormData.employee_email_id.trim());
       addEmployeeData.append("employee_designation_id", employeeFormData.designation.designation_id.toString());
       addEmployeeData.append("employee_role_id", employeeFormData.role.role_id.toString());
       if (employeeFormData.employee_profile_image)

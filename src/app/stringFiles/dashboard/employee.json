@@ -22,6 +22,7 @@
     "add_employee_details": "Add New Employee",
     "edit_employee_details": "Edit Employee",
     "employee_form_subTitle": "Enter the employee details below to create their account.",
+    "employee_form_edit_subTitle": "Enter the employee details below to edit their account.",
     "employee_first_name_label": "First Name",
     "employee_first_name_field_name": "employee_first_name",
     "first_name_field_place_holder": "Enter employee first name",
@@ -42,7 +43,9 @@
     "employee_profile_image_field_place_holder": "Upload an Image",
     "employee_profile_image_error_message": "Please upload a valid image file (JPG, JPEG, PNG, GIF, BMP, WEBP, or SVG).",
     "create_button": "Create",
+    "update_button": "Update",
     "cancel_button": "Cancel",
+    "yes_btn": "Yes",
     "allFields": "All fields are required!",
     "no_role_found": "No host found by search name",
     "create_designation_api_success_message": "Custom designation saved successfully",
@@ -53,5 +56,7 @@
     "employee_view": "employee.view",
     "employee_create": "employee.create",
     "employee_update": "employee.update",
-    "employee_delete": "employee.delete"
+    "employee_delete": "employee.delete",
+    "delete_employee_confirm_msg": "Are you sure you want to delete ?",
+    "something_went_wrong": "Something went wrong"
 }

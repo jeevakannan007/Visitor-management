@@ -3,7 +3,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import strings from '../../stringFiles/dashboard/employee.json';
 import TableHeader from '../../visitor/components/Visitor-Components/VisitorTableHeaders';
 import ContentLoader from 'react-content-loader';
-import { getFeaturePermissionList, getEmployees } from '@/src/app/utils/apiServices';
+import { getFeaturePermissionList, getEmployees, deleteEmployee } from '@/src/app/utils/apiServices';
 import toast from 'react-hot-toast';
 import { getLocalStorageItem, setLocalStorageItem } from '@/src/app/utils/helpers';
 import NavigationSkeletonLoader from '@/src/Loader/NavigationSkeletonLoader';
@@ -57,7 +57,10 @@ function Employee({ onToggleMenu }: EmployeeProps) {
     const [showAddEmployee, setShowAddEmployee] = useState(false);
     const [selectedEmployee, setSelectedEmployee] = useState<EmployeeData | null>(null);
     const [showEditEmployeePopUp, setShowEditEmployeePopUp] = useState<boolean>(false);
-    const [editEmployeeData, setEditEmployeeData] = useState<EmployeeData>();
+    const [editEmployeeData, setEditEmployeeData] = useState<EmployeeData | null>(null);
+    const [showDeleteEmployeePopUp, setShowDeleteEmployeePopUp] = useState<boolean>(false);
+    const [deleteEmployeeId, setDeleteEmployeeId] = useState<number | null>(null);
+    const [isDeleteBtnLoading, setIsDeleteBtnLoading] = useState<boolean>(false);
 
     const employeeColumnName: Record<string, string> = {
         "Employee ID": "org_employee_id",
@@ -217,6 +220,31 @@ function Employee({ onToggleMenu }: EmployeeProps) {
         };
     }, [activeDropdownId]);
 
+    useEffect(() => {console.log("IsDeleteBtnLoading: ",isDeleteBtnLoading);
+    }, [isDeleteBtnLoading])
+
+    const handleConfirmedDelete = async (employee_id: number) => {
+        setIsDeleteBtnLoading(true);
+        try {
+            const response = await deleteEmployee(employee_id);
+            if (response.status_code === 200) {
+                toast.dismiss();
+                toast.success(response.body.message);
+                fetchEmployees();
+                setDeleteEmployeeId(null);
+            }
+            else {
+                toast.dismiss();
+                toast.error(response.message);
+            }
+            setIsDeleteBtnLoading(false);
+        }
+        catch (error: any) {
+            toast.dismiss();
+            toast.error(error.message || strings.something_went_wrong);
+        }
+    }
+
     return isEmployeePageLoading ? (<NavigationSkeletonLoader />) :
         (
             <div className="w-full bg-gray-100 h-full text-[#373D42] overflow-auto">
@@ -263,7 +291,6 @@ function Employee({ onToggleMenu }: EmployeeProps) {
                                 onClose={() => setShowAddEmployee(false)}
                                 onSave={(data) => {
                                     fetchEmployees();
-                                    console.log(data);
                                 }}
                             />}
 
@@ -349,15 +376,20 @@ function Employee({ onToggleMenu }: EmployeeProps) {
                                                                         style={{ top: `${position.top}px`, left: `${position.left}px` }}
                                                                     >
                                                                         <div className="px-1 py-2">
-                                                                            <div className={`hover:bg-blue-100 text-blue-600 rounded-md px-2 py-2 cursor-pointer ${!hasPermission("employee.update") && 'hidden'}` } 
-                                                                            onClick={() => {
+                                                                            <div className={`hover:bg-blue-100 text-blue-600 rounded-md px-2 py-2 cursor-pointer ${!hasPermission("employee.update") && 'hidden'}`}
+                                                                                onClick={() => {
                                                                                     setShowEditEmployeePopUp(true);
                                                                                     setEditEmployeeData(employee);
                                                                                 }
-                                                                            }>
+                                                                                }>
                                                                                 {strings.modify_option}
                                                                             </div>
-                                                                            <div className={`hover:bg-red-100 text-red-600 px-2 py-2 rounded-md cursor-pointer ${!hasPermission("employee.delete") && 'hidden'}`}>
+                                                                            <div className={`hover:bg-red-100 text-red-600 px-2 py-2 rounded-md cursor-pointer ${!hasPermission("employee.delete") && 'hidden'}`}
+                                                                                onClick={() => {
+                                                                                    setDeleteEmployeeId(employee.employee_id);
+                                                                                    setShowDeleteEmployeePopUp(true);
+                                                                                }
+                                                                                }>
                                                                                 {strings.delete_options}
                                                                             </div>
                                                                         </div>
@@ -369,13 +401,74 @@ function Employee({ onToggleMenu }: EmployeeProps) {
                                                     ))}
                                                 </tbody>
                                             )}
-                                            {showEditEmployeePopUp && editEmployeeData && <EditEmployeeModal 
+                                            {showEditEmployeePopUp && editEmployeeData && <EditEmployeeModal
                                                 employeeData={editEmployeeData}
-                                                onClose={() => setShowEditEmployeePopUp(false)}
-                                                onUpdate={() => setShowEditEmployeePopUp(false)}
-                                                
+                                                onClose={() => {
+                                                    setEditEmployeeData(null);
+                                                    setShowEditEmployeePopUp(false)
+                                                }}
+                                                onUpdate={() => {
+                                                    setEditEmployeeData(null);
+                                                    setShowEditEmployeePopUp(false);
+                                                    fetchEmployees();
+                                                }
+                                                }
                                             />
                                             }
+                                            {showDeleteEmployeePopUp && deleteEmployeeId && (
+                                                <CommonModalComponent>
+                                                    {(isClickedOutOfModal) => (
+                                                        <div className={`relative bg-white rounded-lg shadow-lg md:w-[480px] w-[350px] h-[138px] transition-all duration-300
+                                                                            ${isClickedOutOfModal ? "scale-105" : "scale-100"}`} >
+
+                                                            <div className='mx-6 mt-7 mb-6 text-[16px]'>
+                                                                <div className='w-full flex justify-center'>
+                                                                    <span className=' font-normal'>{strings.delete_employee_confirm_msg}</span>
+                                                                </div>
+                                                                <div className="flex justify-between mt-7 w-full font-semibold">
+                                                                    <button onClick={(e) => {
+                                                                        e.stopPropagation();
+                                                                        setDeleteEmployeeId(null);
+                                                                        setShowDeleteEmployeePopUp(false);
+                                                                    }}
+                                                                        className="p-auto border border-[#A6B4BA] md:w-[208px] w-[120px] h-[40px] rounded-[8px] cursor-pointer">
+                                                                        {strings.cancel_button}
+                                                                    </button>
+                                                                    <button onClick={(e) => {
+                                                                        e.stopPropagation();
+                                                                        handleConfirmedDelete(deleteEmployeeId);
+                                                                    }}
+                                                                        className="p-auto  bg-blue-500 rounded-[8px] primary-btn md:w-[208px] w-[120px] h-[40px] flex items-center justify-center cursor-pointer">
+                                                                        {isDeleteBtnLoading ? (
+                                                                            <svg
+                                                                                className="animate-spin h-6 w-6 text-white"
+                                                                                xmlns="http://www.w3.org/2000/svg"
+                                                                                fill="none"
+                                                                                viewBox="0 0 24 24"
+                                                                            >
+                                                                                <circle
+                                                                                    className="opacity-25"
+                                                                                    cx="12"
+                                                                                    cy="12"
+                                                                                    r="10"
+                                                                                    stroke="currentColor"
+                                                                                    strokeWidth="4"
+                                                                                ></circle>
+                                                                                <path
+                                                                                    className="opacity-75"
+                                                                                    fill="currentColor"
+                                                                                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
+                                                                                ></path>
+                                                                            </svg>
+                                                                        ) : (strings.yes_btn)}
+                                                                    </button>
+                                                                </div>
+                                                            </div>
+
+                                                        </div>
+                                                    )}
+                                                </CommonModalComponent>
+                                            )}
                                             {isEmployeeProfileBoxOpen && selectedEmployee && (
                                                 <CommonModalComponent>
                                                     {(isClickedOutOfModal) => (
@@ -390,7 +483,7 @@ function Employee({ onToggleMenu }: EmployeeProps) {
                                                                         onClick={(e) => {
                                                                             e.stopPropagation();
                                                                             setIsEmployeeProfileBoxOpen(false);
-                                                                            setSelectedEmployee(null); 
+                                                                            setSelectedEmployee(null);
                                                                         }}>
                                                                         <img src="/closeIcon.svg" alt="Close icon" className='w-[14px] h-[14px]' />
                                                                     </div>
