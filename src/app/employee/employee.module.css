@@ -1,45 +1,23 @@
+@layer components {
+  .responsive-add-employee {
+    font-size: 16px;
+    margin-bottom: 28px;
+  }
 
-  @layer components {
+  @media (max-width: 490px) {
     .responsive-add-employee {
-      font-size: 16px;
-      margin-bottom: 28px;
-    }
-    @media (max-width: 490px) {
-      .responsive-add-employee {
-        font-size: 14px;
-      }
-    }
-    @media (max-width: 434px) {
-      .responsive-add-employee {
-        margin-bottom: 12px;
-      }
+      font-size: 14px;
     }
   }
+
+  @media (max-width: 434px) {
+    .responsive-add-employee {
+      margin-bottom: 12px;
+    }
+  }
+}
 
 .search-input-role {
-    outline: none !important;
-    border: none !important;
-  }
-
-.search-input{
-    outline: none !important;
-    border: none !important;
-    padding: 5px;
-  }
-  
-  .primary-btn{
-    color: var(--btnTxtPrimaryColor);
-    background-color: var(--btnPrimaryColor);
-  }
-
-  .required-Color {
-    color: var(--requiredOrErrorColor);
-  }
-
-  .primary-border {
-    border-color: var(--inputFieldBorderColor);
-  }
-
-  .primary-border:focus {
-    border: 1px solid var(--inputFieldBorderColor)
-  }
+  outline: none !important;
+  border: none !important;
+}

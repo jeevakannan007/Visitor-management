@@ -220,7 +220,8 @@ function Employee({ onToggleMenu }: EmployeeProps) {
         };
     }, [activeDropdownId]);
 
-    useEffect(() => {console.log("IsDeleteBtnLoading: ",isDeleteBtnLoading);
+    useEffect(() => {
+        console.log("IsDeleteBtnLoading: ", isDeleteBtnLoading);
     }, [isDeleteBtnLoading])
 
     const handleConfirmedDelete = async (employee_id: number) => {
@@ -254,10 +255,10 @@ function Employee({ onToggleMenu }: EmployeeProps) {
                         <div className='text-[18px] font-bold'>{strings.employeeManagementTitle}</div>
                     </div>
                     <div className='flex flex-row items-center'>
-                        <div className='flex flex-row items-center md:flex hidden'>
+                        <div className='flex flex-row items-center'>
                             <img src="/defaultUserPic.svg" className='min-w-8 min-h-8' />
                             <div className='flex flex-row items-center ml-2 mr-3 text-[12px] font-normal'>
-                                <span>{userFullName}</span>
+                                <span className='hidden md:inline'>{userFullName}</span>
                                 <img src="dropDownArrowIcon.svg" className='min-w-2 min-h-2 ml-2 hidden' />
                             </div>
                         </div>
@@ -275,14 +276,14 @@ function Employee({ onToggleMenu }: EmployeeProps) {
                                     name="search"
                                     autoComplete='off'
                                     placeholder={strings.search_here}
-                                    className={`font-bold w-full  p-0 !p-0 ${styles['search-input']}`}
+                                    className={`font-bold w-full  p-0 !p-0 search-input`}
                                     onChange={handleSearchChange}>
                                 </input>
                             </div>
                         </div>
                         <div className='flex sm:w-[157px] w-[77px] h-[40px] my-auto mr-4 justify-end'>
                             <button
-                                className={`w-[157px] h-[40px]  rounded-md flex items-center cursor-pointer ${styles['primary-btn']} ${!hasPermission(strings.employee_create) && 'hidden'}`}
+                                className={`w-[157px] h-[40px]  rounded-md flex items-center cursor-pointer primary-btn ${!hasPermission(strings.employee_create) && 'hidden'}`}
                                 onClick={() => setShowAddEmployee(true)}>
                                 <i className="flex items-center justify-center min-w-[14px] min-h-[14px]"><img src="/AddVisitorBtnIcon.svg" alt="icon" className="w-[14px] h-[14px] mr-[8px] ml-[12px]" /></i>
                                 <div className='font-medium'>{strings.add_btn}<span className='sm:flex sm:inline hidden'>{strings.employee_btn}</span></div>
