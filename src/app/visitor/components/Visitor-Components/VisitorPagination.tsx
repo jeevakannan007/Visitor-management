@@ -36,8 +36,8 @@ const Pagination: React.FC<Props> = ({ currentPage, totalPages, totalCount, onPa
   };
 
   return (
-    <div className="flex justify-between items-center h-[59px] w-full border-t border-gray/80 px-6 py-5">
-      <div className="h-[15px] flex-1 text-[12px] font-inter]">
+    <div className="flex justify-between items-center h-[59px] w-full border-t border-gray/80 px-6 py-1">
+      <div className=" flex-1 h-full text-[12px] font-inter flex items-center ">
         <span>{`Showing ${pageInfo.offSet}-${pageInfo.limit} of ${totalCount} ${currentComponent}`}</span>
       </div>
       <div className="flex justify-end items-center h-[20px] w-[144px]">

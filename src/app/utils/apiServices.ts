@@ -160,3 +160,39 @@ export const getEmployees = async (getEmployeeData: any) => {
   }
 };
 
+export const fetchRoles = async () => {
+  try {
+    const response = await apiClient.get(ApiConstants.employees.getRoles);
+    return response.data.body;
+  } catch (error: any) {
+    handleError(error);
+  }
+};
+
+
+export const fetchDesignations = async () => {
+  try {
+    const response = await apiClient.get(ApiConstants.employees.getDesignations);
+    return response.data.body;
+  } catch (error: any) {
+    handleError(error);
+  }
+};
+
+export const addDesignation = async (designation: any) => {
+  try {
+    const response = await apiClient.post(ApiConstants.employees.addDesignation, designation);
+    return response.data;
+  } catch (error: any) {
+    handleError(error);
+  }
+};
+
+export const addEmployee = async (employeeFormData: FormData) => {
+  try {
+    const response = await apiClient.post(ApiConstants.employees.addEmployee, employeeFormData);
+    return response.data;
+  } catch (error) {
+    handleError(error);
+  }
+};

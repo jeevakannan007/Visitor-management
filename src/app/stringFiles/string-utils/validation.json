@@ -4,8 +4,11 @@
     "organisationAddressMessage": "for address only letters, numbers, and ,./- are allowed.",
     "userNameMessage": "Only letters and digits are allowed.",
     "userPasswordMessage": "Password must be at least 8 characters long, include an uppercase letter, a number, and a special character - [@$!%*?&#].",
-    "userFirstNameMessage": "For first name only letters and spaces are allowed.",
-    "userLastNameMessage": "For last name only letters and spaces are allowed.",
+    "userFirstNameMessage": "First name should contain letters and spaces only.",
+    "userFirstNamelengthExcceds": "First name must be less than 250 characters.",
+    "userLastNamelengthExcceds": "Last name must be less than 250 characters.",
+    "userEmailIdlengthExcceds": "Email ID must be less than 250 characters.",
+    "userLastNameMessage": "First name should contain letters and spaces only.",
     "userEmailMessage": "Please enter a valid email (e.g., user@example.com).",
     "userName/EmailMessage":"Only letters and digits are allowed or Please enter a valid email (e.g., user@example.com).",
     "visitorNameLimitExceedErrorMessage": "For name please enter ",
@@ -17,5 +20,8 @@
     "aadhar_number_error_message": "Aadhaar number should be a valid 12-digit number starting with 2-9.",
     "email_error_message": "Please enter a valid email (e.g., user@example.com).",
     "visitor_image_error_message": "Please upload a valid image file (JPG, JPEG, PNG, GIF, BMP, WEBP, or SVG).",
-    "numbers_fields_error_message": "For this field only digits are allowed."
+    "numbers_fields_error_message": "For this field only digits are allowed.",
+    "designation_invalid_message": "Valid designation id starts from 1",
+    "role_invalid_message": "Valid role id starts from 1"
+
 }

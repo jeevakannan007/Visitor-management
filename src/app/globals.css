@@ -419,3 +419,26 @@ td.rdp-range_end {
   width: 18%;
   justify-content: end;
 }
+
+
+@layer components {
+  .responsive-width {
+    width: 75%;
+  }
+  @media (min-width: 400px) {
+    .responsive-width {
+      width: 252px;
+    }
+  }
+}
+
+@layer components {
+  .responsive-hover-width {
+    width: 95%;
+  }
+  @media (min-width: 400px) {
+    .responsive-hover-width {
+      width: 204px;
+    }
+  }
+}
