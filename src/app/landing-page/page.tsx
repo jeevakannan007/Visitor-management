@@ -7,6 +7,7 @@ import MainSkeletonLoader from "../../Loader/MainSkeletonLoader";
 import VisitorPage from "../visitor/page";
 import Login from "../sign-in/page";
 import strings from "../stringFiles/string-signup/signUp.json";
+import EmployeePage from "../employee/page";
 
 export const getToken = (token_name: string) => {
   return getCookie(token_name);
@@ -24,10 +25,15 @@ export default function Landing() {
     const isLoggedIn = !!token;
     setIsAuthenticated(isLoggedIn);
 
-    const protectedRoutes = ["/visitor"];
+    const protectedRoutes = ["/visitor", "/employee"];
 
     if (isLoggedIn) {
-        router.replace("/visitor");
+        if (pathName === "/visitor") {
+          router.replace("/visitor");
+        }
+        else if (pathName === "/employee") {
+          router.replace("/employee");
+        }
     } else {
       if (protectedRoutes.includes(pathName)) {
         router.replace("/sign-in");
@@ -44,6 +50,7 @@ export default function Landing() {
   if (isLoading) return <MainSkeletonLoader />;
 
   if (isAuthenticated && pathName === "/visitor") return <VisitorPage />;
+  if (isAuthenticated && pathName === "/employee") return <EmployeePage />;
   if (!isAuthenticated && pathName === "/sign-in") return <Login />;
   if (!isAuthenticated && pathName === "/") {
     return (
@@ -72,5 +79,4 @@ export default function Landing() {
       </div>
     );
   }
-  return null;
 }

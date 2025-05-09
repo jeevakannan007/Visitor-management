@@ -64,7 +64,7 @@ function Employee({ onToggleMenu }: EmployeeProps) {
 
     const employeeColumnName: Record<string, string> = {
         "Employee ID": "org_employee_id",
-        "Employee Name": "employee_name",
+        "Employee Name": "employee_first_name",
         "Email Address": "email_address",
         "Designation": "employee_designation",
         "Role": "role"
