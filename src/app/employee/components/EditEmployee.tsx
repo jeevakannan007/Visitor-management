@@ -167,7 +167,7 @@ const EditEmployeeModal: React.FC<EditEmployeeModalProps> = ({ employeeData, onC
 
 
     setIsCreateBtnLoading(true);
-    if (validation.isValid && hasPermission(strings.employee_create)) {
+    if (validation.isValid && hasPermission(strings.employee_update)) {
       const editEmployeeData = new FormData();
       editEmployeeData.append("employee_id", employeeData.employee_id.toString());
       editEmployeeData.append("employee_first_name", employeeFormData.employee_first_name);

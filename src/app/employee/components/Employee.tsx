@@ -13,7 +13,6 @@ import EmployeeTableSkeletonLoader from '@/src/Loader/EmployeeTableSkeletonLoade
 import Pagination from '../../visitor/components/Visitor-Components/VisitorPagination';
 import debounce from 'lodash.debounce';
 import AddEmployeeModal from './AddEmployee';
-import styles from "../employee.module.css"
 import EditEmployeeModal from './EditEmployee';
 
 interface EmployeeData {
@@ -337,9 +336,9 @@ function Employee({ onToggleMenu }: EmployeeProps) {
                                                                     />
                                                                     <span
                                                                         className="font-semibold text-[#373D42] truncate whitespace-nowrap overflow-hidden block"
-                                                                        title={`${employee.employee_first_name} ${employee.employee_last_name}`}
+                                                                        title={`${employee.employee_first_name} ${employee.employee_last_name !== null ? employee.employee_last_name : ''}`}
                                                                     >
-                                                                        {`${employee.employee_first_name} ${employee.employee_last_name}`}
+                                                                        {`${employee.employee_first_name} ${employee.employee_last_name !== null ? employee.employee_last_name : ''}`}
                                                                     </span>
                                                                 </div>
                                                             </td>
@@ -373,11 +372,11 @@ function Employee({ onToggleMenu }: EmployeeProps) {
                                                                 {activeDropdownId === employee.employee_id && (
                                                                     <div
                                                                         ref={dropdownRef}
-                                                                        className={`absolute w-[174px] font-normal bg-white shadow-lg rounded-lg border border-gray-300 z-10 transition-all ${!(hasPermission("employee.update") || hasPermission("employee.delete")) && 'hidden'}`}
+                                                                        className={`absolute w-[174px] font-normal bg-white shadow-lg rounded-lg border border-gray-300 z-10 transition-all ${!(hasPermission(strings.employee_update) || hasPermission(strings.employee_delete)) && 'hidden'}`}
                                                                         style={{ top: `${position.top}px`, left: `${position.left}px` }}
                                                                     >
                                                                         <div className="px-1 py-2">
-                                                                            <div className={`hover:bg-blue-100 text-blue-600 rounded-md px-2 py-2 cursor-pointer ${!hasPermission("employee.update") && 'hidden'}`}
+                                                                            <div className={`hover:bg-blue-100 text-blue-600 rounded-md px-2 py-2 cursor-pointer ${!hasPermission(strings.employee_update) && 'hidden'}`}
                                                                                 onClick={() => {
                                                                                     setShowEditEmployeePopUp(true);
                                                                                     setEditEmployeeData(employee);
@@ -385,7 +384,7 @@ function Employee({ onToggleMenu }: EmployeeProps) {
                                                                                 }>
                                                                                 {strings.modify_option}
                                                                             </div>
-                                                                            <div className={`hover:bg-red-100 text-red-600 px-2 py-2 rounded-md cursor-pointer ${!hasPermission("employee.delete") && 'hidden'}`}
+                                                                            <div className={`hover:bg-red-100 text-red-600 px-2 py-2 rounded-md cursor-pointer ${!hasPermission(strings.employee_delete) && 'hidden'}`}
                                                                                 onClick={() => {
                                                                                     setDeleteEmployeeId(employee.employee_id);
                                                                                     setShowDeleteEmployeePopUp(true);
@@ -499,7 +498,7 @@ function Employee({ onToggleMenu }: EmployeeProps) {
                                                                     <div className='w-full h-full ml-3 flex justify-between items-center font-inter'>
 
                                                                         <div className='flex flex-col justify-center'>
-                                                                            <div className='text-[18px] font-medium text-[#373D42]'>{`${selectedEmployee.employee_first_name} ${selectedEmployee.employee_last_name}`.length > 25 ? `${selectedEmployee.employee_first_name} ${selectedEmployee.employee_last_name}`.slice(0, 25) + "..." : `${selectedEmployee.employee_first_name} ${selectedEmployee.employee_last_name}` }</div>
+                                                                            <div className='text-[18px] font-medium text-[#373D42]'>{`${selectedEmployee.employee_first_name} ${selectedEmployee.employee_last_name !== null ? selectedEmployee.employee_last_name : ''}`.length > 25 ? `${selectedEmployee.employee_first_name} ${selectedEmployee.employee_last_name !== null ? selectedEmployee.employee_last_name: ''}`.slice(0, 25) + "..." : `${selectedEmployee.employee_first_name} ${selectedEmployee.employee_last_name !== null ? selectedEmployee.employee_last_name : ''}` }</div>
                                                                             <div className='text-[12px] font-normal text-[#7A8C96]'>{selectedEmployee.email_address.length > 35 ? selectedEmployee.email_address.slice(0, 35) + "..." : selectedEmployee.email_address}</div>
                                                                         </div>
 

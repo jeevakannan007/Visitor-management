@@ -60,7 +60,7 @@
     "error_fetch_message": "Error in fetching ",
     "employee_view": "employee.view",
     "employee_create": "employee.create",
-    "employee_update": "employee.update",
+    "employee_update": "employee.edit",
     "employee_delete": "employee.delete",
     "delete_employee_confirm_msg": "Are you sure you want to delete ?",
     "something_went_wrong": "Something went wrong",
