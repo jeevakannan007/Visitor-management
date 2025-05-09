@@ -219,10 +219,6 @@ function Employee({ onToggleMenu }: EmployeeProps) {
         };
     }, [activeDropdownId]);
 
-    useEffect(() => {
-        console.log("IsDeleteBtnLoading: ", isDeleteBtnLoading);
-    }, [isDeleteBtnLoading])
-
     const handleConfirmedDelete = async (employee_id: number) => {
         setIsDeleteBtnLoading(true);
         try {

@@ -60,10 +60,6 @@ const AddEmployeeModal: React.FC<AddEmployeeModalProps> = ({ onClose, onSave }) 
   const [submitAfterDesignationSave, setSubmitAfterDesignationSave] = useState(false);
   const [isCreateBtnLoading, setIsCreateBtnLoading] = useState<boolean>(false);
 
-  useEffect(() => {
-    console.log("employeeFormData::", employeeFormData);
-  }, [employeeFormData])
-
   const handleChange = async (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value, type } = e.target;
 
