@@ -33,6 +33,8 @@ export default function Landing() {
         }
         else if (pathName === "/employee") {
           router.replace("/employee");
+        } else {
+          router.replace("/visitor");
         }
     } else {
       if (protectedRoutes.includes(pathName)) {

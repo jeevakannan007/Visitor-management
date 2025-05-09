@@ -122,7 +122,6 @@ const AddEmployeeModal: React.FC<AddEmployeeModalProps> = ({ onClose, onSave }) 
   };
 
   const handleSubmit = async () => {
-    setIsCreateBtnLoading(true);
     toast.dismiss(); if (!employeeFormData.employee_first_name && !employeeFormData.employee_email_id && !employeeFormData.designation.designation_id && !employeeFormData.role.role_id) {
       toast.error(strings.allFields);
       return;
@@ -156,8 +155,8 @@ const AddEmployeeModal: React.FC<AddEmployeeModalProps> = ({ onClose, onSave }) 
     if (employee_email_id) { toast.error(employee_email_id); return; }
     if (designation) { toast.error(designation); return; }
     if (role) { toast.error(role); return; }
-    setIsCreateBtnLoading(true);
 
+    setIsCreateBtnLoading(true);
 
     if (validation.isValid && hasPermission(strings.employee_create)) {
       const addEmployeeData = new FormData();
