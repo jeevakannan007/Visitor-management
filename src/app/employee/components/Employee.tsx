@@ -499,8 +499,8 @@ function Employee({ onToggleMenu }: EmployeeProps) {
                                                                     <div className='w-full h-full ml-3 flex justify-between items-center font-inter'>
 
                                                                         <div className='flex flex-col justify-center'>
-                                                                            <div className='text-[18px] font-medium text-[#373D42]'>{`${selectedEmployee.employee_first_name} ${selectedEmployee.employee_last_name}`}</div>
-                                                                            <div className='text-[12px] font-normal text-[#7A8C96]'>{selectedEmployee.email_address}</div>
+                                                                            <div className='text-[18px] font-medium text-[#373D42]'>{`${selectedEmployee.employee_first_name} ${selectedEmployee.employee_last_name}`.length > 25 ? `${selectedEmployee.employee_first_name} ${selectedEmployee.employee_last_name}`.slice(0, 25) + "..." : `${selectedEmployee.employee_first_name} ${selectedEmployee.employee_last_name}` }</div>
+                                                                            <div className='text-[12px] font-normal text-[#7A8C96]'>{selectedEmployee.email_address.length > 35 ? selectedEmployee.email_address.slice(0, 35) + "..." : selectedEmployee.email_address}</div>
                                                                         </div>
 
 
@@ -526,7 +526,7 @@ function Employee({ onToggleMenu }: EmployeeProps) {
                                                                                 {strings.designation_label}
                                                                             </span>
                                                                             <span className='w-[50%] text-[14px] font-semibold text-[#3E454C] pl-6 py-1 inline-block'>
-                                                                                {selectedEmployee.employee_designation}
+                                                                                {selectedEmployee.employee_designation.length > 15 ? selectedEmployee.employee_designation.slice(0, 15) + "..." : selectedEmployee.employee_designation}
                                                                             </span>
                                                                         </div>
                                                                         <div className=' w-full flex'>
@@ -534,7 +534,7 @@ function Employee({ onToggleMenu }: EmployeeProps) {
                                                                                 {strings.role_label}
                                                                             </span>
                                                                             <span className='w-[50%] text-[14px] font-semibold text-[#3E454C] pl-6 py-1 inline-block'>
-                                                                                {selectedEmployee.role}
+                                                                                {selectedEmployee.role.length > 15 ? selectedEmployee.role.slice(0, 15) + '...' : selectedEmployee.role}
                                                                             </span>
                                                                         </div>
                                                                         <div className=' w-full flex'>
