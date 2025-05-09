@@ -8,6 +8,7 @@ import VisitorPage from "../visitor/page";
 import Login from "../sign-in/page";
 import strings from "../stringFiles/string-signup/signUp.json";
 import EmployeePage from "../employee/page";
+import { hasPagePermission } from "../RBAC-utilities/permission";
 
 export const getToken = (token_name: string) => {
   return getCookie(token_name);
@@ -28,13 +29,20 @@ export default function Landing() {
     const protectedRoutes = ["/visitor", "/employee"];
 
     if (isLoggedIn) {
-        if (pathName === "/visitor") {
+        if (pathName === "/visitor" && hasPagePermission("visitor")) {
           router.replace("/visitor");
         }
-        else if (pathName === "/employee") {
+        else if (pathName === "/employee" &&  hasPagePermission("employee")) {
           router.replace("/employee");
         } else {
-          router.replace("/visitor");
+          if(hasPagePermission("visitor"))
+          {  
+            router.replace("/visitor");
+          }
+          else if(hasPagePermission("employee"))
+          { 
+            router.replace("/employee");
+          }
         }
     } else {
       if (protectedRoutes.includes(pathName)) {
@@ -51,8 +59,8 @@ export default function Landing() {
 
   if (isLoading) return <MainSkeletonLoader />;
 
-  if (isAuthenticated && pathName === "/visitor") return <VisitorPage />;
-  if (isAuthenticated && pathName === "/employee") return <EmployeePage />;
+  if (isAuthenticated && pathName === "/visitor" && hasPagePermission("visitor")) return <VisitorPage />;
+  if (isAuthenticated && pathName === "/employee" && hasPagePermission("employee")) return <EmployeePage />;
   if (!isAuthenticated && pathName === "/sign-in") return <Login />;
   if (!isAuthenticated && pathName === "/") {
     return (
