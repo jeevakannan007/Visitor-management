@@ -87,7 +87,7 @@ const DoorwayLayout = ({ children }: { children: React.ReactNode }) => {
                 <img
                   src={`${activeComponent === "visitor"
                       ? "/activeVisitorIcon.svg"
-                      : "/inactiveVisitorIcon.svg"
+                      : "/InactiveVisitorIcon.svg"
                     }`}
                   alt="icon"
                   className="w-full h-full"
