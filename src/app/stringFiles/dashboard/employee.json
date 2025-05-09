@@ -63,5 +63,6 @@
     "employee_update": "employee.update",
     "employee_delete": "employee.delete",
     "delete_employee_confirm_msg": "Are you sure you want to delete ?",
-    "something_went_wrong": "Something went wrong"
+    "something_went_wrong": "Something went wrong",
+    "empty_add_designation_msg": "Please enter designation"
 }

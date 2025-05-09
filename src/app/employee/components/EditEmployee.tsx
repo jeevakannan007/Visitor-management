@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import EmployeeForm from './EmployeeForm';
 import CommonModalComponent from '../../CommonModalComponent';
 import toast from 'react-hot-toast';
@@ -121,6 +121,14 @@ const EditEmployeeModal: React.FC<EditEmployeeModalProps> = ({ employeeData, onC
     }));
     setSubmitAfterDesignationSave(true);
   };
+
+  useEffect(() => {
+    if (submitAfterDesignationSave) {
+      handleSubmit();
+      setSubmitAfterDesignationSave(false);
+    }
+  }, [submitAfterDesignationSave]);
+
 
   const handleSubmit = async () => {
     toast.dismiss(); if (!employeeFormData.employee_first_name && !employeeFormData.employee_email_id && !employeeFormData.designation.designation_id && !employeeFormData.role.role_id) {

@@ -214,8 +214,12 @@ const EmployeeForm: React.FC<EmployeeFormProps> = ({
 
 
     const submitCustomDesignation = async () => {
-        const trimmedDesignation = customDesignation.trim().replace(strings.other_value, "").trim();
-        if (!trimmedDesignation) return null;
+        const trimmedDesignation = customDesignation.trim().replace(strings.other_value.trim(), "").trim();
+        if (!trimmedDesignation) {
+            toast.dismiss();
+            toast.error(strings.empty_add_designation_msg);
+            return null;
+        }
 
         try {
             setIsDesignationLoading(true);
