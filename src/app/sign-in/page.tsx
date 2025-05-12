@@ -61,6 +61,9 @@ export default function Login() {
       else if(hasPagePermission("employee")) {
         router.replace("/employee");
       }
+      else {
+        router.replace("/access-denied");
+      }
       toast.dismiss();
       setIsSubmitLoading(false);
       toast.success(response.body.message)

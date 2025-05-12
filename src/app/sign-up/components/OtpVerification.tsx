@@ -131,6 +131,9 @@ export default function OtpVerification({ onBack }: { onBack: () => void }) {
             else if (hasPagePermission("employee")) {
                 router.replace("/employee");
             }
+            else {
+                router.replace("/access-denied");
+            }
         }
         else {
             toast.dismiss();

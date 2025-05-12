@@ -9,6 +9,7 @@ import Login from "../sign-in/page";
 import strings from "../stringFiles/string-signup/signUp.json";
 import EmployeePage from "../employee/page";
 import { hasPagePermission } from "../RBAC-utilities/permission";
+import NoPageAccess from "../access-denied/page";
 
 export const getToken = (token_name: string) => {
   return getCookie(token_name);
@@ -43,6 +44,9 @@ export default function Landing() {
           { 
             router.replace("/employee");
           }
+          else {
+            router.replace("/access-denied");
+          }
         }
     } else {
       if (protectedRoutes.includes(pathName)) {
@@ -59,8 +63,9 @@ export default function Landing() {
 
   if (isLoading) return <MainSkeletonLoader />;
 
-  if (isAuthenticated && pathName === "/visitor" && hasPagePermission("visitor")) return <VisitorPage />;
-  if (isAuthenticated && pathName === "/employee" && hasPagePermission("employee")) return <EmployeePage />;
+  if (isAuthenticated && pathName === "/visitor") return <VisitorPage />;
+  if (isAuthenticated && pathName === "/employee") return <EmployeePage />;
+  if (isAuthenticated && pathName === "/access-denied" ) return <NoPageAccess />
   if (!isAuthenticated && pathName === "/sign-in") return <Login />;
   if (!isAuthenticated && pathName === "/") {
     return (
