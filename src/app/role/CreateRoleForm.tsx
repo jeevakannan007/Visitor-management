@@ -280,58 +280,67 @@ const CreateRoleForm: React.FC<CreateRoleFormProps> = ({ onSave, onClose, initia
               onChange={handleNameChange}
               placeholder={strings.create_name_field_place_holder}
               className={`border p-2 rounded w-full ${errors.name ? 'border-red-500' : ''}`}
+              onKeyDown={(e) => {
+                if (e.key === " " && name === "") e.preventDefault();
+              }}
             />
             {errors.name && <p className="text-red-500 text-xs mt-1">{errors.name}</p>}
           </div>
           
 
           {/* Access Type */}
-          <div className="sm:col-span-2">
-            <label className="block mb-1">
-              {strings.access_label}
-              <span className="text-red-500">*</span>
-            </label>
-            <div className={`flex flex-col sm:flex-row gap-4 ${errors.accessType ? 'border border-red-500 p-2 rounded' : ''}`}>
-              <label className="flex items-center gap-2 border px-4 py-2 rounded w-full sm:w-1/2">
-                <div className="relative">
-                  <input
-                    type="checkbox"
-                    checked={accessType.web}
-                    onChange={() => handleAccessChange("web")}
-                    className="sr-only"
-                  />
-                  <div className={`w-4 h-4 border border-gray-300 rounded flex items-center justify-center ${accessType.web ? 'bg-blue-500 border-blue-500' : 'bg-white'}`}>
-                    {accessType.web && (
-                      <svg className="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M5 13l4 4L19 7"></path>
-                      </svg>
-                    )}
-                  </div>
-                </div>
-                <span className="ml-2">{strings.web_access}</span>
-              </label>
-              <label className="flex items-center gap-2 border px-4 py-2 rounded w-full sm:w-1/2">
-                <div className="relative">
-                  <input
-                    type="checkbox"
-                    checked={accessType.mobile}
-                    onChange={() => handleAccessChange("mobile")}
-                    className="sr-only"
-                  />
-                  <div className={`w-4 h-4 border border-gray-300 rounded flex items-center justify-center ${accessType.mobile ? 'bg-blue-500 border-blue-500' : 'bg-white'}`}>
-                    {accessType.mobile && (
-                      <svg className="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M5 13l4 4L19 7"></path>
-                      </svg>
-                    )}
-                  </div>
-                </div>
-                <span className="ml-2">{strings.mobile_access}</span>
-              </label>
-            </div>
-            {errors.accessType && <p className="text-red-500 text-xs mt-1">{errors.accessType}</p>}
-          </div>
+        <div className="sm:col-span-2">
+  <label className="block mb-1">
+    {strings.access_label}
+    <span className="text-red-500">*</span>
+  </label>
 
+  <div className="flex flex-col sm:flex-row gap-4">
+    {/* Web Access */}
+    <label className={`flex items-center gap-2 px-4 py-2 rounded w-full sm:w-1/2 border ${errors.accessType && !accessType.web ? 'border-red-500' : 'border-gray-300'}`}>
+      <div className="relative">
+        <input
+          type="checkbox"
+          checked={accessType.web}
+          onChange={() => handleAccessChange("web")}
+          className="sr-only"
+        />
+        <div className={`w-4 h-4 rounded flex items-center justify-center ${accessType.web ? 'bg-blue-500 border-blue-500' : 'bg-white border border-gray-300'}`}>
+          {accessType.web && (
+            <svg className="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M5 13l4 4L19 7" />
+            </svg>
+          )}
+        </div>
+      </div>
+      <span className="ml-2">{strings.web_access}</span>
+    </label>
+
+    {/* Mobile Access */}
+    <label className={`flex items-center gap-2 px-4 py-2 rounded w-full sm:w-1/2 border ${errors.accessType && !accessType.mobile ? 'border-red-500' : 'border-gray-300'}`}>
+      <div className="relative">
+        <input
+          type="checkbox"
+          checked={accessType.mobile}
+          onChange={() => handleAccessChange("mobile")}
+          className="sr-only"
+        />
+        <div className={`w-4 h-4 rounded flex items-center justify-center ${accessType.mobile ? 'bg-blue-500 border-blue-500' : 'bg-white border border-gray-300'}`}>
+          {accessType.mobile && (
+            <svg className="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M5 13l4 4L19 7" />
+            </svg>
+          )}
+        </div>
+      </div>
+      <span className="ml-2">{strings.mobile_access}</span>
+    </label>
+  </div>
+
+  {errors.accessType && (
+    <p className="text-red-500 text-xs mt-1">{errors.accessType}</p>
+  )}
+</div>
 
           {/* Description */}
           <div className="sm:col-span-2">
@@ -343,6 +352,10 @@ const CreateRoleForm: React.FC<CreateRoleFormProps> = ({ onSave, onClose, initia
               onChange={e => setDescription(e.target.value)}
               placeholder={strings.description_placeholder}
               className="border rounded w-full h-24 p-2 resize-none"
+              onKeyDown={(e) => {
+                if (e.key === " " && description === "") e.preventDefault();
+              }}
+              
             />
           </div>
 

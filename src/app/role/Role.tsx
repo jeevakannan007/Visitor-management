@@ -8,6 +8,8 @@ import AddRole from "./AddRole";
 import ContentLoader from "react-content-loader";
 import RoleTableSkeletonLoader from "./RoleTableSkeletonLoader";
 import TableHeader from "./RoleHeader";
+import styles from "./scroll.module.css";
+
 
 interface RoleData {
   id?: number;
@@ -176,7 +178,7 @@ const Role = () => {
         noOfUsers: 5,
         status: "Inactive",
         accessType: [strings.mobile_access],
-        description: "Can only view reports and analytics.",
+        description: "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
         features: {
           dashboard: true,
           analysis: true,
@@ -192,7 +194,7 @@ const Role = () => {
         noOfUsers: 5,
         status: "Inactive",
         accessType: [strings.mobile_access],
-        description: "Can only view reports and analytics.",
+        description: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
         features: {
           dashboard: true,
           analysis: true,
@@ -208,7 +210,7 @@ const Role = () => {
         noOfUsers: 5,
         status: "Inactive",
         accessType: [strings.mobile_access],
-        description: "Can only view reports and analytics.",
+        description: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
         features: {
           dashboard: true,
           analysis: true,
@@ -470,7 +472,7 @@ const Role = () => {
           <div className="fixed inset-0 bg-black/50 flex justify-center items-center z-20 pl-[272px] "  onClick={handleOutModal}>
             <div
               className={`bg-white shadow-lg transition-all duration-300 transform overflow-y-auto 
-              w-full h-full max-w-full max-h-full mx-4  ${
+              w-full h-full max-w-full max-h-full mx-4 ${styles.slideInAnimation} ${
           isClickedOutOfModal ? 'scale-105' : 'scale-100'
         } 
               sm:mx-0 sm:fixed sm:top-1/2 sm:right-0 sm:-translate-y-1/2 
@@ -478,7 +480,7 @@ const Role = () => {
             >
               <div className="p-6 space-y-7">
                 <div className="flex justify-between items-center ">
-                  <h3 className=" text-[#5F717B] text-xl font-inter">{strings.edit_label}</h3>
+                  <h3 className=" text-[#5F717B] text-lg font-inter">{strings.edit_label}</h3>
                   <button
                     onClick={handleCloseModal}
                     className="text-[#5F717B] text-l"
@@ -488,7 +490,7 @@ const Role = () => {
                 </div>
 
                 <div className="flex justify-between items-center">
-                  <h1 className="text-2xl font-Inter h-[16px] w-[103px] text-[#212529]  ">{selectedRole.name}</h1>
+                  <h1 className="text-xl font-Inter h-[16px] w-[103px] text-[#212529]  ">{selectedRole.name}</h1>
                   {/* <button
                     className="hidden text-gray-500 text-xl"
                     onClick={handleEditClick}
@@ -500,19 +502,19 @@ const Role = () => {
                 <div className="w-[576px] flex flex-col gap-3">
                   
                   <div className="flex items-center h-6">
-                    <span className="w-[160px] text-[#7A8C96] text-l">
+                    <span className="w-[160px] text-[#7A8C96] text-sm">
                       {strings.access_label}
                     </span>
-                    <strong className="w-[416px] text-l">
+                    <strong className="w-[416px] text-base">
                       {selectedRole.accessType.join(", ")}
                     </strong>
                   </div>
 
                   <div className="flex items-center h-6">
-                    <span className="w-[160px] text-[#7A8C96] text-l">
+                    <span className="w-[160px] text-[#7A8C96] text-sm">
                       {strings.no_Of_user}
                     </span>
-                    <strong className="w-[416px] text-l">
+                    <strong className="w-[416px] text-sm">
                       {selectedRole.noOfUsers}
                     </strong>
                   </div>
@@ -585,7 +587,7 @@ const Role = () => {
                 <button onClick={closeUserModal} className="text-gray-500">
                   <div className="tooltip">
                     <img
-                      src="/backicon.svg"
+                      src="/closeIcon.svg"
                       alt="Close Icon"
                       className="w-5 h-5 cursor-pointer"
                     />
@@ -697,11 +699,15 @@ const Role = () => {
                         setMenuVisible(null);
                       }}
                     >
-                      <td className="p-4">
-                        <div className="tooltip font-semibold text-[#373D42] truncate whitespace-nowrap overflow-hidden">
-                          {role.name}
-                        </div>
-                      </td>
+                     <td className="p-4 max-w-[200px]"> {/* Set max width */}
+  <div
+    className="tooltip font-semibold text-[#373D42] truncate whitespace-nowrap overflow-hidden"
+    title={role.name}
+  >
+    {role.name}
+  </div>
+</td>
+
                       <td className="p-4">{role.accessType.join(", ")}</td>
                       <td className="p-4">
                         <button
@@ -711,21 +717,22 @@ const Role = () => {
                           {role.noOfUsers || 0}
                         </button>
                       </td>
-                      <td className="p-2  mr-3 relative">
-  {role.description?.length > 10 ? (
-    <div className="group  mr-4 text-[#373D42] truncate whitespace-nowrap overflow-hidden cursor-default">
-      {`${role.description.slice(0, 40)}...`}
-
-      <div className="absolute z-2 hidden group-hover:block bg-gray-400 text-white text-xs rounded py-1 px-2 ml-2 top-full w-48 break-words shadow-lg">
-        {role.description}
-      </div>
+                      <td className="p-4 max-w-[300px]">
+  <div className="relative group">
+    <div className="truncate overflow-hidden text-[#5F717B] text-sm">
+      {role.description}
     </div>
-  ) : (
-    <div className="font-semibold mr-4 text-[#373D42] truncate whitespace-nowrap overflow-hidden cursor-default">
-      {role.description || "-"}
+    <div 
+      className={`absolute z-2 invisible group-hover:visible bg-gray-50 text-[#373D42]  text-xs rounded py-1 px-2 whitespace-normal break-words left-0 max-h-[100px] overflow-y-auto max-w-[250px] shadow-md
+        ${styles.customScroll} ${
+        index > roles.length - 4 ? 'bottom-full mb-1' : 'top-full mt-1 '
+      }`}
+    >
+      {role.description}
     </div>
-  )}
+  </div>
 </td>
+
 
 
 
@@ -749,11 +756,10 @@ const Role = () => {
   }}
   className="p-4 text-gray-400 relative"
 >
-  <div className="flex flex-col items-center space-y-1 cursor-pointer">
-    <span className="w-0.5 h-1 bg-gray-400 rounded-full"></span>
-    <span className="w-0.5 h-1 bg-gray-400 rounded-full"></span>
-    <span className="w-0.5 h-1 bg-gray-400 rounded-full"></span>
-  </div>
+<div className="flex items-center justify-center cursor-pointer">
+  <img src="/threedot.svg" alt="edit" className="w-3 h-3" />
+</div>
+
 
   {menuVisible === index && (
     <div

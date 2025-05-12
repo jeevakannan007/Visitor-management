@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import CreateRoleForm from './CreateRoleForm';
+import styles from './scroll.module.css';
 
 interface RoleData {
   id?: number;
@@ -42,10 +43,11 @@ const AddRole = ({ onSave, onClose, roleToEdit }: AddRoleProps) => {
       <div
         className={`bg-white shadow-lg transition-all duration-300 transform overflow-y-auto ${
           isClickedOutOfModal ? 'scale-105' : 'scale-100'
-        } 
+        } ${styles.slideInAnimation}
+
         w-full h-full max-w-full max-h-full mx-4 
         sm:mx-0 sm:fixed sm:top-1/2 sm:right-0 sm:-translate-y-1/2 
-        sm:w-[640px] sm:h-[864px]`}
+        sm:w-[640px] sm:h-[864px] `}
       >
         <CreateRoleForm
         onClose={onClose}
