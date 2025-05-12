@@ -13,6 +13,11 @@ import EmployeeTableSkeletonLoader from '@/src/Loader/EmployeeTableSkeletonLoade
 import Pagination from '../../visitor/components/Visitor-Components/VisitorPagination';
 import debounce from 'lodash.debounce';
 import AddEmployeeModal from './AddEmployee';
+import ConfirmSignOut from "@/src/app/ConfirmSignOut";
+import { removeToken } from "../../utils/CookiesManagement";
+import { removeAllLocalStorageItem } from "../../utils/helpers";
+import styles from "../../change-password.module.css";
+import ChangePassword from '../../ChangePassword';
 
 interface EmployeeData {
     employee_id: string,
@@ -209,6 +214,13 @@ function Employee({ onToggleMenu }: EmployeeProps) {
         }
     };
 
+    const handleSignOut = () => {
+        removeAllLocalStorageItem();
+        removeToken("auth-token");
+        removeToken("csrftoken");
+        window.location.href = "/sign-in";
+      };
+
     const handleClickOutside = (event: MouseEvent) => {
         const activeDropdown = dropdownRef.current;
         const activeButton = buttonRefs.current[activeDropdownId ?? ""];
@@ -234,7 +246,8 @@ function Employee({ onToggleMenu }: EmployeeProps) {
 
     return isEmployeePageLoading ? (<NavigationSkeletonLoader />) :
         (
-            <div className="w-full bg-gray-100 h-full text-[#373D42] overflow-auto">
+            <div className="w-full bg-gray-100 h-full text-[#373D42] overflow-auto"
+            onClick={() => setSmallmodel(false)}>
                 <div className='w-full h-[72px] flex flex-row justify-between items-center'>
                     <div className='py-5 flex flex-row items-center'>
                         <img src="sideMenu.svg" className='w-6 h-6 md:hidden block mr-3' onClick={onToggleMenu} />
@@ -244,8 +257,83 @@ function Employee({ onToggleMenu }: EmployeeProps) {
                         <div className='flex flex-row items-center'>
                             <img src="/defaultUserPic.svg" className='min-w-8 min-h-8' />
                             <div className='flex flex-row items-center ml-2 mr-3 text-[12px] font-normal'>
-                                <span className='hidden md:inline'>{userFullName}</span>
-                                <img src="dropDownArrowIcon.svg" className='min-w-2 min-h-2 ml-2 hidden' />
+                                {/********/}
+                                <div className="relative inline-block" ref={dropdownRef}>
+      <div className="flex items-center">
+        <span
+          className="cursor-pointer"
+          onClick={(e) => {
+            e.stopPropagation();
+            setSmallmodel((prev) => !prev);
+          }}
+        >
+          {userFullName}
+        </span>
+        <img
+          src="dropDownArrowIcon.svg"
+          className={`min-w-2 min-h-2 ml-2 cursor-pointer transition-transform duration-50 ${
+            smallModel ? 'rotate-180' : ''
+          }`}
+          onClick={(e) => {
+            e.stopPropagation();
+            setSmallmodel((prev) => !prev);
+          }}
+          alt="Toggle Arrow"
+        />
+      </div>
+
+      {smallModel && (
+        <div className={`absolute w-[170px] right-1 mt-2 font-normal bg-white shadow-lg rounded-lg border border-gray-300 z-10 ${styles['animate-fade-down']}`}>
+          <div className="py-1">
+            {/* Change Password */}
+            <div
+              className="rounded-md px-2 py-2 mx-1 hover:bg-[#EFF3F6] cursor-pointer transition-colors"
+              onClick={() => {
+                setIsChangePasswordModel(true);
+                setSmallmodel(true);
+              }}
+            >
+              <div className="flex items-center gap-2">
+                <img src="/changeIcon.svg" alt="Change Icon" className="w-5 h-6" />
+                <span className="text-[#5F717B] text-[14px] font-opensans inline">
+                  {strings.change_password}
+                </span>
+              </div>
+            </div>
+
+            {/* Sign Out */}
+            <div
+              className="px-3 py-2 rounded-md mx-1 hover:bg-[#EFF3F6] cursor-pointer transition-colors"
+              onClick={() => {
+                setIsSignOutBoxOpened(true);
+                setSmallmodel(true);
+              }}
+            >
+              <div className="flex items-center gap-2">
+                <img src="/signOutIcon.svg" alt="Sign Out Icon" />
+                <span className="text-[#5F717B] text-[14px] font-opensans font-medium">
+                  {strings.sign_out_label}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {ischangePasswordModel && (
+        <ChangePassword onClose={() => setIsChangePasswordModel(false)} />
+      )}
+      {isSignOutBoxOpened && (
+        <ConfirmSignOut
+          onConfirmed={handleSignOut}
+          onClose={() => setIsSignOutBoxOpened(false)}
+        />
+      )}
+    </div>
+
+
+
+
                             </div>
                         </div>
                         <img src="notificationBellIcon.svg" className='min-w-6 min-h-6 ml-6 hidden' />
