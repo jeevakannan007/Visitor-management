@@ -55,7 +55,7 @@ const Pagination: React.FC<Props> = ({ currentPage, totalPages, totalCount, onPa
         pageClassName={"rounded-full cursor-pointer px-[5px]"}
         previousClassName={`cursor-pointer ${currentPage === 1 && "opacity-40"}`}
         nextClassName={`cursor-pointer ${currentPage === totalPages && "opacity-40"}`}
-        disabledClassName={"opacity-40"}
+        disabledClassName={"opacity-40 pointer-events-none"}
       />
       </div>
     </div>

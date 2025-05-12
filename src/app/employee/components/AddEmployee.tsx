@@ -100,7 +100,6 @@ const AddEmployeeModal: React.FC<AddEmployeeModalProps> = ({ onClose, onSave }) 
     }
   };
 
-  useEffect(() => { console.log(employeeFormData) }, [employeeFormData])
 
   useEffect(() => {
     if (submitAfterDesignationSave) {
@@ -123,22 +122,22 @@ const AddEmployeeModal: React.FC<AddEmployeeModalProps> = ({ onClose, onSave }) 
       toast.error(strings.allFields);
       return;
     }
-    
+
     let toastErrors = [];
-    
+
     if (!employeeFormData.employee_first_name) toastErrors.push(strings.employee_first_name_required);
     else if (!employeeFormData.employee_email_id) toastErrors.push(strings.employee_email_id_reuired);
     else if (!employeeFormData.designation.designation_id) toastErrors.push(strings.designation_required);
     else if (!employeeFormData.role.role_id) toastErrors.push(strings.role_required);
-    
+
     if (toastErrors.length > 0) {
       toast.error(`Please enter the ${toastErrors.join(` `)}`);
       return;
     }
-    
+
     const validation = validateForm(employeeFormData);
     const { employee_first_name, employee_last_name, employee_email_id, designation, role } = validation.errors;
-    
+
     setErrors({
       employee_first_name: employee_first_name || ``,
       employee_last_name: employee_last_name || ``,
@@ -146,20 +145,20 @@ const AddEmployeeModal: React.FC<AddEmployeeModalProps> = ({ onClose, onSave }) 
       designation: designation || ``,
       role: role || ``,
     });
-    
+
     if (employee_first_name) { toast.error(employee_first_name); return; }
     if (employee_last_name) { toast.error(employee_last_name); return; }
     if (employee_email_id) { toast.error(employee_email_id); return; }
     if (designation) { toast.error(designation); return; }
     if (role) { toast.error(role); return; }
-    setIsCreateBtnLoading(true);
 
+    setIsCreateBtnLoading(true);
 
     if (validation.isValid && hasPermission(strings.employee_create)) {
       const addEmployeeData = new FormData();
-      addEmployeeData.append("employee_first_name", employeeFormData.employee_first_name);
-      addEmployeeData.append("employee_last_name", employeeFormData.employee_last_name);
-      addEmployeeData.append("employee_email_id", employeeFormData.employee_email_id);
+      addEmployeeData.append("employee_first_name", employeeFormData.employee_first_name.trim());
+      addEmployeeData.append("employee_last_name", employeeFormData.employee_last_name.trim());
+      addEmployeeData.append("employee_email_id", employeeFormData.employee_email_id.trim());
       addEmployeeData.append("employee_designation_id", employeeFormData.designation.designation_id.toString());
       addEmployeeData.append("employee_role_id", employeeFormData.role.role_id.toString());
       if (employeeFormData.employee_profile_image)
@@ -167,6 +166,8 @@ const AddEmployeeModal: React.FC<AddEmployeeModalProps> = ({ onClose, onSave }) 
 
       const response = await addEmployee(addEmployeeData);
       if (response.status_code === 200) {
+        toast.dismiss;
+        toast.success(response.body.message);
         onSave(employeeFormData);
         onClose();
       }

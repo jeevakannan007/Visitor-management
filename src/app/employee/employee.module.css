@@ -1,23 +1,23 @@
+@layer components {
+  .responsive-add-employee {
+    font-size: 16px;
+    margin-bottom: 28px;
+  }
 
-  @layer components {
+  @media (max-width: 490px) {
     .responsive-add-employee {
-      font-size: 16px;
-      margin-bottom: 28px;
-    }
-    @media (max-width: 490px) {
-      .responsive-add-employee {
-        font-size: 14px;
-      }
-    }
-    @media (max-width: 434px) {
-      .responsive-add-employee {
-        margin-bottom: 12px;
-      }
+      font-size: 14px;
     }
   }
+
+  @media (max-width: 434px) {
+    .responsive-add-employee {
+      margin-bottom: 12px;
+    }
+  }
+}
 
 .search-input-role {
-    outline: none !important;
-    border: none !important;
-  }
-
+  outline: none !important;
+  border: none !important;
+}

@@ -20,7 +20,7 @@ interface EmployeeFormData {
     employee_email_id: string,
     designation: Designation;
     role: Role;
-    employee_profile_image: File | null;
+    employee_profile_image: File | null | string;
 }
 
 interface EmployeeFormProps {
@@ -48,7 +48,6 @@ const EmployeeForm: React.FC<EmployeeFormProps> = ({
     const roleDropdownRef = useRef<HTMLDivElement>(null);
     const roleInputRef = useRef<HTMLInputElement | null>(null);
 
-
     const [isDesignationOther, setIsDesignationOther] = useState<boolean>(false);
     const [roleOptions, setRoleOptions] = useState<Role[]>([]);
     const [filteredRoleOption, setFilteredRoleOption] = useState<Role[]>([]);
@@ -60,10 +59,31 @@ const EmployeeForm: React.FC<EmployeeFormProps> = ({
     const [isDesignationLoading, setIsDesignationLoading] = useState<boolean>(false);
     const [customDesignation, setCustomDesignation] = useState(strings.other_value);
     const [errorsInFetchAPIs, setErrorsInFetchAPIs] = useState<string[]>([]);
+    const [imageUrl, setImageUrl] = useState<string | null>(null);
 
     useEffect(() => {
-        console.log("isRoleDropDownOpen ::", isRoleDropDownOpen);
-    }, [isRoleDropDownOpen])
+        createURLProfileImageObject();
+    }, [employeeFormData.employee_profile_image]);
+
+    const createURLProfileImageObject = () => {
+        if (employeeFormData.employee_profile_image instanceof File) {
+            const objectUrl = URL.createObjectURL(employeeFormData.employee_profile_image);
+            setImageUrl(objectUrl);
+
+            return () => {
+                URL.revokeObjectURL(objectUrl);
+            };
+        } else if (typeof employeeFormData.employee_profile_image === "string") {
+            setImageUrl(employeeFormData.employee_profile_image);
+        } else {
+            setImageUrl(null);
+        }
+
+    }
+
+    useEffect(() => {
+        if (isEditing) setSearchRoleValue(employeeFormData.role.role)
+    }, [])
 
     useEffect(() => {
         loadRoles();
@@ -120,7 +140,6 @@ const EmployeeForm: React.FC<EmployeeFormProps> = ({
     useEffect(() => {
         const handleClickOutside = (e: MouseEvent) => {
             if (roleDropdownRef.current && !roleDropdownRef.current.contains(e.target as Node)) {
-                console.log("Outside click");
                 setIsRoleDropDownOpen(false);
             }
         };
@@ -182,7 +201,7 @@ const EmployeeForm: React.FC<EmployeeFormProps> = ({
         onChange(e);
     };
 
-    const createSyntheticEvent = (name: string, value: string) =>
+    const createSyntheticEvent = (name: string, value: string | null) =>
         ({ target: { name, value } } as React.ChangeEvent<HTMLInputElement>);
 
     const handleSave = async (data: any) => {
@@ -195,8 +214,12 @@ const EmployeeForm: React.FC<EmployeeFormProps> = ({
 
 
     const submitCustomDesignation = async () => {
-        const trimmedDesignation = customDesignation.trim().replace(strings.other_value, "").trim();
-        if (!trimmedDesignation) return null;
+        const trimmedDesignation = customDesignation.trim().replace(strings.other_value.trim(), "").trim();
+        if (!trimmedDesignation) {
+            toast.dismiss();
+            toast.error(strings.empty_add_designation_msg);
+            return null;
+        }
 
         try {
             setIsDesignationLoading(true);
@@ -224,12 +247,16 @@ const EmployeeForm: React.FC<EmployeeFormProps> = ({
         }
     };
 
+    const handleClearProfilePhoto = () => {
+        onChange(createSyntheticEvent("employee_profile_image", null));
+    }
+
     return (
         <div className="pt-8">
             <h2 className="text-[22px] font-semibold mb-2 px-6">
                 {isEditing ? strings.edit_employee_details : strings.add_employee_details}
             </h2>
-            <p className={`text-gray-500 font-semibold px-6 ${styles['responsive-add-employee']}`}>{strings.employee_form_subTitle}</p>
+            <p className={`text-gray-500 font-semibold px-6 ${styles['responsive-add-employee']}`}>{isEditing ? strings.employee_form_edit_subTitle : strings.employee_form_subTitle}</p>
 
             <div className="grid grid-cols-2 gap-y-5 gap-x-5 px-6 text-[14px] font-normal ">
                 <div>
@@ -479,9 +506,31 @@ const EmployeeForm: React.FC<EmployeeFormProps> = ({
                         htmlFor="employee_profile_image"
                         className={`border p-2 rounded w-[100%] h-[40px] block cursor-pointer text-gray-400 primary-border flex items-center overflow-hidden`}
                     >
-                        <i className="flex items-center justify-center min-w-[22px] min-h-[22px] shadow-sm mr-2 rounded-md"><img src="/uploadImageIcon.svg" alt="icon" className="w-[12px] h-[11px] m-[5px] " /></i>
-                        <span className="truncate w-full">{employeeFormData.employee_profile_image ? employeeFormData.employee_profile_image.name : strings.employee_profile_image_field_place_holder}</span>
+                        <i className="flex items-center justify-center min-w-[22px] min-h-[22px] shadow-sm mr-2 rounded-md"><img
+                            src={imageUrl || "/uploadImageIcon.svg"}
+                            alt="icon"
+                            className={
+                                !imageUrl
+                                    ? "w-[12px] h-[11px] m-[5px]"
+                                    : "w-[22px] h-[22px] rounded-md"
+                            }
+                        /></i>
+                        <span className="truncate w-full">{employeeFormData.employee_profile_image ? (employeeFormData.employee_profile_image instanceof File ? employeeFormData.employee_profile_image.name : "") : strings.employee_profile_image_field_place_holder}</span>
+                        {imageUrl && (
+                            <button
+                                type="button"
+                                className=""
+                                onClick={(e) => {
+                                    e.preventDefault();
+                                    e.stopPropagation();
+                                    handleClearProfilePhoto();
+                                }}
+                            >
+                                <img src="/clearPhotoIcon.svg" alt="clear" />
+                            </button>
+                        )}
                     </label>
+
                 </div>
             </div>
 
@@ -491,7 +540,7 @@ const EmployeeForm: React.FC<EmployeeFormProps> = ({
                     {strings.cancel_button}
                 </button>
                 <button
-                    onClick={(data) => {handleSave(data); }}
+                    onClick={(data) => { handleSave(data); }}
                     className={`mr-6 bg-blue-500 text-white rounded-[8px] w-[80px] h-[36px] cursor-pointer flex items-center justify-center primary-btn  ${isCreateBtnLoading ? 'opacity-50 cursor-not-allowed' : ''
                         }`}
                     disabled={isCreateBtnLoading}
@@ -518,7 +567,7 @@ const EmployeeForm: React.FC<EmployeeFormProps> = ({
                             ></path>
                         </svg>
                     ) : (
-                        strings.create_button
+                        isEditing ? strings.update_button : strings.create_button
                     )}
                 </button>
 

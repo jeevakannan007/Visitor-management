@@ -25,13 +25,7 @@ const ConfirmSignOut: React.FC<Props> = ({ onConfirmed, onClose }) => {
         <div className={`fixed inset-0 bg-black/50 flex justify-center items-center z-20 md:pl-[272px]`} onClick={handleOutModal}>
             <div className={`relative bg-white rounded-lg shadow-lg md:w-[480px] w-[350px] h-[138px] transition-all duration-300
                     ${isClickedOutOfModal ? "scale-105" : "scale-100"}`}>
-                <div className='absolute top-4 right-4 cursor-pointer'
-                    onClick={(e) => {
-                        e.stopPropagation();
-                        onClose();
-                    }}>
-                    <img src="/closeIcon.svg" alt="Close icon" className='w-4 h-4' />
-                </div>
+              
                 <div className='mx-6 mt-7 mb-6 text-[16px]'>
                     <div className='w-full flex justify-center'>
                         <span className=' font-normal'>{strings.signout_confirm_msg}</span>

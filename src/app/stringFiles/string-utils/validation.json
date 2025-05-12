@@ -22,6 +22,8 @@
     "visitor_image_error_message": "Please upload a valid image file (JPG, JPEG, PNG, GIF, BMP, WEBP, or SVG).",
     "numbers_fields_error_message": "For this field only digits are allowed.",
     "designation_invalid_message": "Valid designation id starts from 1",
-    "role_invalid_message": "Valid role id starts from 1"
+    "role_invalid_message": "Valid role id starts from 1",
+    "no_page_access_header":"Access Denied",
+    "no_page_access_body": "You do not have permission to access any page. Please contact the administrator for assistance."
 
 }

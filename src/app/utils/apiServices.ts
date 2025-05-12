@@ -196,3 +196,23 @@ export const addEmployee = async (employeeFormData: FormData) => {
     handleError(error);
   }
 };
+
+export const editEmployee = async (employeeFormData: FormData) => {
+  try {
+    const response = await apiClient.patch(ApiConstants.employees.editEmployee, employeeFormData);
+    return response.data;
+  } catch (error) {
+    handleError(error);
+  }
+};
+
+export const deleteEmployee = async (employee_id: any) => {
+  try {
+    const response = await apiClient.delete(ApiConstants.employees.deleteEmployee, {
+      data: { employee_id },
+  });
+    return response.data;
+  } catch (error) {
+    handleError(error);
+  }
+};
