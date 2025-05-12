@@ -43,10 +43,10 @@ function Employee({ onToggleMenu }: EmployeeProps) {
     const [currentPage, setCurrentPage] = useState(1);
     const [totalPages, setTotalPages] = useState(1);
     const [totalEmployees, setTotalEmployees] = useState(0);
-    const [sortKey, setSortKey] = useState("Employee ID");
+    const [sortKey, setSortKey] = useState("Employee Name");
     const [sortOrder, setSortOrder] = useState<"asc" | "desc">("asc");
     const [isEmployeesLoading, setIsEmployeessLoading] = useState(false);
-    const [columnSortValue, setColumnSortValue] = useState<string>("org_employee_id");
+    const [columnSortValue, setColumnSortValue] = useState<string>("employee_first_name");
     const [userFullName, SetUserFullName] = useState<string>("");
     const [isEmployeePageLoading, setIsEmployeePageLoading] = useState<boolean>(true);
     const [isDropdownOpen, setIsDropdownOpen] = useState(false);
@@ -60,6 +60,7 @@ function Employee({ onToggleMenu }: EmployeeProps) {
     const [showDeleteEmployeePopUp, setShowDeleteEmployeePopUp] = useState<boolean>(false);
     const [deleteEmployeeId, setDeleteEmployeeId] = useState<number | null>(null);
     const [isDeleteBtnLoading, setIsDeleteBtnLoading] = useState<boolean>(false);
+    const [searchValue, setSearchValue] = useState('');
 
     const employeeColumnName: Record<string, string> = {
         "Employee ID": "org_employee_id",
@@ -98,7 +99,14 @@ function Employee({ onToggleMenu }: EmployeeProps) {
         setTotalPages(Math.ceil(employeesData.length / 10));
     }, [currentPage]);
 
-    const fetchEmployees = async (sortColumn: string = "org_employee_id", searchKey: string = "") => {
+    useEffect(() => {
+        if (employeesData.length === 0 && currentPage > 1)
+        {
+            setCurrentPage((prev) => prev-1)
+        }
+    }, [employeesData])
+
+    const fetchEmployees = async (sortColumn: string = "employee_first_name", searchKey: string = "") => {
         if (hasPermission(strings.employee_view)) {
             setIsEmployeessLoading(true);
             const employee_per_page = 10;
@@ -137,7 +145,7 @@ function Employee({ onToggleMenu }: EmployeeProps) {
         setSortOrder(order);
         const columnKey = (order === strings.desc_order ? "-" : "") + employeeColumnName[key];
         setColumnSortValue(columnKey);
-        fetchEmployees(columnKey);
+        fetchEmployees(columnKey, searchValue);
     };
 
     const handleSearchIconClick = () => {
@@ -159,8 +167,12 @@ function Employee({ onToggleMenu }: EmployeeProps) {
 
 
     const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const searchKey = e.target.value;
-        debouncedFetch(searchKey)
+        const searchKey = e.target.value.trim();
+        setSearchValue(searchKey); 
+        
+        if (searchKey !== searchValue) {
+            debouncedFetch(searchKey.trim()); 
+        }
     };
 
     const handlePageChange = (page: number) => {
@@ -262,7 +274,7 @@ function Employee({ onToggleMenu }: EmployeeProps) {
                 </div>
                 <div className="mx-auto w-full h-[87%] rounded-md bg-white border border-[#A6B4BA] flex flex-col overflow-auto">
                     <div className='h-[79px] w-full bg-white flex flex-row justify-between'>
-                        <div className={`flex items-center h-full flex-1 my-auto ml-6 ${!hasPermission(strings.employee_view) && 'invisible'}`}>
+                        <div className={`flex items-center h-full flex-1 my-auto ml-6 mr-3 ${!hasPermission(strings.employee_view) && 'invisible'}`}>
                             <i className="flex items-center justify-center min-w-[24px] min-h-[24px] mr-3" onClick={handleSearchIconClick}><img src="/searchIcon.svg" alt="icon" className="w-[18px] h-[18px]" /></i>
                             <div className='text-[14px] text-gray/20 flex-1'>
                                 <input
@@ -270,6 +282,7 @@ function Employee({ onToggleMenu }: EmployeeProps) {
                                     ref={searchInputRef}
                                     name="search"
                                     autoComplete='off'
+                                    value={searchValue}
                                     placeholder={strings.search_here}
                                     className={`font-bold w-full  p-0 !p-0 search-input`}
                                     onChange={handleSearchChange}>
@@ -332,7 +345,7 @@ function Employee({ onToggleMenu }: EmployeeProps) {
                                                                     />
                                                                     <span
                                                                         className="font-semibold text-[#373D42] truncate whitespace-nowrap overflow-hidden block"
-                                                                        title={`${employee.employee_first_name} ${employee.employee_last_name !== null ? employee.employee_last_name : ''}`}
+                                                                        title={`${employee.employee_first_name} ${employee.employee_last_name !== null ? employee.employee_last_name : ''}`.replace(/(.{25})/g, "$1\n")}
                                                                     >
                                                                         {`${employee.employee_first_name} ${employee.employee_last_name !== null ? employee.employee_last_name : ''}`}
                                                                     </span>
@@ -341,7 +354,7 @@ function Employee({ onToggleMenu }: EmployeeProps) {
 
                                                             <td
                                                                 className="px-3  py-[0.73%] min-w-[80px] max-w-[180px] truncate whitespace-nowrap overflow-hidden"
-                                                                title={employee.email_address}
+                                                                title={employee.email_address.replace(/(.{25})/g, "$1\n")}
                                                             >{employee.email_address}</td>
 
                                                             <td className="px-3  py-[0.73%] min-w-[70px] max-w-[180px] whitespace-nowrap" >{employee.employee_designation}</td>
@@ -470,7 +483,7 @@ function Employee({ onToggleMenu }: EmployeeProps) {
                                                     {(isClickedOutOfModal) => (
                                                         <div
                                                             onClick={(e) => e.stopPropagation()}
-                                                            className={`bg-white p-6 rounded-lg shadow-lg md:w-[382px] w-[332px] h-[335px] transition-all duration-300
+                                                            className={`bg-white p-6 rounded-lg shadow-lg md:w-[382px] w-[332px] transition-all duration-300
                                                         ${isClickedOutOfModal ? "scale-105" : "scale-100"}`}>
                                                             <div className='h-full w-full flex flex-col text-black font-inter'>
                                                                 <div className=' h-[32px] w-full flex justify-between items-center'>
@@ -494,17 +507,23 @@ function Employee({ onToggleMenu }: EmployeeProps) {
                                                                     <div className='w-full h-full ml-3 flex justify-between items-center font-inter'>
 
                                                                         <div className='flex flex-col justify-center'>
-                                                                            <div className='text-[18px] font-medium text-[#373D42]'>{`${selectedEmployee.employee_first_name} ${selectedEmployee.employee_last_name !== null ? selectedEmployee.employee_last_name : ''}`.length > 25 ? `${selectedEmployee.employee_first_name} ${selectedEmployee.employee_last_name !== null ? selectedEmployee.employee_last_name: ''}`.slice(0, 25) + "..." : `${selectedEmployee.employee_first_name} ${selectedEmployee.employee_last_name !== null ? selectedEmployee.employee_last_name : ''}` }</div>
-                                                                            <div className='text-[12px] font-normal text-[#7A8C96]'>{selectedEmployee.email_address.length > 35 ? selectedEmployee.email_address.slice(0, 35) + "..." : selectedEmployee.email_address}</div>
+                                                                            <div className='text-[18px] font-medium text-[#373D42]' title={`${selectedEmployee.employee_first_name} ${selectedEmployee.employee_last_name !== null ? selectedEmployee.employee_last_name : ''}`.replace(/(.{25})/g, "$1\n")}>{`${selectedEmployee.employee_first_name} ${selectedEmployee.employee_last_name !== null ? selectedEmployee.employee_last_name : ''}`.length > 25 ? `${selectedEmployee.employee_first_name} ${selectedEmployee.employee_last_name !== null ? selectedEmployee.employee_last_name: ''}`.slice(0, 25) + "..." : `${selectedEmployee.employee_first_name} ${selectedEmployee.employee_last_name !== null ? selectedEmployee.employee_last_name : ''}` }</div>
+                                                                            <div className='text-[12px] font-normal text-[#7A8C96]'title={selectedEmployee.email_address.replace(/(.{25})/g, "$1\n")} >{selectedEmployee.email_address.length > 35 ? selectedEmployee.email_address.slice(0, 35) + "..." : selectedEmployee.email_address}</div>
                                                                         </div>
 
 
-                                                                        <div className="flex items-center hidden">
+                                                                        <div className="flex items-center" onClick={(e) => {
+                                                                            e.stopPropagation();
+                                                                            setIsEmployeeProfileBoxOpen(false);
+                                                                            setSelectedEmployee(null);
+                                                                            setShowEditEmployeePopUp(true);
+                                                                            setEditEmployeeData(selectedEmployee);
+                                                                        }}>
                                                                             <img src="editIcon.svg" />
                                                                         </div>
                                                                     </div>
                                                                 </div>
-                                                                <div className='w-full h-[181px] border-t border-t-[#CBD3D6] mt-5 '>
+                                                                <div className='w-full border-t border-t-[#CBD3D6] mt-5 '>
 
                                                                     <div className='mt-7'>
                                                                         <div className=' w-full flex'>
@@ -520,16 +539,16 @@ function Employee({ onToggleMenu }: EmployeeProps) {
                                                                             <span className='w-[50%] text-[12px] font-medium text-[#5F717B] pl-6 py-1 inline-block'>
                                                                                 {strings.designation_label}
                                                                             </span>
-                                                                            <span className='w-[50%] text-[14px] font-semibold text-[#3E454C] pl-6 py-1 inline-block'>
-                                                                                {selectedEmployee.employee_designation.length > 15 ? selectedEmployee.employee_designation.slice(0, 15) + "..." : selectedEmployee.employee_designation}
+                                                                            <span className='w-[50%] text-[14px] font-semibold text-[#3E454C] pl-6 py-1 inline-block whitespace-normal'>
+                                                                                {selectedEmployee.employee_designation}
                                                                             </span>
                                                                         </div>
                                                                         <div className=' w-full flex'>
                                                                             <span className='w-[50%] text-[12px] font-medium text-[#5F717B] pl-6 py-1 inline-block'>
                                                                                 {strings.role_label}
                                                                             </span>
-                                                                            <span className='w-[50%] text-[14px] font-semibold text-[#3E454C] pl-6 py-1 inline-block'>
-                                                                                {selectedEmployee.role.length > 15 ? selectedEmployee.role.slice(0, 15) + '...' : selectedEmployee.role}
+                                                                            <span className='w-[50%] text-[14px] font-semibold text-[#3E454C] pl-6 py-1 inline-block whitespace-normal'>
+                                                                                {selectedEmployee.role}
                                                                             </span>
                                                                         </div>
                                                                         <div className=' w-full flex'>

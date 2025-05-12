@@ -180,6 +180,8 @@ const EditEmployeeModal: React.FC<EditEmployeeModalProps> = ({ employeeData, onC
 
       const response = await editEmployee(editEmployeeData);
       if (response.status_code === 200) {
+        toast.dismiss;
+        toast.success(response.body.message);
         onUpdate(employeeFormData);
         onClose();
       }

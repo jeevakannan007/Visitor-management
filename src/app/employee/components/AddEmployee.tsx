@@ -166,6 +166,8 @@ const AddEmployeeModal: React.FC<AddEmployeeModalProps> = ({ onClose, onSave }) 
 
       const response = await addEmployee(addEmployeeData);
       if (response.status_code === 200) {
+        toast.dismiss;
+        toast.success(response.body.message);
         onSave(employeeFormData);
         onClose();
       }
