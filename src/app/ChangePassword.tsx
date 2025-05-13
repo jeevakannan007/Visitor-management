@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import strings from "./stringFiles/string-signin/changed-password.json";
 import toast from "react-hot-toast";
+import validatePasswordChange from "./utils/validations/change-pass-valildation";
 
 interface ChangePasswordProps {
   onClose: () => void;
@@ -43,70 +44,23 @@ const ChangePassword: React.FC<ChangePasswordProps> = ({ onClose }) => {
   };
 
   const handleSave = () => {
-    let isValid = true;
-    const newErrors = {
-      oldPassword: "",
-      newPassword: "",
-    };
+    const validationResult = validatePasswordChange({
+      oldPassword,
+      newPassword,
+    });
 
-   
-    toast.dismiss();
+    setErrors(validationResult.errors);
 
-    if(!newPassword.trim() && !oldPassword.trim()) {
-      newErrors.oldPassword = strings.All_fields_are_required;
-      newErrors.newPassword = strings.All_fields_are_required;
-      isValid = false;
+    if (validationResult.isValid) {
+      setIsLoading(true);
+
+      setTimeout(() => {
+        toast.dismiss();
+        toast.success(strings.password_changed_success, {});
+        setIsLoading(false);
+        onClose();
+      }, 1500);
     }
-
-    else if (!oldPassword.trim()) {
-      newErrors.oldPassword = strings.old_password_required_label;
-      isValid = false;
-    } else if (oldPassword.length < 4) {
-      newErrors.oldPassword = strings.Old_password_must_be_at_least_4_characters;
-      isValid = false;
-    }
-
-    if (!newPassword.trim()) {
-      newErrors.newPassword = strings.new_password_required_label;
-      isValid = false;
-    } else if (newPassword.length < 4) {
-      newErrors.newPassword = strings.New_password_must_be_at_least_4_characters;
-      isValid = false;
-    } else if (oldPassword === newPassword) {
-      newErrors.newPassword =
-        strings.New_password_must_be_different_from_old_password;
-      isValid = false;
-    }
-
-    setErrors(newErrors);
-
-    
-    if (!isValid) {
-      const firstError = newErrors.oldPassword || newErrors.newPassword;
-      toast.error(firstError, {
-        style: {
-          background: "#EF4444",
-          color: "white",
-          fontSize: "14px",
-          padding: "6px",
-        },
-      });
-      return;
-    }
-
-    
-    setIsLoading(true);
-    
-   
-   
-    
-    
-    setTimeout(() => {
-      toast.dismiss(); 
-      toast.success(strings.password_changed_success);
-      setIsLoading(false);
-      onClose();
-    }, 1500);
   };
 
   const handleOutModal = (e: React.MouseEvent<HTMLDivElement, MouseEvent>) => {
@@ -115,7 +69,6 @@ const ChangePassword: React.FC<ChangePasswordProps> = ({ onClose }) => {
       setIsClickedOutOfModal(true);
       setTimeout(() => {
         setIsClickedOutOfModal(false);
-        ;
       }, 300);
     }
   };
@@ -216,7 +169,6 @@ const ChangePassword: React.FC<ChangePasswordProps> = ({ onClose }) => {
               )}
             </button>
           </div>
-          
         </div>
 
         <div className="mt-4">
@@ -299,11 +251,7 @@ const ChangePassword: React.FC<ChangePasswordProps> = ({ onClose }) => {
               )}
             </button>
           </div>
-          
         </div>
-
-        
-       
 
         <div className="flex justify-center space-x-2 mt-6">
           <button
@@ -319,27 +267,29 @@ const ChangePassword: React.FC<ChangePasswordProps> = ({ onClose }) => {
             disabled={isLoading}
           >
             {isLoading ? (
-                        <svg
-                            className="animate-spin h-4 w-4 text-white"
-                            xmlns="http://www.w3.org/2000/svg"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                        >
-                            <circle
-                                className="opacity-25"
-                                cx="12"
-                                cy="12"
-                                r="10"
-                                stroke="currentColor"
-                                strokeWidth="4"
-                            ></circle>
-                            <path
-                                className="opacity-75"
-                                fill="currentColor"
-                                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
-                            ></path>
-                        </svg>
-                    )  : strings.save_btn}
+              <svg
+                className="animate-spin h-4 w-4 text-white"
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+              >
+                <circle
+                  className="opacity-25"
+                  cx="12"
+                  cy="12"
+                  r="10"
+                  stroke="currentColor"
+                  strokeWidth="4"
+                ></circle>
+                <path
+                  className="opacity-75"
+                  fill="currentColor"
+                  d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
+                ></path>
+              </svg>
+            ) : (
+              strings.save_btn
+            )}
           </button>
         </div>
       </div>
