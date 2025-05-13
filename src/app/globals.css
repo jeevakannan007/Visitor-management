@@ -413,8 +413,6 @@ td.rdp-range_end {
   width: 18%;
   justify-content: end;
 }
-
-
 @layer components {
   .responsive-width {
     width: 75%;
@@ -436,3 +434,4 @@ td.rdp-range_end {
     }
   }
 }
+

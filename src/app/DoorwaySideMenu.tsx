@@ -54,7 +54,7 @@ const DoorwayLayout = ({ children }: { children: React.ReactNode }) => {
           </span>
         </div>
 
-        <div className="h-[86%] flex flex-col justify-center items-between">
+        <div className="h-[86%] flex flex-col justify-start items-between">
           <div className={`space-y-3`}>
             <div
               className={`hidden flex items-center h-[36px] md:w-[224px] w-[10px] pl-2 cursor-pointer rounded-[4px]
@@ -123,20 +123,7 @@ const DoorwayLayout = ({ children }: { children: React.ReactNode }) => {
             </div>
           </div>
 
-          <div
-            className={`flex mt-auto h-[24px] w-full cursor-pointer  items-end`}
-            onClick={() => setIsSignOutBoxOpened(true)}>
-            <div className="w-5 h-5 my-1 ml-1">
-              <img
-                src="/signOutIcon.svg"
-                alt="icon"
-                className="w-full h-full md:ml-0 ml-[6px]"
-              />
-            </div>
-            <span className={`ml-6 text-[#7A8C96] text-[16px] `}>
-              {strings.signOut}
-            </span>
-          </div>
+          
         </div>
         </div>
       </div>

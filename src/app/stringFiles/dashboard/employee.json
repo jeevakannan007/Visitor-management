@@ -11,6 +11,8 @@
     "username_label": "Username",
     "modify_option": "Modify",
     "delete_options": "Delete",
+    "change_password":"Change Password",
+    "sign_out_label":"Sign out",
     "asc_order": "asc",
     "desc_order": "desc",
     "desc_arrangable_tooltip": "Arrange in descending order",

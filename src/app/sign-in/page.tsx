@@ -8,6 +8,7 @@ import { Eye, EyeOff } from "lucide-react";
 import { signin } from "../utils/apiServices";
 import { storeToken } from "../utils/CookiesManagement";
 import { setLocalStorageItem } from "../utils/helpers";
+import ForgotPassword from "./components/ForgotPassword";
 import { hasPagePermission } from "../RBAC-utilities/permission";
 
 export default function Login() {
@@ -165,7 +166,7 @@ export default function Login() {
               </div>
             </div>
           </div>
-          {/* <ForgotPassword /> */}
+          <ForgotPassword /> 
           <button
             type="submit"
             className="w-full primary-btn text-white p-2 mt-4 flex items-center justify-center text-[#F4F6F7] text-[20px] rounded hover:opacity-90 active:translate-y-1 cursor-pointer">
