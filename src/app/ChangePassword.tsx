@@ -53,28 +53,28 @@ const ChangePassword: React.FC<ChangePasswordProps> = ({ onClose }) => {
     toast.dismiss();
 
     if(!newPassword.trim() && !oldPassword.trim()) {
-      newErrors.oldPassword = "All fields are required";
-      newErrors.newPassword = "All fields are required";
+      newErrors.oldPassword = strings.All_fields_are_required;
+      newErrors.newPassword = strings.All_fields_are_required;
       isValid = false;
     }
 
     else if (!oldPassword.trim()) {
-      newErrors.oldPassword = "Old password is required";
+      newErrors.oldPassword = strings.old_password_required_label;
       isValid = false;
     } else if (oldPassword.length < 4) {
-      newErrors.oldPassword = "Old password must be at least 4 characters";
+      newErrors.oldPassword = strings.Old_password_must_be_at_least_4_characters;
       isValid = false;
     }
 
     if (!newPassword.trim()) {
-      newErrors.newPassword = "New password is required";
+      newErrors.newPassword = strings.new_password_required_label;
       isValid = false;
     } else if (newPassword.length < 4) {
-      newErrors.newPassword = "New password must be at least 4 characters";
+      newErrors.newPassword = strings.New_password_must_be_at_least_4_characters;
       isValid = false;
     } else if (oldPassword === newPassword) {
       newErrors.newPassword =
-        "New password must be different from old password";
+        strings.New_password_must_be_different_from_old_password;
       isValid = false;
     }
 
@@ -98,20 +98,12 @@ const ChangePassword: React.FC<ChangePasswordProps> = ({ onClose }) => {
     setIsLoading(true);
     
    
-    toast.loading("Changing password...", {
-      duration: 1000,
-      style: {
-        background: "#3B82F6",
-        color: "white",
-        fontSize: "14px",
-        padding: "6px",
-      },
-    });
+   
     
     
     setTimeout(() => {
       toast.dismiss(); 
-      toast.success("Password changed successfully");
+      toast.success(strings.password_changed_success);
       setIsLoading(false);
       onClose();
     }, 1500);
@@ -159,7 +151,7 @@ const ChangePassword: React.FC<ChangePasswordProps> = ({ onClose }) => {
                 if (e.key === " ") {
                   e.preventDefault();
                   toast.dismiss();
-                  toast.error("Password cannot contain spaces", {
+                  toast.error(strings.Password_cannot_contain_space, {
                     style: {
                       background: "#EF4444",
                       color: "white",
@@ -242,7 +234,7 @@ const ChangePassword: React.FC<ChangePasswordProps> = ({ onClose }) => {
                 if (e.key === " ") {
                   e.preventDefault();
                   toast.dismiss();
-                  toast.error("Password cannot contain spaces", {
+                  toast.error(strings.Password_cannot_contain_space, {
                     style: {
                       background: "#EF4444",
                       color: "white",
@@ -311,9 +303,7 @@ const ChangePassword: React.FC<ChangePasswordProps> = ({ onClose }) => {
         </div>
 
         
-        <div className="mt-2">
-          <p className="text-gray-500 text-xs">Password must be at least 4 characters long</p>
-        </div>
+       
 
         <div className="flex justify-center space-x-2 mt-6">
           <button
@@ -328,7 +318,28 @@ const ChangePassword: React.FC<ChangePasswordProps> = ({ onClose }) => {
             onClick={handleSave}
             disabled={isLoading}
           >
-            {isLoading ? "Saving..." : strings.save_btn}
+            {isLoading ? (
+                        <svg
+                            className="animate-spin h-4 w-4 text-white"
+                            xmlns="http://www.w3.org/2000/svg"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                        >
+                            <circle
+                                className="opacity-25"
+                                cx="12"
+                                cy="12"
+                                r="10"
+                                stroke="currentColor"
+                                strokeWidth="4"
+                            ></circle>
+                            <path
+                                className="opacity-75"
+                                fill="currentColor"
+                                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
+                            ></path>
+                        </svg>
+                    )  : strings.save_btn}
           </button>
         </div>
       </div>
