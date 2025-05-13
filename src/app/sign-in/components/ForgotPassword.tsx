@@ -72,7 +72,7 @@ export default function ForgotPassword() {
           onClick={handleOutModal}
         >
           <div
-            className={`bg-white rounded-lg shadow-lg w-96 p-6 md:w-[55%] lg:w-[35%] transition-all duration-300 ${
+            className={`bg-white rounded-lg shadow-lg  p-6 w-[70%] md:w-[445px]  transition-all duration-300 ${
           isClickedOutOfModal ? "scale-105" : "scale-100"
         }`}
         onClick={(e) => e.stopPropagation()}

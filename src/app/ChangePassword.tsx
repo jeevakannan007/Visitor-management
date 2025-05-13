@@ -81,7 +81,7 @@ const ChangePassword: React.FC<ChangePasswordProps> = ({ onClose }) => {
       onClick={handleOutModal}
     >
       <div
-        className={`bg-white rounded-lg shadow-lg p-6 w-[342px] md:w-[42%] lg:w-[44%] transition-all duration-300 ${
+        className={`bg-white rounded-lg shadow-lg p-6 w-[80%] md:w-[450px]  transition-all duration-300 ${
           isClickedOutOfModal ? "scale-105" : "scale-100"
         }`}
         onClick={(e) => e.stopPropagation()}
