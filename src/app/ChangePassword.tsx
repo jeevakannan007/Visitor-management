@@ -54,12 +54,6 @@ const ChangePassword: React.FC<ChangePasswordProps> = ({ onClose }) => {
     if (validationResult.isValid) {
       setIsLoading(true);
 
-      setTimeout(() => {
-        toast.dismiss();
-        toast.success(strings.password_changed_success, {});
-        setIsLoading(false);
-        onClose();
-      });
     }
   };
 

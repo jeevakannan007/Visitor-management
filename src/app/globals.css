@@ -413,7 +413,6 @@ td.rdp-range_end {
   width: 18%;
   justify-content: end;
 }
-
 @layer components {
   .responsive-width {
     width: 75%;
@@ -427,15 +426,14 @@ td.rdp-range_end {
 
 @layer components {
   .responsive-hover-width {
-    width: 90%;
+    width: 95%;
   }
   @media (min-width: 400px) {
-    .responsive-width {
-      width: 234px;
+    .responsive-hover-width {
+      width: 204px;
     }
   }
 }
-
 
 input[type="checkbox" i] {
   background-color: initial !important;

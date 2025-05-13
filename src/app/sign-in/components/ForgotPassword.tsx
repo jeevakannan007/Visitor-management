@@ -5,16 +5,22 @@ import { toast } from "react-hot-toast";
 import strings from "../../stringFiles/string-signin/forgot-password.json";
 import validateForgotPassword from "../../utils/validations/forgot-pass-valid";
 
+
+
 export default function ForgotPassword() {
   const [open, setOpen] = useState(false);
   const [email, setEmail] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  
+  
 
-  const handleClose = (e: React.MouseEvent<HTMLDivElement, MouseEvent>) => {
-    if (e.target === e.currentTarget) {
-      setOpen(false);
-    }
-  };
+ const handleClose = (e: React.MouseEvent<HTMLElement>) => {
+  if (e.target === e.currentTarget) {
+    setEmail("");
+    setOpen(false);
+  }
+};
+
 
   const handleForgotPassword = async () => {
     const validationResult = validateForgotPassword({ email });
@@ -23,17 +29,16 @@ export default function ForgotPassword() {
       setIsLoading(true);
 
       try {
-        // Simulating API call
 
-        // Success
+      
         toast.dismiss();
         toast.success(strings.emailSentSuccess);
 
-        // Close modal and reset form
+      
         setOpen(false);
         setEmail("");
       } catch (error) {
-        // Error handling
+        
         toast.dismiss();
         toast.error(strings.emailSendError);
       } finally {
@@ -89,7 +94,7 @@ export default function ForgotPassword() {
             <div className="flex justify-between space-x-2 mt-6">
               <button
                 className="px-4 w-[47%] py-2 border rounded-md text-[#5F717B] hover:bg-gray-100 disabled:opacity-50"
-                onClick={() => setOpen(false)}
+                 onClick={handleClose}
                 disabled={isLoading}
               >
                 {strings.cancel}

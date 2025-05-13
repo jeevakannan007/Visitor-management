@@ -300,7 +300,7 @@ function Employee({ onToggleMenu }: EmployeeProps) {
                         <div className='flex flex-row items-center'>
                             <img src="/defaultUserPic.svg" className='min-w-8 min-h-8' />
                             <div className='flex flex-row items-center ml-2 mr-3 text-[12px] font-normal'>
-                                {/********/}
+                               
                                 <div className="relative inline-block" ref={dropdownRef}>
       <div className="flex items-center">
         <span
@@ -328,7 +328,7 @@ function Employee({ onToggleMenu }: EmployeeProps) {
       {smallModel && (
         <div className={`absolute w-[170px] right-1 mt-2 font-normal bg-white shadow-lg rounded-lg border border-gray-300 z-10 ${styles['animate-fade-down']}`}>
           <div className="py-1">
-            {/* Change Password */}
+           
             <div
               className="rounded-md px-2 py-2 mx-1 hover:bg-[#EFF3F6] cursor-pointer transition-colors"
               onClick={() => {
@@ -344,7 +344,7 @@ function Employee({ onToggleMenu }: EmployeeProps) {
               </div>
             </div>
 
-            {/* Sign Out */}
+            
             <div
               className="px-3 py-2 rounded-md mx-1 hover:bg-[#EFF3F6] cursor-pointer transition-colors"
               onClick={() => {
