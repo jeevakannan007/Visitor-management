@@ -24,6 +24,8 @@ export const ApiConstants = {
         getRoles: `${Config.baseUrl}employees/web/get/roles`,
         getDesignations: `${Config.baseUrl}employees/web/get/designation`,
         addDesignation: `${Config.baseUrl}employees/web/create/designation`,
-        addEmployee: `${Config.baseUrl}employees/web/create/employee`
+        addEmployee: `${Config.baseUrl}employees/web/create/employee`,
+        editEmployee: `${Config.baseUrl}employees/web/edit/employee`,
+        deleteEmployee: `${Config.baseUrl}employees/web/delete/employee`
     }
 };

@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import strings from "./stringFiles/string-signin/changed-password.json";
+import toast from "react-hot-toast";
 
 interface ChangePasswordProps {
   onClose: () => void;
@@ -11,6 +12,7 @@ const ChangePassword: React.FC<ChangePasswordProps> = ({ onClose }) => {
   const [newPassword, setNewPassword] = useState("");
   const [showOldPassword, setShowOldPassword] = useState(false);
   const [showNewPassword, setShowNewPassword] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
   const [errors, setErrors] = useState({
     oldPassword: "",
     newPassword: "",
@@ -47,7 +49,16 @@ const ChangePassword: React.FC<ChangePasswordProps> = ({ onClose }) => {
       newPassword: "",
     };
 
-    if (!oldPassword.trim()) {
+   
+    toast.dismiss();
+
+    if(!newPassword.trim() && !oldPassword.trim()) {
+      newErrors.oldPassword = "All fields are required";
+      newErrors.newPassword = "All fields are required";
+      isValid = false;
+    }
+
+    else if (!oldPassword.trim()) {
       newErrors.oldPassword = "Old password is required";
       isValid = false;
     } else if (oldPassword.length < 4) {
@@ -69,9 +80,41 @@ const ChangePassword: React.FC<ChangePasswordProps> = ({ onClose }) => {
 
     setErrors(newErrors);
 
-    if (isValid) {
-      onClose();
+    
+    if (!isValid) {
+      const firstError = newErrors.oldPassword || newErrors.newPassword;
+      toast.error(firstError, {
+        style: {
+          background: "#EF4444",
+          color: "white",
+          fontSize: "14px",
+          padding: "6px",
+        },
+      });
+      return;
     }
+
+    
+    setIsLoading(true);
+    
+   
+    toast.loading("Changing password...", {
+      duration: 1000,
+      style: {
+        background: "#3B82F6",
+        color: "white",
+        fontSize: "14px",
+        padding: "6px",
+      },
+    });
+    
+    
+    setTimeout(() => {
+      toast.dismiss(); 
+      toast.success("Password changed successfully");
+      setIsLoading(false);
+      onClose();
+    }, 1500);
   };
 
   const handleOutModal = (e: React.MouseEvent<HTMLDivElement, MouseEvent>) => {
@@ -80,6 +123,7 @@ const ChangePassword: React.FC<ChangePasswordProps> = ({ onClose }) => {
       setIsClickedOutOfModal(true);
       setTimeout(() => {
         setIsClickedOutOfModal(false);
+        ;
       }, 300);
     }
   };
@@ -90,7 +134,7 @@ const ChangePassword: React.FC<ChangePasswordProps> = ({ onClose }) => {
       onClick={handleOutModal}
     >
       <div
-        className={`bg-white rounded-lg shadow-lg p-6 w-[342px] md:w-[65%] lg:w-[40%] transition-all duration-300 ${
+        className={`bg-white rounded-lg shadow-lg p-6 w-[342px] md:w-[42%] lg:w-[44%] transition-all duration-300 ${
           isClickedOutOfModal ? "scale-105" : "scale-100"
         }`}
         onClick={(e) => e.stopPropagation()}
@@ -107,28 +151,39 @@ const ChangePassword: React.FC<ChangePasswordProps> = ({ onClose }) => {
           <div className="relative">
             <input
               type={showOldPassword ? "text" : "password"}
-              className={`w-full border text-[15px] ${
-                errors.oldPassword ? "border-red-500" : "border-[#5F717B]"
-              } rounded-md p-2 pr-10 text-ellipsis`}
+              className={`w-full border text-[15px]  rounded-md p-2 pr-14 text-ellipsis`}
               placeholder={strings.old_password_placeholder}
               value={oldPassword}
               onChange={handleOldPasswordChange}
               onKeyDown={(e) => {
-                if (e.key === " ") e.preventDefault();
+                if (e.key === " ") {
+                  e.preventDefault();
+                  toast.dismiss();
+                  toast.error("Password cannot contain spaces", {
+                    style: {
+                      background: "#EF4444",
+                      color: "white",
+                      fontSize: "14px",
+                      padding: "6px",
+                    },
+                  });
+                }
               }}
               style={{
                 whiteSpace: "nowrap",
                 overflow: "hidden",
                 textOverflow: "ellipsis",
               }}
+              disabled={isLoading}
             />
             <button
               type="button"
-              className="absolute top-1/2 transform -translate-y-1/2 right-2 bg-white z-10 cursor-pointer"
+              className="absolute top-1/2 transform -translate-y-1/2 right-3 bg-white z-10 cursor-pointer"
               onClick={(e) => {
                 e.preventDefault();
                 setShowOldPassword(!showOldPassword);
               }}
+              disabled={isLoading}
             >
               {showOldPassword ? (
                 <svg
@@ -169,9 +224,7 @@ const ChangePassword: React.FC<ChangePasswordProps> = ({ onClose }) => {
               )}
             </button>
           </div>
-          {errors.oldPassword && (
-            <p className="text-red-500 text-sm mt-1">{errors.oldPassword}</p>
-          )}
+          
         </div>
 
         <div className="mt-4">
@@ -181,28 +234,39 @@ const ChangePassword: React.FC<ChangePasswordProps> = ({ onClose }) => {
           <div className="relative">
             <input
               type={showNewPassword ? "text" : "password"}
-              className={`w-full border text-[15px] ${
-                errors.newPassword ? "border-red-500" : "border-[#5F717B]"
-              } rounded-md p-2 pr-10 text-ellipsis`}
+              className={`w-full border text-[15px] rounded-md p-2 pr-6 text-ellipsis`}
               placeholder={strings.new_password_placeholder}
               value={newPassword}
               onChange={handleNewPasswordChange}
               onKeyDown={(e) => {
-                if (e.key === " ") e.preventDefault();
+                if (e.key === " ") {
+                  e.preventDefault();
+                  toast.dismiss();
+                  toast.error("Password cannot contain spaces", {
+                    style: {
+                      background: "#EF4444",
+                      color: "white",
+                      fontSize: "14px",
+                      padding: "6px",
+                    },
+                  });
+                }
               }}
               style={{
                 whiteSpace: "nowrap",
                 overflow: "hidden",
                 textOverflow: "ellipsis",
               }}
+              disabled={isLoading}
             />
             <button
               type="button"
-              className="absolute top-1/2 transform -translate-y-1/2 right-2 bg-white z-10 cursor-pointer"
+              className="absolute top-1/2 transform -translate-y-1/2 right-3 bg-white z-10 cursor-pointer"
               onClick={(e) => {
                 e.preventDefault();
                 setShowNewPassword(!showNewPassword);
               }}
+              disabled={isLoading}
             >
               {showNewPassword ? (
                 <svg
@@ -243,23 +307,28 @@ const ChangePassword: React.FC<ChangePasswordProps> = ({ onClose }) => {
               )}
             </button>
           </div>
-          {errors.newPassword && (
-            <p className="text-red-500 text-sm mt-1">{errors.newPassword}</p>
-          )}
+          
+        </div>
+
+        
+        <div className="mt-2">
+          <p className="text-gray-500 text-xs">Password must be at least 4 characters long</p>
         </div>
 
         <div className="flex justify-center space-x-2 mt-6">
           <button
-            className="px-4 text-[16px] font-medium w-[49%] py-2 border rounded-md text-[#5F717B] hover:bg-gray-100"
+            className="px-4 text-[16px] font-medium w-[49%] py-2 border rounded-md text-[#5F717B] hover:bg-gray-100 disabled:opacity-50"
             onClick={onClose}
+            disabled={isLoading}
           >
             {strings.cancel_btn}
           </button>
           <button
-            className="px-4 text-[16px] font-medium w-[49%] py-2 primary-btn text-white rounded-md hover:bg-blue-700"
+            className="px-4 text-[16px] font-medium w-[49%] py-2 primary-btn text-white rounded-md hover:bg-blue-700 disabled:opacity-50"
             onClick={handleSave}
+            disabled={isLoading}
           >
-            {strings.save_btn}
+            {isLoading ? "Saving..." : strings.save_btn}
           </button>
         </div>
       </div>

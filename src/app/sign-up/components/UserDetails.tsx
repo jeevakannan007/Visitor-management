@@ -302,7 +302,7 @@ export default function UserDetails({ onNext, onBack, setIsLoading }: UserDetail
                 className="absolute top-3 right-3 text-[#5F717B] cursor-pointer"
                 onClick={() => setShowPassword(!showPassword)}
               >
-                {showPassword ? <Eye size={20} /> : <EyeOff size={20} />}
+                {showPassword ?  <EyeOff size={20}/> : <Eye size={20} />}
               </div>
             </div>
           </div>

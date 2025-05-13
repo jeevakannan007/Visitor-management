@@ -19,12 +19,6 @@ html, body {
 
 
 
-.animate-fade-down-1 {
-  animation: fade-down 0.3s ease-out;
-}
-
-
-
 :root {
   --btnPrimaryColor : #285D76 ;
   --btnTxtPrimaryColor: white;
@@ -420,7 +414,6 @@ td.rdp-range_end {
   justify-content: end;
 }
 
-
 @layer components {
   .responsive-width {
     width: 75%;
@@ -434,11 +427,22 @@ td.rdp-range_end {
 
 @layer components {
   .responsive-hover-width {
-    width: 95%;
+    width: 90%;
   }
   @media (min-width: 400px) {
-    .responsive-hover-width {
-      width: 204px;
+    .responsive-width {
+      width: 234px;
     }
   }
+}
+
+
+input[type="checkbox" i] {
+  background-color: initial !important;
+  cursor: default !important;
+  appearance: auto !important;
+  box-sizing: border-box !important;
+  margin: 3px 3px 3px 4px !important;
+  padding: initial !important;
+  border: initial !important;
 }

@@ -33,6 +33,7 @@ const ConfirmSignOut: React.FC<Props> = ({ onConfirmed, onClose }) => {
                     }}>
                     {/* <img src="/closeIcon.svg" alt="Close icon" className='w-4 h-4' /> */}
                 </div>
+              
                 <div className='mx-6 mt-7 mb-6 text-[16px]'>
                     <div className='w-full flex justify-center'>
                         <span className=' font-normal'>{strings.signout_confirm_msg}</span>

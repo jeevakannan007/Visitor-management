@@ -6,6 +6,7 @@ import strings from "./stringFiles/dashboard/sideMenu.json";
 import { removeAllLocalStorageItem } from "./utils/helpers";
 import { removeToken } from "./utils/CookiesManagement";
 import { usePathname, useRouter } from "next/navigation";
+import { hasPagePermission } from "./RBAC-utilities/permission";
 
 const DoorwayLayout = ({ children }: { children: React.ReactNode }) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -80,14 +81,14 @@ const DoorwayLayout = ({ children }: { children: React.ReactNode }) => {
                 ${activeComponent === "visitor"
                   ? "bg-[#FFFFFF1A] text-[#F4F6F7]"
                   : "text-[#7A8C96] hover:bg-[#FFFFFF08]"
-                } `}
+                } ${!hasPagePermission("visitor") && 'hidden'}`}
                 onClick={() => handleNavigation("/visitor")}
             >
               <div className="w-[18px] h-[18px]">
                 <img
                   src={`${activeComponent === "visitor"
                       ? "/activeVisitorIcon.svg"
-                      : "/inactiveVisitorIcon.svg"
+                      : "/InactiveVisitorIcon.svg"
                     }`}
                   alt="icon"
                   className="w-full h-full"
@@ -103,7 +104,7 @@ const DoorwayLayout = ({ children }: { children: React.ReactNode }) => {
                 ${activeComponent === "employee"
                   ? "bg-[#FFFFFF1A] text-[#F4F6F7]"
                   : "text-[#7A8C96] hover:bg-[#FFFFFF08]"
-                } `}
+                } ${!hasPagePermission("employee") && 'hidden'}`}
               onClick={() => handleNavigation("/employee")}
             >
               <div className="w-[24px] h-[24px]">
@@ -124,17 +125,8 @@ const DoorwayLayout = ({ children }: { children: React.ReactNode }) => {
 
           <div
             className={`flex mt-auto h-[24px] w-full cursor-pointer  items-end`}
-            onClick={() => setIsSignOutBoxOpened(true)}>
-            <div className="w-5 h-5 my-1 ml-1">
-              <img
-                src="/signOutIcon.svg"
-                alt="icon"
-                className="w-full h-full md:ml-0 ml-[6px]"
-              />
-            </div>
-            <span className={`ml-6 text-[#7A8C96] text-[16px] `}>
-              {strings.signOut}
-            </span>
+            >
+            
           </div>
         </div>
         </div>

@@ -3,7 +3,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import strings from '../../stringFiles/dashboard/employee.json';
 import TableHeader from '../../visitor/components/Visitor-Components/VisitorTableHeaders';
 import ContentLoader from 'react-content-loader';
-import { getFeaturePermissionList, getEmployees } from '@/src/app/utils/apiServices';
+import { getFeaturePermissionList, getEmployees, deleteEmployee } from '@/src/app/utils/apiServices';
 import toast from 'react-hot-toast';
 import { getLocalStorageItem, setLocalStorageItem } from '@/src/app/utils/helpers';
 import NavigationSkeletonLoader from '@/src/Loader/NavigationSkeletonLoader';
@@ -18,15 +18,18 @@ import { removeToken } from "../../utils/CookiesManagement";
 import { removeAllLocalStorageItem } from "../../utils/helpers";
 import styles from "../../change-password.module.css";
 import ChangePassword from '../../ChangePassword';
+import EditEmployeeModal from './EditEmployee';
 
 interface EmployeeData {
-    employee_id: string,
+    employee_id: number,
     org_employee_id: string,
     employee_first_name: string,
     employee_last_name: string,
     email_address: string,
     employee_designation: string,
+    employee_designation_id: number,
     role: string,
+    role_id: number,
     username: string,
     employee_profile_image: string
 }
@@ -45,18 +48,24 @@ function Employee({ onToggleMenu }: EmployeeProps) {
     const [currentPage, setCurrentPage] = useState(1);
     const [totalPages, setTotalPages] = useState(1);
     const [totalEmployees, setTotalEmployees] = useState(0);
-    const [sortKey, setSortKey] = useState("Employee ID");
+    const [sortKey, setSortKey] = useState("Employee Name");
     const [sortOrder, setSortOrder] = useState<"asc" | "desc">("asc");
     const [isEmployeesLoading, setIsEmployeessLoading] = useState(false);
-    const [columnSortValue, setColumnSortValue] = useState<string>("org_employee_id");
+    const [columnSortValue, setColumnSortValue] = useState<string>("employee_first_name");
     const [userFullName, SetUserFullName] = useState<string>("");
     const [isEmployeePageLoading, setIsEmployeePageLoading] = useState<boolean>(true);
     const [isDropdownOpen, setIsDropdownOpen] = useState(false);
     const [position, setPosition] = useState({ top: 0, left: 0 });
     const [isEmployeeProfileBoxOpen, setIsEmployeeProfileBoxOpen] = useState<boolean>(false);
-    const [activeDropdownId, setActiveDropdownId] = useState<string | null>(null);
+    const [activeDropdownId, setActiveDropdownId] = useState<number | null>(null);
     const [showAddEmployee, setShowAddEmployee] = useState(false);
     const [selectedEmployee, setSelectedEmployee] = useState<EmployeeData | null>(null);
+    const [showEditEmployeePopUp, setShowEditEmployeePopUp] = useState<boolean>(false);
+    const [editEmployeeData, setEditEmployeeData] = useState<EmployeeData | null>(null);
+    const [showDeleteEmployeePopUp, setShowDeleteEmployeePopUp] = useState<boolean>(false);
+    const [deleteEmployeeId, setDeleteEmployeeId] = useState<number | null>(null);
+    const [isDeleteBtnLoading, setIsDeleteBtnLoading] = useState<boolean>(false);
+    const [searchValue, setSearchValue] = useState('');
 
   const [smallModel, setSmallmodel] = useState(false);
   const [ischangePasswordModel, setIsChangePasswordModel] = useState(false);
@@ -79,13 +88,14 @@ function Employee({ onToggleMenu }: EmployeeProps) {
     }, []);
     
 
-  const employeeColumnName: Record<string, string> = {
-    "Employee ID": "org_employee_id",
-    "Employee Name": "employee_name",
-    "Email Address": "email_address",
-    Designation: "employee_designation",
-    Role: "role",
-  };
+  
+    const employeeColumnName: Record<string, string> = {
+        "Employee ID": "org_employee_id",
+        "Employee Name": "employee_first_name",
+        "Email Address": "email_address",
+        "Designation": "employee_designation",
+        "Role": "role"
+    }
 
     useEffect(() => {
         setIsEmployeePageLoading(false)
@@ -116,7 +126,14 @@ function Employee({ onToggleMenu }: EmployeeProps) {
         setTotalPages(Math.ceil(employeesData.length / 10));
     }, [currentPage]);
 
-    const fetchEmployees = async (sortColumn: string = "org_employee_id", searchKey: string = "") => {
+    useEffect(() => {
+        if (employeesData.length === 0 && currentPage > 1)
+        {
+            setCurrentPage((prev) => prev-1)
+        }
+    }, [employeesData])
+
+    const fetchEmployees = async (sortColumn: string = "employee_first_name", searchKey: string = "") => {
         if (hasPermission(strings.employee_view)) {
             setIsEmployeessLoading(true);
             const employee_per_page = 10;
@@ -155,7 +172,7 @@ function Employee({ onToggleMenu }: EmployeeProps) {
         setSortOrder(order);
         const columnKey = (order === strings.desc_order ? "-" : "") + employeeColumnName[key];
         setColumnSortValue(columnKey);
-        fetchEmployees(columnKey);
+        fetchEmployees(columnKey, searchValue);
     };
 
     const handleSearchIconClick = () => {
@@ -177,15 +194,19 @@ function Employee({ onToggleMenu }: EmployeeProps) {
 
 
     const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const searchKey = e.target.value;
-        debouncedFetch(searchKey)
+        const searchKey = e.target.value.trim();
+        setSearchValue(searchKey); 
+        
+        if (searchKey !== searchValue) {
+            debouncedFetch(searchKey.trim()); 
+        }
     };
 
     const handlePageChange = (page: number) => {
         setCurrentPage(page);
     }
 
-    const toggleMenu = (employeeId: string) => {
+    const toggleMenu = (employeeId: number) => {
         if (isDropdownOpen) {
             setIsDropdownOpen(false);
         } else {
@@ -243,6 +264,28 @@ function Employee({ onToggleMenu }: EmployeeProps) {
             document.removeEventListener("mousedown", handleClickOutside);
         };
     }, [activeDropdownId]);
+
+    const handleConfirmedDelete = async (employee_id: number) => {
+        setIsDeleteBtnLoading(true);
+        try {
+            const response = await deleteEmployee(employee_id);
+            if (response.status_code === 200) {
+                toast.dismiss();
+                toast.success(response.body.message);
+                fetchEmployees();
+                setDeleteEmployeeId(null);
+            }
+            else {
+                toast.dismiss();
+                toast.error(response.message);
+            }
+            setIsDeleteBtnLoading(false);
+        }
+        catch (error: any) {
+            toast.dismiss();
+            toast.error(error.message || strings.something_went_wrong);
+        }
+    }
 
     return isEmployeePageLoading ? (<NavigationSkeletonLoader />) :
         (
@@ -341,7 +384,7 @@ function Employee({ onToggleMenu }: EmployeeProps) {
                 </div>
                 <div className="mx-auto w-full h-[87%] rounded-md bg-white border border-[#A6B4BA] flex flex-col overflow-auto">
                     <div className='h-[79px] w-full bg-white flex flex-row justify-between'>
-                        <div className={`flex items-center h-full flex-1 my-auto ml-6 ${!hasPermission(strings.employee_view) && 'invisible'}`}>
+                        <div className={`flex items-center h-full flex-1 my-auto ml-6 mr-3 ${!hasPermission(strings.employee_view) && 'invisible'}`}>
                             <i className="flex items-center justify-center min-w-[24px] min-h-[24px] mr-3" onClick={handleSearchIconClick}><img src="/searchIcon.svg" alt="icon" className="w-[18px] h-[18px]" /></i>
                             <div className='text-[14px] text-gray/20 flex-1'>
                                 <input
@@ -349,6 +392,7 @@ function Employee({ onToggleMenu }: EmployeeProps) {
                                     ref={searchInputRef}
                                     name="search"
                                     autoComplete='off'
+                                    value={searchValue}
                                     placeholder={strings.search_here}
                                     className={`font-bold w-full  p-0 !p-0 search-input`}
                                     onChange={handleSearchChange}>
@@ -366,7 +410,6 @@ function Employee({ onToggleMenu }: EmployeeProps) {
                                 onClose={() => setShowAddEmployee(false)}
                                 onSave={(data) => {
                                     fetchEmployees();
-                                    console.log(data);
                                 }}
                             />}
 
@@ -412,16 +455,16 @@ function Employee({ onToggleMenu }: EmployeeProps) {
                                                                     />
                                                                     <span
                                                                         className="font-semibold text-[#373D42] truncate whitespace-nowrap overflow-hidden block"
-                                                                        title={employee.employee_first_name +" "+ employee.employee_last_name}
+                                                                        title={`${employee.employee_first_name} ${employee.employee_last_name !== null ? employee.employee_last_name : ''}`.replace(/(.{25})/g, "$1\n")}
                                                                     >
-                                                                        {employee.employee_first_name + " " +employee.employee_last_name}
+                                                                        {`${employee.employee_first_name} ${employee.employee_last_name !== null ? employee.employee_last_name : ''}`}
                                                                     </span>
                                                                 </div>
                                                             </td>
 
                                                             <td
                                                                 className="px-3  py-[0.73%] min-w-[80px] max-w-[180px] truncate whitespace-nowrap overflow-hidden"
-                                                                title={employee.email_address}
+                                                                title={employee.email_address.replace(/(.{25})/g, "$1\n")}
                                                             >{employee.email_address}</td>
 
                                                             <td className="px-3  py-[0.73%] min-w-[70px] max-w-[180px] whitespace-nowrap" >{employee.employee_designation}</td>
@@ -448,14 +491,24 @@ function Employee({ onToggleMenu }: EmployeeProps) {
                                                                 {activeDropdownId === employee.employee_id && (
                                                                     <div
                                                                         ref={dropdownRef}
-                                                                        className={`absolute w-[174px] font-normal bg-white shadow-lg rounded-lg border border-gray-300 z-10 transition-all ${!(hasPermission("employee.update") || hasPermission("employee.delete")) && 'hidden'}`}
+                                                                        className={`absolute w-[174px] font-normal bg-white shadow-lg rounded-lg border border-gray-300 z-10 transition-all ${!(hasPermission(strings.employee_update) || hasPermission(strings.employee_delete)) && 'hidden'}`}
                                                                         style={{ top: `${position.top}px`, left: `${position.left}px` }}
                                                                     >
                                                                         <div className="px-1 py-2">
-                                                                            <div className={`hover:bg-blue-100 text-blue-600 rounded-md px-2 py-2 cursor-pointer ${!hasPermission("employee.update") && 'hidden'}`}>
+                                                                            <div className={`hover:bg-blue-100 text-blue-600 rounded-md px-2 py-2 cursor-pointer ${!hasPermission(strings.employee_update) && 'hidden'}`}
+                                                                                onClick={() => {
+                                                                                    setShowEditEmployeePopUp(true);
+                                                                                    setEditEmployeeData(employee);
+                                                                                }
+                                                                                }>
                                                                                 {strings.modify_option}
                                                                             </div>
-                                                                            <div className={`hover:bg-red-100 text-red-600 px-2 py-2 rounded-md cursor-pointer ${!hasPermission("employee.delete") && 'hidden'}`}>
+                                                                            <div className={`hover:bg-red-100 text-red-600 px-2 py-2 rounded-md cursor-pointer ${!hasPermission(strings.employee_delete) && 'hidden'}`}
+                                                                                onClick={() => {
+                                                                                    setDeleteEmployeeId(employee.employee_id);
+                                                                                    setShowDeleteEmployeePopUp(true);
+                                                                                }
+                                                                                }>
                                                                                 {strings.delete_options}
                                                                             </div>
                                                                         </div>
@@ -467,12 +520,80 @@ function Employee({ onToggleMenu }: EmployeeProps) {
                                                     ))}
                                                 </tbody>
                                             )}
+                                            {showEditEmployeePopUp && editEmployeeData && <EditEmployeeModal
+                                                employeeData={editEmployeeData}
+                                                onClose={() => {
+                                                    setEditEmployeeData(null);
+                                                    setShowEditEmployeePopUp(false)
+                                                }}
+                                                onUpdate={() => {
+                                                    setEditEmployeeData(null);
+                                                    setShowEditEmployeePopUp(false);
+                                                    fetchEmployees();
+                                                }
+                                                }
+                                            />
+                                            }
+                                            {showDeleteEmployeePopUp && deleteEmployeeId && (
+                                                <CommonModalComponent>
+                                                    {(isClickedOutOfModal) => (
+                                                        <div className={`relative bg-white rounded-lg shadow-lg md:w-[480px] w-[350px] h-[138px] transition-all duration-300
+                                                                            ${isClickedOutOfModal ? "scale-105" : "scale-100"}`} >
+
+                                                            <div className='mx-6 mt-7 mb-6 text-[16px]'>
+                                                                <div className='w-full flex justify-center'>
+                                                                    <span className=' font-normal'>{strings.delete_employee_confirm_msg}</span>
+                                                                </div>
+                                                                <div className="flex justify-between mt-7 w-full font-semibold">
+                                                                    <button onClick={(e) => {
+                                                                        e.stopPropagation();
+                                                                        setDeleteEmployeeId(null);
+                                                                        setShowDeleteEmployeePopUp(false);
+                                                                    }}
+                                                                        className="p-auto border border-[#A6B4BA] md:w-[208px] w-[120px] h-[40px] rounded-[8px] cursor-pointer">
+                                                                        {strings.cancel_button}
+                                                                    </button>
+                                                                    <button onClick={(e) => {
+                                                                        e.stopPropagation();
+                                                                        handleConfirmedDelete(deleteEmployeeId);
+                                                                    }}
+                                                                        className="p-auto  bg-blue-500 rounded-[8px] primary-btn md:w-[208px] w-[120px] h-[40px] flex items-center justify-center cursor-pointer">
+                                                                        {isDeleteBtnLoading ? (
+                                                                            <svg
+                                                                                className="animate-spin h-6 w-6 text-white"
+                                                                                xmlns="http://www.w3.org/2000/svg"
+                                                                                fill="none"
+                                                                                viewBox="0 0 24 24"
+                                                                            >
+                                                                                <circle
+                                                                                    className="opacity-25"
+                                                                                    cx="12"
+                                                                                    cy="12"
+                                                                                    r="10"
+                                                                                    stroke="currentColor"
+                                                                                    strokeWidth="4"
+                                                                                ></circle>
+                                                                                <path
+                                                                                    className="opacity-75"
+                                                                                    fill="currentColor"
+                                                                                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
+                                                                                ></path>
+                                                                            </svg>
+                                                                        ) : (strings.yes_btn)}
+                                                                    </button>
+                                                                </div>
+                                                            </div>
+
+                                                        </div>
+                                                    )}
+                                                </CommonModalComponent>
+                                            )}
                                             {isEmployeeProfileBoxOpen && selectedEmployee && (
                                                 <CommonModalComponent>
                                                     {(isClickedOutOfModal) => (
                                                         <div
                                                             onClick={(e) => e.stopPropagation()}
-                                                            className={`bg-white p-6 rounded-lg shadow-lg md:w-[382px] w-[332px] h-[335px] transition-all duration-300
+                                                            className={`bg-white p-6 rounded-lg shadow-lg md:w-[382px] w-[332px] transition-all duration-300
                                                         ${isClickedOutOfModal ? "scale-105" : "scale-100"}`}>
                                                             <div className='h-full w-full flex flex-col text-black font-inter'>
                                                                 <div className=' h-[32px] w-full flex justify-between items-center'>
@@ -481,7 +602,7 @@ function Employee({ onToggleMenu }: EmployeeProps) {
                                                                         onClick={(e) => {
                                                                             e.stopPropagation();
                                                                             setIsEmployeeProfileBoxOpen(false);
-                                                                            setSelectedEmployee(null); 
+                                                                            setSelectedEmployee(null);
                                                                         }}>
                                                                         <img src="/closeIcon.svg" alt="Close icon" className='w-[14px] h-[14px]' />
                                                                     </div>
@@ -496,17 +617,23 @@ function Employee({ onToggleMenu }: EmployeeProps) {
                                                                     <div className='w-full h-full ml-3 flex justify-between items-center font-inter'>
 
                                                                         <div className='flex flex-col justify-center'>
-                                                                            <div className='text-[18px] font-medium text-[#373D42]'>{selectedEmployee.employee_first_name+" "+selectedEmployee.employee_last_name }</div>
-                                                                            <div className='text-[12px] font-normal text-[#7A8C96]'>{selectedEmployee.email_address}</div>
+                                                                            <div className='text-[18px] font-medium text-[#373D42]' title={`${selectedEmployee.employee_first_name} ${selectedEmployee.employee_last_name !== null ? selectedEmployee.employee_last_name : ''}`.replace(/(.{25})/g, "$1\n")}>{`${selectedEmployee.employee_first_name} ${selectedEmployee.employee_last_name !== null ? selectedEmployee.employee_last_name : ''}`.length > 25 ? `${selectedEmployee.employee_first_name} ${selectedEmployee.employee_last_name !== null ? selectedEmployee.employee_last_name: ''}`.slice(0, 25) + "..." : `${selectedEmployee.employee_first_name} ${selectedEmployee.employee_last_name !== null ? selectedEmployee.employee_last_name : ''}` }</div>
+                                                                            <div className='text-[12px] font-normal text-[#7A8C96]'title={selectedEmployee.email_address.replace(/(.{25})/g, "$1\n")} >{selectedEmployee.email_address.length > 35 ? selectedEmployee.email_address.slice(0, 35) + "..." : selectedEmployee.email_address}</div>
                                                                         </div>
 
 
-                                                                        <div className="flex items-center hidden">
+                                                                        <div className="flex items-center" onClick={(e) => {
+                                                                            e.stopPropagation();
+                                                                            setIsEmployeeProfileBoxOpen(false);
+                                                                            setSelectedEmployee(null);
+                                                                            setShowEditEmployeePopUp(true);
+                                                                            setEditEmployeeData(selectedEmployee);
+                                                                        }}>
                                                                             <img src="editIcon.svg" />
                                                                         </div>
                                                                     </div>
                                                                 </div>
-                                                                <div className='w-full h-[181px] border-t border-t-[#CBD3D6] mt-5 '>
+                                                                <div className='w-full border-t border-t-[#CBD3D6] mt-5 '>
 
                                                                     <div className='mt-7'>
                                                                         <div className=' w-full flex'>
@@ -522,7 +649,7 @@ function Employee({ onToggleMenu }: EmployeeProps) {
                                                                             <span className='w-[50%] text-[12px] font-medium text-[#5F717B] pl-6 py-1 inline-block'>
                                                                                 {strings.designation_label}
                                                                             </span>
-                                                                            <span className='w-[50%] text-[14px] font-semibold text-[#3E454C] pl-6 py-1 inline-block'>
+                                                                            <span className='w-[50%] text-[14px] font-semibold text-[#3E454C] pl-6 py-1 inline-block whitespace-normal'>
                                                                                 {selectedEmployee.employee_designation}
                                                                             </span>
                                                                         </div>
@@ -530,7 +657,7 @@ function Employee({ onToggleMenu }: EmployeeProps) {
                                                                             <span className='w-[50%] text-[12px] font-medium text-[#5F717B] pl-6 py-1 inline-block'>
                                                                                 {strings.role_label}
                                                                             </span>
-                                                                            <span className='w-[50%] text-[14px] font-semibold text-[#3E454C] pl-6 py-1 inline-block'>
+                                                                            <span className='w-[50%] text-[14px] font-semibold text-[#3E454C] pl-6 py-1 inline-block whitespace-normal'>
                                                                                 {selectedEmployee.role}
                                                                             </span>
                                                                         </div>
