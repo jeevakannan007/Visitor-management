@@ -62,7 +62,7 @@ function Employee({ onToggleMenu }: EmployeeProps) {
   const [columnSortValue, setColumnSortValue] = useState<string>(
     "employee_first_name"
   );
-  
+
   const [isEmployeePageLoading, setIsEmployeePageLoading] =
     useState<boolean>(true);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
@@ -97,7 +97,6 @@ function Employee({ onToggleMenu }: EmployeeProps) {
     setIsEmployeePageLoading(false);
   }, []);
 
-  
   useEffect(() => {
     fetchPermissionList();
   }, []);
@@ -288,10 +287,8 @@ function Employee({ onToggleMenu }: EmployeeProps) {
           </div>
         </div>
         <div className="flex flex-row items-center">
-          
-              <div>
-                <HeaderComponent />
-              
+          <div>
+            <HeaderComponent />
           </div>
           <img
             src="notificationBellIcon.svg"

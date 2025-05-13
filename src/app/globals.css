@@ -435,12 +435,3 @@ td.rdp-range_end {
   }
 }
 
-input[type="checkbox" i] {
-  background-color: initial !important;
-  cursor: default !important;
-  appearance: auto !important;
-  box-sizing: border-box !important;
-  margin: 3px 3px 3px 4px !important;
-  padding: initial !important;
-  border: initial !important;
-}
