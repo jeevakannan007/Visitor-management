@@ -8,6 +8,7 @@ import validateForgotPassword from "../../utils/validations/forgot-password-vali
 
 
 export default function ForgotPassword() {
+   const [isClickedOutOfModal, setIsClickedOutOfModal] = useState(false);
   const [open, setOpen] = useState(false);
   const [email, setEmail] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -20,6 +21,15 @@ export default function ForgotPassword() {
     setOpen(false);
   }
 };
+ const handleOutModal = (e: React.MouseEvent<HTMLDivElement, MouseEvent>) => {
+    e.stopPropagation();
+    if (e.target === e.currentTarget) {
+      setIsClickedOutOfModal(true);
+      setTimeout(() => {
+        setIsClickedOutOfModal(false);
+      }, 300);
+    }
+  };
 
 
   const handleForgotPassword = async () => {
@@ -58,13 +68,15 @@ export default function ForgotPassword() {
 
       {open && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50"
-          onClick={handleClose}
+          className="fixed inset-0 z-50 h-full flex items-center justify-center bg-black/50"
+          onClick={handleOutModal}
         >
           <div
-            className="bg-white rounded-lg shadow-lg w-96 p-6 md:w-[55%] lg:w-[35%]"
-            onClick={(e) => e.stopPropagation()}
-          >
+            className={`bg-white rounded-lg shadow-lg w-96 p-6 md:w-[55%] lg:w-[35%] transition-all duration-300 ${
+          isClickedOutOfModal ? "scale-105" : "scale-100"
+        }`}
+        onClick={(e) => e.stopPropagation()}
+      >
             <h2 className="text-lg font-semibold text-center">
               {strings.forgotPasswordTitle}
             </h2>
