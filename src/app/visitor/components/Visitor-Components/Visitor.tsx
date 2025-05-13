@@ -21,12 +21,9 @@ import {
 } from "@/src/app/utils/helpers";
 import NavigationSkeletonLoader from "@/src/Loader/NavigationSkeletonLoader";
 import { hasPermission } from "@/src/app/RBAC-utilities/permission";
-import ChangePassword from "@/src/app/ChangePassword";
-import DoorwayLayout from "@/src/app/DoorwaySideMenu";
-import ConfirmSignOut from "@/src/app/ConfirmSignOut";
-import { removeToken } from "../../../utils/CookiesManagement";
-import { removeAllLocalStorageItem } from "../../../utils/helpers";
-import styles from "../../../change-password.module.css";
+
+import UserDropdown from "@/src/app/HeaderComponent";
+import HeaderComponent from "@/src/app/HeaderComponent";
 
 type Host = {
   employee_id: number;
@@ -89,31 +86,7 @@ function Visitor() {
   const [isVisitorsLoading, setIsVisitorsLoading] = useState(true);
   const [visitor_image, setVisitor_Image] = useState<File | null>(null);
   const [columnSortValue, setColumnSortValue] = useState<string>("-check_in");
-  const [userFullName, SetUserFullName] = useState<string>("");
   const [hasPermissionForGet, setHasPermissionForGet] = useState<boolean>(true);
-
-  {
-    /****************************************** */
-  }
-  const [smallModel, setSmallmodel] = useState(false);
-  const [ischangePasswordModel, setIsChangePasswordModel] = useState(false);
-  const [isSignOutBoxOpened, setIsSignOutBoxOpened] = useState(false);
-
-  const dropdownRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
-        setSmallmodel(false);
-      }
-    };
-  
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-    };
-  }, []);
-  
 
   const visitorColumnName: Record<string, string> = {
     "Entry ID": "entry_id",
@@ -125,13 +98,6 @@ function Visitor() {
 
   useEffect(() => {
     setHasPermissionForGet(false);
-  }, []);
-
-  useEffect(() => {
-    const userInfo = getLocalStorageItem("userInfo");
-    if (userInfo) {
-      SetUserFullName(JSON.parse(userInfo).full_name);
-    }
   }, []);
 
   useEffect(() => {
@@ -259,20 +225,10 @@ function Visitor() {
     setCurrentPage(page);
   };
 
-  const handleSignOut = () => {
-    removeAllLocalStorageItem();
-    removeToken("auth-token");
-    removeToken("csrftoken");
-    window.location.href = "/sign-in";
-  };
-
   return hasPermissionForGet ? (
     <NavigationSkeletonLoader />
   ) : (
-    <div
-      className="w-full bg-gray-100 h-full text-[#373D42] overflow-hidden"
-      onClick={() => setSmallmodel(false)}
-    >
+    <div className="w-full bg-gray-100 h-full text-[#373D42] overflow-hidden">
       <div className="w-full h-[72px] flex flex-row justify-between items-center">
         <div className="py-5 flex flex-row items-center">
           <div className="text-[18px] font-bold">
@@ -311,89 +267,10 @@ function Visitor() {
           )}
         </div>
         <div className="flex flex-row items-center">
-          <div
-            className="flex flex-row items-center"
-           
-          >
-            <img src="/defaultUserPic.svg" className="min-w-8 min-h-8"   />
-            <div className="flex flex-row items-center ml-2 mr-3 text-[12px] font-normal">
-             
-
-              <div className="relative inline-block" ref={dropdownRef}>
-      <div className="flex items-center">
-        <span
-          className="cursor-pointer"
-          onClick={(e) => {
-            e.stopPropagation();
-            setSmallmodel((prev) => !prev);
-          }}
-        >
-          {userFullName}
-        </span>
-        <img
-          src="dropDownArrowIcon.svg"
-          className={`min-w-2 min-h-2 ml-2 cursor-pointer transition-transform duration-50 ${
-            smallModel ? 'rotate-180' : ''
-          }`}
-          onClick={(e) => {
-            e.stopPropagation();
-            setSmallmodel((prev) => !prev);
-          }}
-          alt="Toggle Arrow"
-        />
-      </div>
-
-      {smallModel && (
-        <div className={`absolute w-[170px] right-1 mt-2 font-normal bg-white shadow-lg rounded-lg border border-gray-300 z-10 ${styles['animate-fade-down']}`}>
-          <div className="py-1">
-           
-            <div
-              className="rounded-md px-2 py-2 mx-1 hover:bg-[#EFF3F6] cursor-pointer transition-colors"
-              onClick={() => {
-                setIsChangePasswordModel(true);
-                setSmallmodel(true);
-              }}
-            >
-              <div className="flex items-center gap-2">
-                <img src="/changeIcon.svg" alt="Change Icon" className="w-5 h-6" />
-                <span className="text-[#5F717B] text-[14px] font-opensans inline">
-                  {strings.change_password}
-                </span>
-              </div>
-            </div>
-
-            
-            <div
-              className="px-3 py-2 rounded-md mx-1 hover:bg-[#EFF3F6] cursor-pointer transition-colors"
-              onClick={() => {
-                setIsSignOutBoxOpened(true);
-                setSmallmodel(true);
-              }}
-            >
-              <div className="flex items-center gap-2">
-                <img src="/signOutIcon.svg" alt="Sign Out Icon" />
-                <span className="text-[#5F717B] text-[14px] font-opensans font-medium">
-                  {strings.sign_out_label}
-                </span>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {ischangePasswordModel && (
-        <ChangePassword onClose={() => setIsChangePasswordModel(false)} />
-      )}
-      {isSignOutBoxOpened && (
-        <ConfirmSignOut
-          onConfirmed={handleSignOut}
-          onClose={() => setIsSignOutBoxOpened(false)}
-        />
-      )}
-    </div>
-
-             
-            </div>
+          
+              <div>
+                <HeaderComponent />
+              
           </div>
 
           <img
