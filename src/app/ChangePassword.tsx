@@ -87,7 +87,7 @@ const ChangePassword: React.FC<ChangePasswordProps> = ({ onClose }) => {
         onClick={(e) => e.stopPropagation()}
       >
         <h2 className="text-lg font-semibold text-center">
-          {strings.password_changed_success}
+          {strings.changed_password_name}
         </h2>
 
         <div className="mt-4">
