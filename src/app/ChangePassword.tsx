@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import strings from "./stringFiles/string-signin/changed-password.json";
 import toast from "react-hot-toast";
-import validatePasswordChange from "./utils/validations/change-pass-valildation";
+import validatePasswordChange from "./utils/validations/change-password-valildation";
 
 interface ChangePasswordProps {
   onClose: () => void;

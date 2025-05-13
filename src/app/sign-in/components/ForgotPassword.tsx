@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { toast } from "react-hot-toast";
 import strings from "../../stringFiles/string-signin/forgot-password.json";
-import validateForgotPassword from "../../utils/validations/forgot-pass-valid";
+import validateForgotPassword from "../../utils/validations/forgot-password-validation";
 
 
 
