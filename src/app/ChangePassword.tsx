@@ -59,7 +59,7 @@ const ChangePassword: React.FC<ChangePasswordProps> = ({ onClose }) => {
         toast.success(strings.password_changed_success, {});
         setIsLoading(false);
         onClose();
-      }, 1500);
+      });
     }
   };
 
