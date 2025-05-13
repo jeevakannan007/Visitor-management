@@ -30,14 +30,7 @@ export default function validatePasswordChange(
     errors.newPassword = strings.All_fields_are_required;
     isValid = false;
 
-    toast.error(strings.All_fields_are_required, {
-      style: {
-        background: "#EF4444",
-        color: "white",
-        fontSize: "14px",
-        padding: "6px",
-      },
-    });
+    toast.error(strings.All_fields_are_required);
 
     return { errors, isValid };
   }
@@ -64,14 +57,7 @@ export default function validatePasswordChange(
 
   if (!isValid) {
     const firstError = errors.oldPassword || errors.newPassword;
-    toast.error(firstError, {
-      style: {
-        background: "#EF4444",
-        color: "white",
-        fontSize: "14px",
-        padding: "6px",
-      },
-    });
+    toast.error(firstError);
   }
 
   return { errors, isValid };

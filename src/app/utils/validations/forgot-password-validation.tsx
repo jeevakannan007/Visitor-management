@@ -23,14 +23,7 @@ export default function validateForgotPassword(data: ForgotPasswordData): Valida
     error = strings.emailRequiredMessage;
     isValid = false;
 
-    toast.error(error, {
-      style: {
-        background: "#EF4444",
-        color: "white",
-        fontSize: "14px",
-        padding: "6px",
-      },
-    });
+    toast.error(error);
 
     return { error, isValid };
   }
@@ -41,14 +34,7 @@ export default function validateForgotPassword(data: ForgotPasswordData): Valida
     error = strings.emailInvalidMessage;
     isValid = false;
     
-    toast.error(error, {
-      style: {
-        background: "#EF4444",
-        color: "white",
-        fontSize: "14px",
-        padding: "6px",
-      },
-    });
+    toast.error(error);
     
     return { error, isValid };
   }
@@ -58,14 +44,7 @@ export default function validateForgotPassword(data: ForgotPasswordData): Valida
     error = strings.emailLengthExceeds ;
     isValid = false;
     
-    toast.error(error, {
-      style: {
-        background: "#EF4444",
-        color: "white",
-        fontSize: "14px",
-        padding: "6px",
-      },
-    });
+    toast.error(error);
     
     return { error, isValid };
   }
