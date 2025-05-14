@@ -66,5 +66,15 @@
     "employee_delete": "employee.delete",
     "delete_employee_confirm_msg": "Are you sure you want to delete ?",
     "something_went_wrong": "Something went wrong",
-    "empty_add_designation_msg": "Please enter designation"
+    "empty_add_designation_msg": "Please enter designation",
+    "th_employee_id": "Employee ID",
+    "db_employee_id": "org_employee_id",
+    "th_employee_name": "Employee Name",
+    "db_employee_first_name": "employee_first_name",
+    "th_email": "Email Address",
+    "db_email": "email_address",
+    "th_designation": "Designation",
+    "db_designation": "employee_designation",
+    "th_role": "Role",
+    "db_role":  "role"
 }

@@ -50,13 +50,10 @@ function Employee({ onToggleMenu }: EmployeeProps) {
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [totalEmployees, setTotalEmployees] = useState(0);
-  const [sortKey, setSortKey] = useState("Employee Name");
+  const [sortKey, setSortKey] = useState(strings.th_employee_name);
   const [sortOrder, setSortOrder] = useState<"asc" | "desc">("asc");
   const [isEmployeesLoading, setIsEmployeessLoading] = useState(false);
-  const [columnSortValue, setColumnSortValue] = useState<string>(
-    "employee_first_name"
-  );
-
+  const [columnSortValue, setColumnSortValue] = useState<string>(strings.db_employee_first_name);
   const [isEmployeePageLoading, setIsEmployeePageLoading] =
     useState<boolean>(true);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
@@ -82,11 +79,11 @@ function Employee({ onToggleMenu }: EmployeeProps) {
   const [employeeProfileImage, setEmployeeProfileImage] = useState<string>();
 
   const employeeColumnName: Record<string, string> = {
-    "Employee ID": "org_employee_id",
-    "Employee Name": "employee_first_name",
-    "Email Address": "email_address",
-    "Designation": "employee_designation",
-    "Role": "role",
+    [strings.th_employee_id] : strings.db_employee_id,
+    [strings.th_employee_name]: strings.db_employee_first_name,
+    [strings.th_email]: strings.db_email,
+    [strings.th_designation]: strings.db_designation,
+    [strings.th_role]: strings.db_role,
   };
 
   useEffect(() => {
@@ -317,7 +314,7 @@ function Employee({ onToggleMenu }: EmployeeProps) {
                 autoComplete="off"
                 value={searchValue}
                 placeholder={strings.search_here}
-                className={`font-bold w-full  p-0 !p-0 search-input`}
+                className={`font-bold w-full   search-input`}
                 onChange={handleSearchChange}
               ></input>
             </div>
@@ -338,7 +335,7 @@ function Employee({ onToggleMenu }: EmployeeProps) {
               </i>
               <div className="font-medium">
                 {strings.add_btn}
-                <span className="sm:flex sm:inline hidden">
+                <span className="sm:inline hidden">
                   {strings.employee_btn}
                 </span>
               </div>
@@ -366,11 +363,11 @@ function Employee({ onToggleMenu }: EmployeeProps) {
                 <table className="min-w-full bg-white border rounded-lg">
                   <TableHeader
                     headers={[
-                      { label: "Employee ID", width: "144px" },
-                      { label: "Employee Name", responsive: true },
-                      { label: "Email Address", responsive: true },
-                      { label: "Designation", responsive: true },
-                      { label: "Role", responsive: true },
+                      { label: strings.th_employee_id, width: "144px" },
+                      { label: strings.th_employee_name, responsive: true },
+                      { label: strings.th_email, responsive: true },
+                      { label: strings.th_designation, responsive: true },
+                      { label: strings.th_role, responsive: true },
                       { label: "", width: "52px" },
                     ]}
                     sortKey={sortKey}

@@ -183,11 +183,8 @@ const EditEmployeeModal: React.FC<EditEmployeeModalProps> = ({ employeeData, onC
         editEmployeeData.append("employee_profile_image", '');
         editEmployeeData.append("employee_image_action", "delete");
 
-      }
-
-      console.log("employee_profile_image", employeeFormData.employee_profile_image, employeeData.employee_profile_image);
-      
-      
+      }      
+    
       const response = await editEmployee(editEmployeeData);
       if (response.status_code === 200) {
         toast.dismiss;
