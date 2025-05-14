@@ -1,3 +1,4 @@
+
 import { Config } from "./Config";
 
 export const ApiConstants = {
@@ -9,6 +10,8 @@ export const ApiConstants = {
     },
     login: {
         signIn: `${Config.baseUrl}login/web/login/with/username`,
+        forgotPassword: `${Config.baseUrl}login/web/forgot/password`,
+        changePassword:`${Config.baseUrl}login/web/change/password`,
     },
     visitors: {
         getHosts: `${Config.baseUrl}visitors/web/hosts`,

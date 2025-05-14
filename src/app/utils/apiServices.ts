@@ -216,3 +216,24 @@ export const deleteEmployee = async (employee_id: any) => {
     handleError(error);
   }
 };
+
+export const forgotPassword = async (email: any) => {
+  try {
+    const response =await axios.patch(ApiConstants.login.forgotPassword,email);
+    return response.data;
+  }
+  catch (error:any) {
+    handleError(error);
+  }
+}
+
+export const changePassword = async (changePassword: any) => {
+  try {
+    const response = await apiClient.patch(ApiConstants.login.changePassword, changePassword);
+    return response.data;
+  }
+  catch (error: any) {
+    handleError(error); 
+    
+  }
+}

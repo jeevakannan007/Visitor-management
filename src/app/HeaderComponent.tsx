@@ -14,6 +14,7 @@ const HeaderComponent = () => {
   const [isChangePasswordModel, setIsChangePasswordModel] = useState(false);
   const [isSignOutBoxOpened, setIsSignOutBoxOpened] = useState(false);
   const [userFullName, SetUserFullName] = useState<string>("");
+  const [profileImage, setProfileImage] = useState<string>("");
 
   const dropdownRef = useRef<HTMLDivElement>(null);
 
@@ -21,17 +22,18 @@ const HeaderComponent = () => {
     const userInfo = getLocalStorageItem("userInfo");
     if (userInfo) {
       SetUserFullName(JSON.parse(userInfo).full_name);
+      setProfileImage(JSON.parse(userInfo).employee_profile_image);
     }
   }, []);
 
-   const handleClickOutside = (event: MouseEvent) => {
-      if (
-        dropdownRef.current &&
-        !dropdownRef.current.contains(event.target as Node)
-      ) {
-        setDropDownModel(false);
-      }
-    };
+  const handleClickOutside = (event: MouseEvent) => {
+    if (
+      dropdownRef.current &&
+      !dropdownRef.current.contains(event.target as Node)
+    ) {
+      setDropDownModel(false);
+    }
+  };
   useEffect(() => {
     document.addEventListener("mousedown", handleClickOutside);
     return () => {
@@ -48,7 +50,10 @@ const HeaderComponent = () => {
 
   return (
     <div className="flex flex-row items-center">
-      <img src="/defaultUserPic.svg" className="min-w-8 min-h-8" />
+      <img
+        src={profileImage || "/defaultUserPic.svg"}
+        className="w-[24px] h-[24px] rounded-full shrink-0"
+      />
       <div className="flex flex-row items-center ml-2 mr-3 text-[12px] font-normal">
         <div className="relative inline-block" ref={dropdownRef}>
           <div className="flex items-center">
@@ -76,7 +81,7 @@ const HeaderComponent = () => {
 
           {dropdownModel && (
             <div
-              className={`absolute w-[170px] right-1 mt-2 font-normal bg-white shadow-lg rounded-lg border border-gray-300 z-10 ${styles["animate-fade-down"]}`}
+              className={`absolute right-1 mt-2 w-[170px] font-normal bg-white shadow-lg rounded-lg border border-gray-300 z-10 ${styles["animate-fade-down"]}`}
             >
               <div className="py-1">
                 <div
@@ -92,7 +97,7 @@ const HeaderComponent = () => {
                       alt="Change Icon"
                       className="w-5 h-6"
                     />
-                    <span className="text-[#5F717B] text-[14px] font-opensans inline">
+                    <span className="text-[#5F717B] text-[14px] font-opensans whitespace-nowrap inline">
                       {strings.changed_password_name}
                     </span>
                   </div>

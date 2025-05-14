@@ -4,6 +4,7 @@ import { useState } from "react";
 import { toast } from "react-hot-toast";
 import strings from "../../stringFiles/string-signin/forgot-password.json";
 import validateForgotPassword from "../../utils/validations/forgot-password-validation";
+import { forgotPassword} from "../../utils/apiServices";
 
 
 
@@ -32,6 +33,7 @@ export default function ForgotPassword() {
   };
 
 
+
   const handleForgotPassword = async () => {
     const validationResult = validateForgotPassword({ email });
 
@@ -39,10 +41,17 @@ export default function ForgotPassword() {
       setIsLoading(true);
 
       try {
-
-      
-        toast.dismiss();
-        toast.success(strings.emailSentSuccess);
+          const response =await forgotPassword({email});
+           setOpen(false);
+        setEmail("");
+          if(response.status_code === 200){
+            toast.dismiss();
+            toast.success(response.body.message);
+          }
+        else {
+          toast.dismiss();
+          toast.error(response.message);
+        }
 
       
         setOpen(false);
