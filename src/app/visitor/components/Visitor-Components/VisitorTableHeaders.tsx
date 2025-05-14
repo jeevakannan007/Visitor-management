@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React from "react";
 import strings from "../../../stringFiles/dashboard/visitor.json";
 
 interface Header {

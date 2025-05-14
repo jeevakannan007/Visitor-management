@@ -54,7 +54,7 @@ const DoorwayLayout = ({ children }: { children: React.ReactNode }) => {
           </span>
         </div>
 
-        <div className="h-[86%] flex flex-col justify-start items-between">
+        <div className="h-[86%] flex flex-col justify-between items-between">
           <div className={`space-y-3`}>
             <div
               className={`hidden flex items-center h-[36px] md:w-[224px] w-[10px] pl-2 cursor-pointer rounded-[4px]
@@ -122,7 +122,10 @@ const DoorwayLayout = ({ children }: { children: React.ReactNode }) => {
               </span>
             </div>
           </div>
-
+          <div >
+            <p className="text-[#ffff] text-[12px] mb-3">PoweredBy</p>
+            <img src="/BlueWingsLogo.png" className="h-7" />
+          </div>
           
         </div>
         </div>

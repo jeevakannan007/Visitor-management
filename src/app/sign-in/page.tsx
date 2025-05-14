@@ -154,7 +154,7 @@ export default function Login() {
                 name="password"
                 autoComplete="off"
                 value={signInFormData.password}
-                className={`w-full rounded-[4px] h-[44px] mt-1 p-3 border-[1px] border-[#5F717B] focus:outline-none focus:border-[#5F717B]`}
+                className={`w-full rounded-[4px] h-[44px] mt-1 p-3 border-[1px] border-[#5F717B] focus:outline-none focus:border-[#5F717B] password_input`}
                 onChange={handleChange}
                 placeholder={strings.passwordPlaceholder}
               />

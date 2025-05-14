@@ -10,7 +10,6 @@ import {
 } from "@/src/app/utils/apiServices";
 import toast from "react-hot-toast";
 import {
-  getLocalStorageItem,
   setLocalStorageItem,
 } from "@/src/app/utils/helpers";
 import NavigationSkeletonLoader from "@/src/Loader/NavigationSkeletonLoader";
@@ -20,13 +19,8 @@ import EmployeeTableSkeletonLoader from "@/src/Loader/EmployeeTableSkeletonLoade
 import Pagination from "../../visitor/components/Visitor-Components/VisitorPagination";
 import debounce from "lodash.debounce";
 import AddEmployeeModal from "./AddEmployee";
-import ConfirmSignOut from "@/src/app/ConfirmSignOut";
-import { removeToken } from "../../utils/CookiesManagement";
-import { removeAllLocalStorageItem } from "../../utils/helpers";
-import styles from "../../change-password.module.css";
-import ChangePassword from "../../ChangePassword";
+
 import EditEmployeeModal from "./EditEmployee";
-import UserDropdown from "../../HeaderComponent";
 import HeaderComponent from "../../HeaderComponent";
 
 interface EmployeeData {
@@ -84,13 +78,15 @@ function Employee({ onToggleMenu }: EmployeeProps) {
   const [deleteEmployeeId, setDeleteEmployeeId] = useState<number | null>(null);
   const [isDeleteBtnLoading, setIsDeleteBtnLoading] = useState<boolean>(false);
   const [searchValue, setSearchValue] = useState("");
+  const [showEmployeeProfileImage, setShowEmployeeProfileImage] = useState<boolean>(false);
+  const [employeeProfileImage, setEmployeeProfileImage] = useState<string>();
 
   const employeeColumnName: Record<string, string> = {
     "Employee ID": "org_employee_id",
     "Employee Name": "employee_first_name",
     "Email Address": "email_address",
-    Designation: "employee_designation",
-    Role: "role",
+    "Designation": "employee_designation",
+    "Role": "role",
   };
 
   useEffect(() => {
@@ -112,6 +108,8 @@ function Employee({ onToggleMenu }: EmployeeProps) {
     }
   };
 
+  useEffect(() => {fetchEmployees()}, [columnSortValue])
+
   useEffect(() => {
     fetchEmployees();
     setTotalEmployees(employeesData.length);
@@ -124,19 +122,17 @@ function Employee({ onToggleMenu }: EmployeeProps) {
     }
   }, [employeesData]);
 
-  const fetchEmployees = async (
-    sortColumn: string = "employee_first_name",
-    searchKey: string = ""
-  ) => {
+  const fetchEmployees = async (searchKeyParam?: string) => {
     if (hasPermission(strings.employee_view)) {
       setIsEmployeessLoading(true);
       const employee_per_page = 10;
+      const searchKeyToUse = searchKeyParam !== undefined ? searchKeyParam : searchValue;
       try {
         const getEmployeeData = {
           page: currentPage,
           per_page: employee_per_page,
-          sort_param: sortColumn,
-          search: searchKey,
+          sort_param: columnSortValue,
+          search: searchKeyToUse,
         };
         const response = await getEmployees(getEmployeeData);
         if (response.status_code === 200) {
@@ -166,7 +162,6 @@ function Employee({ onToggleMenu }: EmployeeProps) {
     const columnKey =
       (order === strings.desc_order ? "-" : "") + employeeColumnName[key];
     setColumnSortValue(columnKey);
-    fetchEmployees(columnKey, searchValue);
   };
 
   const handleSearchIconClick = () => {
@@ -176,7 +171,7 @@ function Employee({ onToggleMenu }: EmployeeProps) {
   const debouncedFetch = useCallback(
     debounce(async (searchKey: string) => {
       if (hasPermission(strings.employee_view)) {
-        fetchEmployees(columnSortValue, searchKey);
+        fetchEmployees(searchKey);
         setTimeout(() => {
           const input = searchInputRef.current;
           input?.focus();
@@ -189,8 +184,9 @@ function Employee({ onToggleMenu }: EmployeeProps) {
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const searchKey = e.target.value.trim();
     setSearchValue(searchKey);
-
+    
     if (searchKey !== searchValue) {
+      setCurrentPage(1);
       debouncedFetch(searchKey.trim());
     }
   };
@@ -407,6 +403,14 @@ function Employee({ onToggleMenu }: EmployeeProps) {
                                   "/defaultUserPic.svg"
                                 }
                                 className="w-[24px] h-[24px] rounded-full shrink-0"
+                                onClick={(e) => {
+                                  if(employee.employee_profile_image) {
+                                    e.stopPropagation();
+                                    setShowEmployeeProfileImage(true)
+                                    setEmployeeProfileImage(employee.employee_profile_image);
+                                  }
+                                }
+                                }
                               />
                               <span
                                 className="font-semibold text-[#373D42] truncate whitespace-nowrap overflow-hidden block"
@@ -522,6 +526,41 @@ function Employee({ onToggleMenu }: EmployeeProps) {
                         fetchEmployees();
                       }}
                     />
+                  )}
+                  {showEmployeeProfileImage && employeeProfileImage && (
+                    <div
+            className="fixed inset-0 bg-[rgba(0,0,0,0.5)] flex justify-center items-center z-20 md:pl-[272px] box-border"
+            onClick={(e) => {
+                                  e.stopPropagation();
+                                  setShowEmployeeProfileImage(false)
+                                  setEmployeeProfileImage("");
+                                }}
+        >
+                        <div className={`relative bg-white rounded-lg shadow-lg md:w-[480px] w-[300px]  transition-all duration-300 overflow-hidden`}
+                        onClick={(e) => {
+                                  e.stopPropagation();
+                                  setShowEmployeeProfileImage(false)
+                                  setEmployeeProfileImage("");
+                                }}>
+                           <div
+                                className="absolute right-4 top-4 cursor-pointer bg-white p-1 rounded"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setShowEmployeeProfileImage(false)
+                                  setEmployeeProfileImage("");
+                                }}
+                              >
+                                <img
+                                  src="/closeIcon.svg"
+                                  alt="Close icon"
+                                  className="w-[14px] h-[14px]"
+                                />
+                              </div>
+                          <img src={employeeProfileImage} className="w-full h-full object-cover"/>
+                        </div>
+                            </div>                                                
+                                                                          
+                 
                   )}
                   {showDeleteEmployeePopUp && deleteEmployeeId && (
                     <CommonModalComponent>
@@ -720,7 +759,7 @@ function Employee({ onToggleMenu }: EmployeeProps) {
                                   </span>
                                 </div>
                                 <div className=" w-full flex">
-                                  <span className="w-[50%] text-[12px] font-medium text-[#5F717B] pl-6 py-1 inline-block">
+                                  <span className="w-[50%] text-[12px] font-medium text-[#5F717B] pl-6 py-1 inline-block ">
                                     {strings.role_label}
                                   </span>
                                   <span className="w-[50%] text-[14px] font-semibold text-[#3E454C] pl-6 py-1 inline-block whitespace-normal">

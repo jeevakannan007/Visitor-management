@@ -7,7 +7,6 @@ import toast from "react-hot-toast";
 import Link from "next/link";
 import React, { useEffect } from "react";
 import Select from "react-select";
-import Image from "next/image";
 import SkeletonLoader from "../../../Loader/RegistrationSkeletonLoader";
 import { fetchCountries } from "../../utils/apiServices";
 import { setLocalStorageItem, getLocalStorageItem } from "../../utils/helpers";
