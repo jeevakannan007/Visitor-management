@@ -63,6 +63,7 @@ const ChangePassword: React.FC<ChangePasswordProps> = ({ onClose }) => {
         if (response.status_code === 200) {
           toast.dismiss();
           toast.success(response.body.message);
+          onClose();
         } else {
           toast.dismiss();
           toast.error(response.message);
@@ -109,7 +110,7 @@ const ChangePassword: React.FC<ChangePasswordProps> = ({ onClose }) => {
           <div className="relative">
             <input
               type={showOldPassword ? "text" : "password"}
-              className={`w-full border text-[15px]  rounded-md p-2 pr-14 text-ellipsis`}
+              className={`w-full border text-[15px]  rounded-md p-2 pr-14 text-ellipsis password_input`}
               placeholder={strings.old_password_placeholder}
               value={oldPassword}
               onChange={handleOldPasswordChange}
@@ -184,7 +185,7 @@ const ChangePassword: React.FC<ChangePasswordProps> = ({ onClose }) => {
           <div className="relative">
             <input
               type={showNewPassword ? "text" : "password"}
-              className={`w-full border text-[15px] rounded-md p-2 pr-6 text-ellipsis`}
+              className={`w-full border text-[15px] rounded-md p-2 pr-6 text-ellipsis password_input`}
               placeholder={strings.new_password_placeholder}
               value={newPassword}
               onChange={handleNewPasswordChange}
@@ -267,25 +268,25 @@ const ChangePassword: React.FC<ChangePasswordProps> = ({ onClose }) => {
           >
             {isLoading ? (
               <svg
-                className="animate-spin h-4 w-4 text-white"
-                xmlns="http://www.w3.org/2000/svg"
-                fill="none"
-                viewBox="0 0 24 24"
-              >
-                <circle
-                  className="opacity-25"
-                  cx="12"
-                  cy="12"
-                  r="10"
-                  stroke="currentColor"
-                  strokeWidth="4"
-                ></circle>
-                <path
-                  className="opacity-75"
-                  fill="currentColor"
-                  d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
-                ></path>
-              </svg>
+                    className="animate-spin h-4 w-4 text-white mx-auto"
+                    xmlns="http://www.w3.org/2000/svg"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                  >
+                    <circle
+                      className="opacity-25"
+                      cx="12"
+                      cy="12"
+                      r="10"
+                      stroke="currentColor"
+                      strokeWidth="4"
+                    ></circle>
+                    <path
+                      className="opacity-75"
+                      fill="currentColor"
+                      d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
+                    ></path>
+                  </svg>
             ) : (
               strings.save_btn
             )}

@@ -1,3 +1,13 @@
+@layer components {
+  .responsive-profile-name {
+    display: inline;
+  }
+  @media (max-width: 500px) {
+    .responsive-profile-name {
+      display: none;
+    }
+  }
+}
 
 @keyframes fadeDown {
   from {

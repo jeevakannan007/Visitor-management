@@ -41,23 +41,17 @@ export default function ForgotPassword() {
       setIsLoading(true);
 
       try {
-          const response =await forgotPassword({email});
-           setOpen(false);
-        setEmail("");
-          if(response.status_code === 200){
-            toast.dismiss();
-            toast.success(response.body.message);
-          }
-        else {
+        const response = await forgotPassword({ email });
+        if (response.status_code === 200) {
+          toast.dismiss();
+          toast.success(response.body.message);
+          setEmail("");
+          setOpen(false);
+        } else {
           toast.dismiss();
           toast.error(response.message);
         }
-
-      
-        setOpen(false);
-        setEmail("");
       } catch (error) {
-        
         toast.dismiss();
         toast.error(strings.emailSendError);
       } finally {

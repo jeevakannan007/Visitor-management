@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from "react";
 import ChangePassword from "./ChangePassword";
 import ConfirmSignOut from "./ConfirmSignOut";
 import strings from "./stringFiles/string-signin/changed-password.json";
-import styles from "./change-password.module.css";
+import styles from "./header-component.module.css";
 import {
   getLocalStorageItem,
   removeAllLocalStorageItem,
@@ -58,7 +58,7 @@ const HeaderComponent = () => {
         <div className="relative inline-block" ref={dropdownRef}>
           <div className="flex items-center">
             <span
-              className="cursor-pointer"
+              className={`cursor-pointer ${styles["responsive-profile-name"]}`}
               onClick={(e) => {
                 e.stopPropagation();
                 setDropDownModel((prev) => !prev);
