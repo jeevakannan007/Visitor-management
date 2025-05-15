@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import strings from "./stringFiles/string-signin/changed-password.json";
 import toast from "react-hot-toast";
 import validatePasswordChange from "./utils/validations/change-password-validation";
+import { changePassword } from "./utils/apiServices";
 
 interface ChangePasswordProps {
   onClose: () => void;
@@ -43,26 +44,38 @@ const ChangePassword: React.FC<ChangePasswordProps> = ({ onClose }) => {
     }
   };
 
- const handleSave = () => {
-  const validationResult = validatePasswordChange({
-    oldPassword,
-    newPassword
-  });
-  
-  setErrors(validationResult.errors);
-  
-  if (validationResult.isValid) {
-    setIsLoading(true);
-    
-   
-    setTimeout(() => {
-      toast.dismiss(); 
-      toast.success(strings.password_changed_success);
-      setIsLoading(false);
-      onClose();
-    }, 1500);
-  }
-};
+  const handleSave = async () => {
+    const validationResult = validatePasswordChange({
+      oldPassword,
+      newPassword,
+    });
+
+    setErrors(validationResult.errors);
+
+    if (validationResult.isValid) {
+      setIsLoading(true);
+
+      try {
+        const response = await changePassword({
+          old_password: oldPassword,
+          new_password: newPassword,
+        });
+        if (response.status_code === 200) {
+          toast.dismiss();
+          toast.success(response.body.message);
+          onClose();
+        } else {
+          toast.dismiss();
+          toast.error(response.message);
+        }
+      } catch (error) {
+        toast.dismiss();
+        toast.error(strings.password_change_error);
+      } finally {
+        setIsLoading(false);
+      }
+    }
+  };
 
   const handleOutModal = (e: React.MouseEvent<HTMLDivElement, MouseEvent>) => {
     e.stopPropagation();
@@ -70,7 +83,6 @@ const ChangePassword: React.FC<ChangePasswordProps> = ({ onClose }) => {
       setIsClickedOutOfModal(true);
       setTimeout(() => {
         setIsClickedOutOfModal(false);
-        ;
       }, 300);
     }
   };
@@ -98,15 +110,13 @@ const ChangePassword: React.FC<ChangePasswordProps> = ({ onClose }) => {
           <div className="relative">
             <input
               type={showOldPassword ? "text" : "password"}
-              className={`w-full border text-[15px]  rounded-md p-2 pr-14 text-ellipsis`}
+              className={`w-full border text-[15px]  rounded-md p-2 pr-14 text-ellipsis password_input`}
               placeholder={strings.old_password_placeholder}
               value={oldPassword}
               onChange={handleOldPasswordChange}
               onKeyDown={(e) => {
                 if (e.key === " ") {
                   e.preventDefault();
-                  toast.dismiss();
-                  toast.error(strings.Password_cannot_contain_spaces);
                 }
               }}
               style={{
@@ -164,7 +174,6 @@ const ChangePassword: React.FC<ChangePasswordProps> = ({ onClose }) => {
               )}
             </button>
           </div>
-          
         </div>
 
         <div className="mt-4">
@@ -174,15 +183,13 @@ const ChangePassword: React.FC<ChangePasswordProps> = ({ onClose }) => {
           <div className="relative">
             <input
               type={showNewPassword ? "text" : "password"}
-              className={`w-full border text-[15px] rounded-md p-2 pr-6 text-ellipsis`}
+              className={`w-full border text-[15px] rounded-md p-2 pr-6 text-ellipsis password_input`}
               placeholder={strings.new_password_placeholder}
               value={newPassword}
               onChange={handleNewPasswordChange}
               onKeyDown={(e) => {
                 if (e.key === " ") {
                   e.preventDefault();
-                  toast.dismiss();
-                  toast.error(strings.Password_cannot_contain_spaces);
                 }
               }}
               style={{
@@ -240,11 +247,7 @@ const ChangePassword: React.FC<ChangePasswordProps> = ({ onClose }) => {
               )}
             </button>
           </div>
-          
         </div>
-
-        
-        
 
         <div className="flex justify-center space-x-2 mt-6">
           <button
@@ -260,27 +263,29 @@ const ChangePassword: React.FC<ChangePasswordProps> = ({ onClose }) => {
             disabled={isLoading}
           >
             {isLoading ? (
-                        <svg
-                            className="animate-spin h-4 w-4 text-white"
-                            xmlns="http://www.w3.org/2000/svg"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                        >
-                            <circle
-                                className="opacity-25"
-                                cx="12"
-                                cy="12"
-                                r="10"
-                                stroke="currentColor"
-                                strokeWidth="4"
-                            ></circle>
-                            <path
-                                className="opacity-75"
-                                fill="currentColor"
-                                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
-                            ></path>
-                        </svg>
-                    ) : strings.save_btn}
+              <svg
+                className="animate-spin h-4 w-4 text-white mx-auto"
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+              >
+                <circle
+                  className="opacity-25"
+                  cx="12"
+                  cy="12"
+                  r="10"
+                  stroke="currentColor"
+                  strokeWidth="4"
+                ></circle>
+                <path
+                  className="opacity-75"
+                  fill="currentColor"
+                  d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
+                ></path>
+              </svg>
+            ) : (
+              strings.save_btn
+            )}
           </button>
         </div>
       </div>

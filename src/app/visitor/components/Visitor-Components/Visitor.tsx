@@ -265,10 +265,8 @@ function Visitor() {
           )}
         </div>
         <div className="flex flex-row items-center">
-          
-              <div>
-                <HeaderComponent />
-              
+          <div>
+            <HeaderComponent />
           </div>
 
           <img

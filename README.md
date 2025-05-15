@@ -45,6 +45,12 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 + Removed unnecessary packages.
 + Resolved issue when updating the employee_profile_image in edit employee.
 
+## 🚀 Version 2.1.0
+
+- [x] New Features 
++ Change Password.
++ Forgot Password.
+
 ## 🚀 Version 2.0.0
 
 - [x] New Features 
