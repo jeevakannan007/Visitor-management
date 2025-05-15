@@ -435,3 +435,6 @@ td.rdp-range_end {
   }
 }
 
+.password_input {
+  padding-right: 35px !important;
+}
