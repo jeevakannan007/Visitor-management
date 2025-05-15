@@ -35,6 +35,15 @@ The easiest way to deploy your Next.js app is to use the [Vercel Platform](https
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
 
+## 🚀 Version 2.1.0
+
+- [x] Bug Fixes
++ Meta image.
++ Applied sortcolumn on employee table irrespective of page.
++ Image pop-up.
++ Added Bluewings signature.
++ Removed unnecessary packages.
++ Resolved issue when updating the employee_profile_image in edit employee.
 
 ## 🚀 Version 2.0.0
 
