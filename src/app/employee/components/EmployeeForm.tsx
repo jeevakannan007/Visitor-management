@@ -340,7 +340,7 @@ const EmployeeForm: React.FC<EmployeeFormProps> = ({
 
                                         setCustomDesignation(`${strings.other_value} ${userInput}`);
                                     }}
-                                    className={`border p-2 rounded w-[100%] h-[40px] primary-border`}
+                                    className={`border p-2 rounded w-[100%] h-[40px] primary-border password_input`}
                                 />
                                 <i
                                     className="absolute right-3 top-1/2 transform -translate-y-1/2 pointer-events-auto transition-all duration-400 cursor-pointer"

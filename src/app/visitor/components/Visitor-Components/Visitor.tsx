@@ -16,13 +16,11 @@ import {
 } from "@/src/app/utils/apiServices";
 import toast from "react-hot-toast";
 import {
-  getLocalStorageItem,
   setLocalStorageItem,
 } from "@/src/app/utils/helpers";
 import NavigationSkeletonLoader from "@/src/Loader/NavigationSkeletonLoader";
 import { hasPermission } from "@/src/app/RBAC-utilities/permission";
 
-import UserDropdown from "@/src/app/HeaderComponent";
 import HeaderComponent from "@/src/app/HeaderComponent";
 
 type Host = {

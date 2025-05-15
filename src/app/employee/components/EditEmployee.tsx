@@ -175,9 +175,19 @@ const EditEmployeeModal: React.FC<EditEmployeeModalProps> = ({ employeeData, onC
       editEmployeeData.append("employee_email_id", employeeFormData.employee_email_id);
       editEmployeeData.append("employee_designation_id", employeeFormData.designation.designation_id.toString());
       editEmployeeData.append("employee_role_id", employeeFormData.role.role_id.toString());
-      if (employeeFormData.employee_profile_image && (employeeData.employee_profile_image !== employeeFormData.employee_profile_image))
+      if (employeeFormData.employee_profile_image && (employeeData.employee_profile_image !== employeeFormData.employee_profile_image)) {
         editEmployeeData.append("employee_profile_image", employeeFormData.employee_profile_image);
+        if (!employeeData.employee_profile_image && employeeFormData.employee_profile_image) {
+          editEmployeeData.append("employee_image_action", "create");
+        } else {
+          editEmployeeData.append("employee_image_action", "update");
+        }
+      }
+      else if (employeeFormData.employee_profile_image === null && employeeData.employee_profile_image) {
+        editEmployeeData.append("employee_image_action", "delete");
 
+      }      
+    
       const response = await editEmployee(editEmployeeData);
       if (response.status_code === 200) {
         toast.dismiss;

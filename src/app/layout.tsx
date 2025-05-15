@@ -5,8 +5,7 @@ import "@fontsource/poppins/index.css";
 import "@fontsource/inter/index.css";
 import { Toaster } from "react-hot-toast";
 import { Open_Sans } from "next/font/google";
-import "react-date-range/dist/styles.css";
-import "react-date-range/dist/theme/default.css";
+
 
 
 const openSans = Open_Sans({
@@ -29,13 +28,14 @@ export const metadata: Metadata = {
     siteName: "Doorway",
     images: [
       {
-        url: "https://doorway.bluewings.in/DoorwayWebsiteLogo.png", 
+        url: "https://doorway.bluewings.in/DoorwayMetaLogo.jpg", 
         width: 1200,
         height: 630,
         alt: "Doorway App Preview",
       },
     ],
     type: "website",
+    url: "https://doorway.bluewings.in",
   },
 };
 
