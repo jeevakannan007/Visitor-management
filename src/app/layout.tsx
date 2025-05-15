@@ -28,13 +28,14 @@ export const metadata: Metadata = {
     siteName: "Doorway",
     images: [
       {
-        url: "https://doorway.bluewings.in/DoorwayWebsiteLogo.png", 
+        url: "https://doorway.bluewings.in/DoorwayMetaLogo.jpg", 
         width: 1200,
         height: 630,
         alt: "Doorway App Preview",
       },
     ],
     type: "website",
+    url: "https://doorway.bluewings.in",
   },
 };
 

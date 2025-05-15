@@ -19,7 +19,6 @@ import EmployeeTableSkeletonLoader from "@/src/Loader/EmployeeTableSkeletonLoade
 import Pagination from "../../visitor/components/Visitor-Components/VisitorPagination";
 import debounce from "lodash.debounce";
 import AddEmployeeModal from "./AddEmployee";
-
 import EditEmployeeModal from "./EditEmployee";
 import HeaderComponent from "../../HeaderComponent";
 
@@ -533,7 +532,7 @@ function Employee({ onToggleMenu }: EmployeeProps) {
                                   setEmployeeProfileImage("");
                                 }}
         >
-                        <div className={`relative bg-white rounded-lg shadow-lg md:w-[480px] w-[300px]  transition-all duration-300 overflow-hidden`}
+                        <div className={`relative bg-white rounded-lg shadow-lg md:w-[400px] w-[300px]  transition-all duration-300 overflow-hidden`}
                         onClick={(e) => {
                                   e.stopPropagation();
                                   setShowEmployeeProfileImage(false)
