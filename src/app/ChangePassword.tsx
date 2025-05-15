@@ -118,7 +118,7 @@ const ChangePassword: React.FC<ChangePasswordProps> = ({ onClose }) => {
                 if (e.key === " ") {
                   e.preventDefault();
                   toast.dismiss();
-                  toast.error(strings.Password_cannot_contain_spaces);
+                  
                 }
               }}
               style={{
@@ -193,7 +193,7 @@ const ChangePassword: React.FC<ChangePasswordProps> = ({ onClose }) => {
                 if (e.key === " ") {
                   e.preventDefault();
                   toast.dismiss();
-                  toast.error(strings.Password_cannot_contain_spaces);
+                  
                 }
               }}
               style={{
