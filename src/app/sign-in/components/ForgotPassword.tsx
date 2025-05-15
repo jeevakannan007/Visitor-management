@@ -4,25 +4,21 @@ import { useState } from "react";
 import { toast } from "react-hot-toast";
 import strings from "../../stringFiles/string-signin/forgot-password.json";
 import validateForgotPassword from "../../utils/validations/forgot-password-validation";
-import { forgotPassword} from "../../utils/apiServices";
-
-
+import { forgotPassword } from "../../utils/apiServices";
 
 export default function ForgotPassword() {
-   const [isClickedOutOfModal, setIsClickedOutOfModal] = useState(false);
+  const [isClickedOutOfModal, setIsClickedOutOfModal] = useState(false);
   const [open, setOpen] = useState(false);
   const [email, setEmail] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  
-  
 
- const handleClose = (e: React.MouseEvent<HTMLElement>) => {
-  if (e.target === e.currentTarget) {
-    setEmail("");
-    setOpen(false);
-  }
-};
- const handleOutModal = (e: React.MouseEvent<HTMLDivElement, MouseEvent>) => {
+  const handleClose = (e: React.MouseEvent<HTMLElement>) => {
+    if (e.target === e.currentTarget) {
+      setEmail("");
+      setOpen(false);
+    }
+  };
+  const handleOutModal = (e: React.MouseEvent<HTMLDivElement, MouseEvent>) => {
     e.stopPropagation();
     if (e.target === e.currentTarget) {
       setIsClickedOutOfModal(true);
@@ -31,8 +27,6 @@ export default function ForgotPassword() {
       }, 300);
     }
   };
-
-
 
   const handleForgotPassword = async () => {
     const validationResult = validateForgotPassword({ email });
@@ -76,10 +70,10 @@ export default function ForgotPassword() {
         >
           <div
             className={`bg-white rounded-lg shadow-lg  p-6 w-[70%] md:w-[445px]  transition-all duration-300 ${
-          isClickedOutOfModal ? "scale-105" : "scale-100"
-        }`}
-        onClick={(e) => e.stopPropagation()}
-      >
+              isClickedOutOfModal ? "scale-105" : "scale-100"
+            }`}
+            onClick={(e) => e.stopPropagation()}
+          >
             <h2 className="text-lg font-semibold text-center">
               {strings.forgotPasswordTitle}
             </h2>
@@ -109,7 +103,7 @@ export default function ForgotPassword() {
             <div className="flex justify-between space-x-2 mt-6">
               <button
                 className="px-4 w-[47%] py-2 border rounded-md text-[#5F717B] hover:bg-gray-100 disabled:opacity-50"
-                 onClick={handleClose}
+                onClick={handleClose}
                 disabled={isLoading}
               >
                 {strings.cancel}

@@ -23,7 +23,7 @@ const HeaderComponent = () => {
     if (userInfo) {
       let userName = JSON.parse(userInfo).full_name;
       if (userName.length > 35) {
-      SetUserFullName(JSON.parse(userInfo).first_name);
+        SetUserFullName(JSON.parse(userInfo).first_name);
       } else {
         SetUserFullName(userName);
       }
@@ -55,17 +55,16 @@ const HeaderComponent = () => {
 
   return (
     <div className="flex flex-row items-center justify-end">
-      
       <div className="flex flex-row items-center ml-2 mr-3 text-[12px] font-normal">
         <div className="relative inline-block" ref={dropdownRef}>
           <div className="flex items-center justify-end ">
-<img
-        src={profileImage || "/defaultUserPic.svg"}
-        className="w-[24px] h-[24px] rounded-full shrink-0"
-      />
+            <img
+              src={profileImage || "/defaultUserPic.svg"}
+              className="w-8 h-8 mr-2 rounded-full shrink-0"
+            />
 
             <span
- className={`cursor-pointer ${styles["responsive-profile-name"]} whitespace-normal break-words`}
+              className={`cursor-pointer ${styles["responsive-profile-name"]}  whitespace-normal break-words`}
               onClick={(e) => {
                 e.stopPropagation();
                 setDropDownModel((prev) => !prev);

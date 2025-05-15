@@ -9,7 +9,7 @@
     }
   }
 
-  @media (max-width: 500px) {
+  @media (max-width: 560px) {
     .responsive-profile-name {
       display: none;
     }
