@@ -117,7 +117,6 @@ const ChangePassword: React.FC<ChangePasswordProps> = ({ onClose }) => {
               onKeyDown={(e) => {
                 if (e.key === " ") {
                   e.preventDefault();
-                  toast.dismiss();
                 }
               }}
               style={{
@@ -191,7 +190,6 @@ const ChangePassword: React.FC<ChangePasswordProps> = ({ onClose }) => {
               onKeyDown={(e) => {
                 if (e.key === " ") {
                   e.preventDefault();
-                  toast.dismiss();
                 }
               }}
               style={{
