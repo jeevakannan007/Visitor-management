@@ -14,8 +14,6 @@ import { hasPagePermission } from "../RBAC-utilities/permission";
 export default function Login() {
   const router = useRouter();
   const [isSubmitLoading, setIsSubmitLoading] = useState<boolean>(false);
-  const [accessVisitorPage, setAccessVisitorPage] = useState<boolean>(hasPagePermission("visitor"));
-  const [accessEmployeePage, setAccessEmployeePage] = useState<boolean>(hasPagePermission("employee"));
 
   const [signInFormData, setSignInFormData] = useState({
     username_or_email: "",
@@ -169,7 +167,7 @@ export default function Login() {
           <ForgotPassword /> 
           <button
             type="submit"
-            className="w-full primary-btn text-white p-2 mt-4 flex items-center justify-center text-[#F4F6F7] text-[20px] rounded hover:opacity-90 active:translate-y-1 cursor-pointer">
+            className="w-full primary-btn p-2 mt-4 flex items-center justify-center text-[#F4F6F7] text-[20px] rounded hover:opacity-90 active:translate-y-1 cursor-pointer">
             {isSubmitLoading ?
               (
                 <svg
