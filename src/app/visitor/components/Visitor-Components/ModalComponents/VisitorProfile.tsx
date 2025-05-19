@@ -64,7 +64,7 @@ const VisitorProfile: React.FC<Props> = ({ visitor, onClose }) => {
 
                             <div className='flex flex-col justify-center'>
                                 <div className='text-[18px] font-medium text-[#373D42]'>{visitor.visitor_name.length > 25 ? visitor.visitor_name.slice(0, 25) + "..." : visitor.visitor_name}</div>
-                                <div className='text-[12px] font-normal text-[#7A8C96]'>{visitor.visitor_email}</div>
+                                <div className='text-[12px] font-normal text-[#7A8C96]'>{visitor.visitor_email && visitor.visitor_email.length > 35 ? visitor.visitor_email.slice(0, 35) +"...": visitor.visitor_email }</div>
                             </div>
 
 
@@ -99,7 +99,7 @@ const VisitorProfile: React.FC<Props> = ({ visitor, onClose }) => {
                                     {strings.host_label}
                                 </span>
                                 <span className='w-[50%] text-[14px] font-semibold text-[#3E454C] pl-6 py-1 inline-block'>
-                                    {visitor.host_name}
+                                    {visitor.host_name.length > 23 ? visitor.host_name.slice(0,23) + "..." : visitor.host_name}
                                 </span>
                             </div>
                             <div className='border-t border-t-[#CBD3D6] w-full flex'>
@@ -107,7 +107,7 @@ const VisitorProfile: React.FC<Props> = ({ visitor, onClose }) => {
                                     {strings.visit_purpose_label}
                                 </span>
                                 <span className='w-[50%] text-[14px] font-semibold text-[#3E454C] pl-6 py-1 inline-block'>
-                                    {visitor.purpose.length > 30 ? visitor.purpose.slice(0, 30) + "…" : visitor.purpose}
+                                    {visitor.purpose.length > 23 ? visitor.purpose.slice(0, 23) + "…" : visitor.purpose}
                                 </span>
                             </div>
                             <div className='border-t border-t-[#CBD3D6] w-full flex'>
@@ -115,7 +115,7 @@ const VisitorProfile: React.FC<Props> = ({ visitor, onClose }) => {
                                     {strings.verified_by_label}
                                 </span>
                                 <span className='w-[50%] text-[14px] font-semibold text-[#3E454C] pl-6 py-1 inline-block'>
-                                    {visitor.verified_user ? visitor.verified_user : "-"}
+                                    {visitor.verified_user ? visitor.verified_user.length > 23 ? visitor.verified_user.slice(0, 23) + "..." : visitor.verified_user : "-"}
                                 </span>
                             </div>
                         </div>

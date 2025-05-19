@@ -8,6 +8,7 @@ import toast from "react-hot-toast";
 import { useRouter } from "next/navigation";
 import { storeToken } from "../../utils/CookiesManagement";
 import { getLocalStorageItem, removeLocalStorageItem, setLocalStorageItem } from "../../utils/helpers";
+import { hasPagePermission } from "../../RBAC-utilities/permission";
 
 interface RegistrationData {
     organization_name: string;
@@ -124,7 +125,15 @@ export default function OtpVerification({ onBack }: { onBack: () => void }) {
             toast.dismiss();
             toast.success(response.body.message);
             setIsVerifyLoading(false);
-            router.push("/visitor");
+            if (hasPagePermission("visitor")) {
+                router.replace("/visitor");
+            }
+            else if (hasPagePermission("employee")) {
+                router.replace("/employee");
+            }
+            else {
+                router.replace("/access-denied");
+            }
         }
         else {
             toast.dismiss();

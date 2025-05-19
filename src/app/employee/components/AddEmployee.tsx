@@ -4,6 +4,7 @@ import toast from 'react-hot-toast';
 import strings from '../../stringFiles/dashboard/employee.json'
 import validateForm from '@/src/app/utils/validations/employee-details-validation';
 import { addEmployee } from '@/src/app/utils/apiServices';
+import { hasPermission } from '../../RBAC-utilities/permission';
 
 type Role = {
   role_id: number;
@@ -57,11 +58,10 @@ const AddEmployeeModal: React.FC<AddEmployeeModalProps> = ({ onClose, onSave }) 
 
   const [isClickedOutOfModal, setIsClickedOutOfModal] = useState(false);
   const [submitAfterDesignationSave, setSubmitAfterDesignationSave] = useState(false);
+  const [isCreateBtnLoading, setIsCreateBtnLoading] = useState<boolean>(false);
 
   const handleChange = async (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value, type } = e.target;
-
-    console.log("NAME:::", name, " VALUE:::", value)
 
     if (type === "file") {
       const file = (e.target as HTMLInputElement).files?.[0];
@@ -100,7 +100,6 @@ const AddEmployeeModal: React.FC<AddEmployeeModalProps> = ({ onClose, onSave }) 
     }
   };
 
-  useEffect(() => { console.log(employeeFormData) }, [employeeFormData])
 
   useEffect(() => {
     if (submitAfterDesignationSave) {
@@ -126,13 +125,13 @@ const AddEmployeeModal: React.FC<AddEmployeeModalProps> = ({ onClose, onSave }) 
 
     let toastErrors = [];
 
-    if (!employeeFormData.employee_first_name) toastErrors.push(strings.employee_first_name_label);
-    else if (!employeeFormData.employee_email_id) toastErrors.push(strings.employee_email_id_label);
-    else if (!employeeFormData.designation.designation_id) toastErrors.push(strings.designation_label);
-    else if (!employeeFormData.role.role_id) toastErrors.push(strings.role_label);
+    if (!employeeFormData.employee_first_name) toastErrors.push(strings.employee_first_name_required);
+    else if (!employeeFormData.employee_email_id) toastErrors.push(strings.employee_email_id_reuired);
+    else if (!employeeFormData.designation.designation_id) toastErrors.push(strings.designation_required);
+    else if (!employeeFormData.role.role_id) toastErrors.push(strings.role_required);
 
     if (toastErrors.length > 0) {
-      toast.error(`Please fill the ${toastErrors.join(` `)}`);
+      toast.error(`Please enter the ${toastErrors.join(` `)}`);
       return;
     }
 
@@ -153,18 +152,22 @@ const AddEmployeeModal: React.FC<AddEmployeeModalProps> = ({ onClose, onSave }) 
     if (designation) { toast.error(designation); return; }
     if (role) { toast.error(role); return; }
 
+    setIsCreateBtnLoading(true);
 
-    if (validation.isValid) {
+    if (validation.isValid && hasPermission(strings.employee_create)) {
       const addEmployeeData = new FormData();
-      addEmployeeData.append("employee_first_name", employeeFormData.employee_first_name);
-      addEmployeeData.append("employee_last_name", employeeFormData.employee_last_name);
-      addEmployeeData.append("employee_email_id", employeeFormData.employee_email_id);
+      addEmployeeData.append("employee_first_name", employeeFormData.employee_first_name.trim());
+      addEmployeeData.append("employee_last_name", employeeFormData.employee_last_name.trim());
+      addEmployeeData.append("employee_email_id", employeeFormData.employee_email_id.trim());
       addEmployeeData.append("employee_designation_id", employeeFormData.designation.designation_id.toString());
       addEmployeeData.append("employee_role_id", employeeFormData.role.role_id.toString());
       if (employeeFormData.employee_profile_image)
         addEmployeeData.append("employee_profile_image", employeeFormData.employee_profile_image);
+
       const response = await addEmployee(addEmployeeData);
       if (response.status_code === 200) {
+        toast.dismiss;
+        toast.success(response.body.message);
         onSave(employeeFormData);
         onClose();
       }
@@ -173,6 +176,7 @@ const AddEmployeeModal: React.FC<AddEmployeeModalProps> = ({ onClose, onSave }) 
         toast.error(response.message);
       }
     }
+    setIsCreateBtnLoading(false);
 
   };
 
@@ -189,7 +193,7 @@ const AddEmployeeModal: React.FC<AddEmployeeModalProps> = ({ onClose, onSave }) 
   };
 
   return (
-    <div className={`fixed inset-0 bg-black/50 flex justify-center items-center z-20 pl-[272px]`}
+    <div className={`fixed inset-0 bg-black/50 flex justify-center items-center z-20 md:pl-[272px]`}
       onClick={handleOutModal}>
       <div className={`bg-white rounded-lg shadow-lg w-[648px] h-[450px] transition-all duration-300
                         ${isClickedOutOfModal ? `scale-105` : `scale-100`}`}>
@@ -199,6 +203,7 @@ const AddEmployeeModal: React.FC<AddEmployeeModalProps> = ({ onClose, onSave }) 
           onSubmit={handleSubmit}
           onCancel={onClose}
           onCustomDesignationSaved={handleCustomDesignationSaved}
+          isCreateBtnLoading={isCreateBtnLoading}
         />
       </div>
     </div>

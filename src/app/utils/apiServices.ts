@@ -196,3 +196,44 @@ export const addEmployee = async (employeeFormData: FormData) => {
     handleError(error);
   }
 };
+
+export const editEmployee = async (employeeFormData: FormData) => {
+  try {
+    const response = await apiClient.patch(ApiConstants.employees.editEmployee, employeeFormData);
+    return response.data;
+  } catch (error) {
+    handleError(error);
+  }
+};
+
+export const deleteEmployee = async (employee_id: any) => {
+  try {
+    const response = await apiClient.delete(ApiConstants.employees.deleteEmployee, {
+      data: { employee_id },
+  });
+    return response.data;
+  } catch (error) {
+    handleError(error);
+  }
+};
+
+export const forgotPassword = async (email: any) => {
+  try {
+    const response =await axios.patch(ApiConstants.login.forgotPassword,email);
+    return response.data;
+  }
+  catch (error:any) {
+    handleError(error);
+  }
+}
+
+export const changePassword = async (changePassword: any) => {
+  try {
+    const response = await apiClient.patch(ApiConstants.login.changePassword, changePassword);
+    return response.data;
+  }
+  catch (error: any) {
+    handleError(error); 
+    
+  }
+}

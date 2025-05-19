@@ -17,22 +17,32 @@ interface AddRoleProps {
   onSave: (role: RoleData) => void;
   onClose: () => void;
   roleToEdit?: RoleData | null;
+  isClosing?: boolean;
 }
 
 
-const AddRole = ({ onSave, onClose, roleToEdit }: AddRoleProps) => {
+const AddRole = ({ onSave,onClose,roleToEdit}: AddRoleProps) => {
   const [isClickedOutOfModal, setIsClickedOutOfModal] = useState(false);
-  
+  const [isClosing, setIsClosing] = useState(false)
 
   const handleOutModal = (e: React.MouseEvent<HTMLDivElement, MouseEvent>) => {
     if (e.target === e.currentTarget) {
       setIsClickedOutOfModal(true);
       setTimeout(() => {
         setIsClickedOutOfModal(false);
-        onClose();
+        
       }, 300);
     }
   };
+  const handleCancel = () => {
+    setIsClosing(true);
+    setTimeout(() => {
+      onClose();
+      setIsClosing(false);
+    }, 300); // must match CSS animation duration
+  };
+
+  
   
   
   return (
@@ -41,16 +51,22 @@ const AddRole = ({ onSave, onClose, roleToEdit }: AddRoleProps) => {
       onClick={handleOutModal}
     >
       <div
-        className={`bg-white shadow-lg transition-all duration-300 transform overflow-y-auto ${
-          isClickedOutOfModal ? 'scale-105' : 'scale-100'
-        } ${styles.slideInAnimation}
+       className={`
+  bg-white shadow-lg transition-all duration-300 transform overflow-y-auto
+  fixed top-0 right-0 h-full  
+  w-full max-w-1/2     
+   ${isClosing ? styles.slidePanelExit : styles.slidePanelEnter}
+  ${isClickedOutOfModal ? "scale-105" : "scale-100"}
+  
+  sm:mx-0 sm:max-w-[480px]    
+  md:max-w-[500px]            
+  lg:max-w-[600px]            
+  xl:max-w-[700px]            
+`}
 
-        w-full h-full max-w-full max-h-full mx-4 
-        sm:mx-0 sm:fixed sm:top-1/2 sm:right-0 sm:-translate-y-1/2 
-        sm:w-[640px] sm:h-[864px] `}
       >
         <CreateRoleForm
-        onClose={onClose}
+        onClose={handleCancel}
           onSave={onSave}
           initialData={roleToEdit || undefined}
         />

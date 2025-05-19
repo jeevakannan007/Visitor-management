@@ -6,11 +6,21 @@ import strings from "./stringFiles/dashboard/sideMenu.json";
 import { removeAllLocalStorageItem } from "./utils/helpers";
 import { removeToken } from "./utils/CookiesManagement";
 import { usePathname, useRouter } from "next/navigation";
+import { hasPagePermission } from "./RBAC-utilities/permission";
+import MainSkeletonLoader from "../Loader/MainSkeletonLoader";
 
 const DoorwayLayout = ({ children }: { children: React.ReactNode }) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isSignOutBoxOpened, setIsSignOutBoxOpened] = useState(false);
   const [activeComponent, setActiveComponent] = useState("");
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [hasVisitorPageAccess, setHasVisitorPageAccess] = useState<boolean>(hasPagePermission("visitor"));
+  const [hasEmployeePageAccess, setHasEmployeePageAccess] = useState<boolean>(hasPagePermission("employee"));
+
+  useEffect(() => {
+    setIsLoading(false);
+  }, [])
+
   const router = useRouter();
   const pathname = usePathname();
 
@@ -41,9 +51,9 @@ const DoorwayLayout = ({ children }: { children: React.ReactNode }) => {
       };
 
 
-  return (
+  return isLoading ? <MainSkeletonLoader/> : (
     <div className="w-full h-full flex flex-row transition-all duration-300">
-      <div className={`${isMenuOpen ? 'fixed inset-0 bg-[rgba(0,0,0,0.1)] flex justify-start z-20 w-full'  : 'md:block hidden' }`} onClick={handleOutModal}>
+      <div className={`${isMenuOpen ? 'fixed inset-0 bg-[rgba(0,0,0,0.5)] flex justify-start z-20 w-full'  : 'md:block hidden' }`} onClick={handleOutModal}>
       <div className={`${isMenuOpen ? 'relative responsive-width z-20' : 'w-[272px] '} bg-[#142A38] h-full py-8 px-6`} >
         <div className={`flex items-center pb-15`}>
           <div className="w-[30px] h-[30px]">
@@ -54,10 +64,10 @@ const DoorwayLayout = ({ children }: { children: React.ReactNode }) => {
           </span>
         </div>
 
-        <div className="h-[86%] flex flex-col justify-center items-between">
+        <div className="h-[86%] flex flex-col justify-between items-between">
           <div className={`space-y-3`}>
             <div
-              className={`hidden flex items-center h-[36px] md:w-[224px] w-[10px] pl-2 cursor-pointer rounded-[4px]
+              className={`hidden items-center h-[36px] md:w-[224px] w-[10px] pl-2 cursor-pointer rounded-[4px]
                 ${activeComponent === "dashboard" ? "bg-[#FFFFFF1A] text-[#F4F6F7]" : "text-[#7A8C96]  hover:bg-[#FFFFFF08]"}`}
               onClick={() => handleNavigation("/dashboard")}
             >
@@ -81,14 +91,14 @@ const DoorwayLayout = ({ children }: { children: React.ReactNode }) => {
                 ${activeComponent === "visitor"
                   ? "bg-[#FFFFFF1A] text-[#F4F6F7]"
                   : "text-[#7A8C96] hover:bg-[#FFFFFF08]"
-                } `}
+                } ${!hasVisitorPageAccess && 'hidden'}`}
                 onClick={() => handleNavigation("/visitor")}
             >
               <div className="w-[18px] h-[18px]">
                 <img
                   src={`${activeComponent === "visitor"
                       ? "/activeVisitorIcon.svg"
-                      : "/inactiveVisitorIcon.svg"
+                      : "/InactiveVisitorIcon.svg"
                     }`}
                   alt="icon"
                   className="w-full h-full"
@@ -104,7 +114,7 @@ const DoorwayLayout = ({ children }: { children: React.ReactNode }) => {
                 ${activeComponent === "employee"
                   ? "bg-[#FFFFFF1A] text-[#F4F6F7]"
                   : "text-[#7A8C96] hover:bg-[#FFFFFF08]"
-                } `}
+                } ${!hasEmployeePageAccess && 'hidden'}`}
               onClick={() => handleNavigation("/employee")}
             >
               <div className="w-[24px] h-[24px]">
@@ -150,18 +160,15 @@ const DoorwayLayout = ({ children }: { children: React.ReactNode }) => {
 
           <div
             className={`flex mt-auto h-[24px] w-full cursor-pointer  items-end`}
-            onClick={() => setIsSignOutBoxOpened(true)}>
-            <div className="w-5 h-5 my-1 ml-1">
-              <img
-                src="/signOutIcon.svg"
-                alt="icon"
-                className="w-full h-full md:ml-0 ml-[6px]"
-              />
-            </div>
-            <span className={`ml-6 text-[#7A8C96] text-[16px] `}>
-              {strings.signOut}
-            </span>
+            >
+            
+            
+          <div >
+            <p className="text-[#ffff] text-[10px] mb-2">{strings.powered_by}</p>
+            <img src="/BlueWingsLogo.png" className="h-6" />
           </div>
+          
+        </div>
         </div>
         </div>
       </div>

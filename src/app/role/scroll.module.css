@@ -11,17 +11,35 @@
   .customScroll::-webkit-scrollbar-track {
     background-color: #edf2f7;
   }
-  @keyframes slideIn {
-    0% {
-      transform: translateX(100%);
-      opacity: 0;
-    }
-    100% {
-      transform: translateX(0);
-      opacity: 1;
-    }
+/* Add these to your scroll.module.css */
+
+/* For side panel animation */
+.slidePanelEnter {
+  animation: slidePanelEnterAnimation 0.3s ease-out forwards;
+}
+
+.slidePanelExit {
+  animation: slidePanelExitAnimation 0.3s ease-in forwards;
+}
+
+@keyframes slidePanelEnterAnimation {
+  from {
+    transform: translateX(100%); /* Starts from right */
+    opacity: 0;
   }
-  
-  .slideInAnimation {
-    animation: slideIn 0.3s ease-out forwards;
+  to {
+    transform: translateX(0); /* Ends at normal position */
+    opacity: 1;
   }
+}
+
+@keyframes slidePanelExitAnimation {
+  from {
+    transform: translateX(0); /* Starts from normal position */
+    opacity: 1;
+  }
+  to {
+    transform: translateX(100%); /* Exits to right */
+    opacity: 0;
+  }
+}

@@ -1,0 +1,33 @@
+@layer components {
+  .responsive-profile-name {
+    display: inline;
+  }
+
+   @media (max-width: 850px) and (min-width: 764px) {
+    .responsive-profile-name {
+      display: none;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .responsive-profile-name {
+      display: none;
+    }
+  }
+}
+
+
+@keyframes fadeDown {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-down {
+  animation: fadeDown 0.2s ease-out forwards;
+}

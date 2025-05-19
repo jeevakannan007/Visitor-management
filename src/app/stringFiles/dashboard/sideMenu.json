@@ -5,6 +5,6 @@
     "visitor": "Visitor",
     "employee": "Employee",
     "rolePermission": "Role & Permission",
-    "settings": "Settings"
-   
+    "settings": "Settings",
+    "powered_by": "Powered By"
 }

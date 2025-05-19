@@ -31,6 +31,8 @@ const OTPVerfication: React.FC<Props> = ({ phoneNumber, onClose, visitorData, vi
 
     const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
 
+    useEffect(() => { inputRefs.current[0]?.focus() }, [])
+
     useEffect(() => {
         let interval: NodeJS.Timeout | undefined;
 

@@ -16,7 +16,7 @@ interface EmployeeFormData {
     employee_email_id: string,
     designation: Designation;
     role: Role;
-    employee_profile_image: File | null;
+    employee_profile_image: File | null | string;
 }
 
 interface ValidationResult {
@@ -26,19 +26,22 @@ interface ValidationResult {
         employee_email_id?: string,
         designation?: string,
         role?: string,
-        employee_profile_image?: File
+        employee_profile_image?: File | null | string
     };
     isValid: boolean;
-  }
+}
 
-export default function validateForm(employeeFormData :EmployeeFormData): ValidationResult {
+export default function validateForm(employeeFormData: EmployeeFormData): ValidationResult {
     let errors: ValidationResult["errors"] = {};
     let isValid = true;
-    
+
     if (!employeeFormData.employee_first_name) {
         isValid = false;
     } else if (!/^[A-Za-z ]+$/.test(employeeFormData.employee_first_name)) {
         errors.employee_first_name = strings.userFirstNameMessage;
+        isValid = false;
+    } else if (employeeFormData.employee_first_name.length > 250) {
+        errors.employee_first_name = strings.userFirstNamelengthExcceds;
         isValid = false;
     }
 
@@ -46,11 +49,18 @@ export default function validateForm(employeeFormData :EmployeeFormData): Valida
         errors.employee_last_name = strings.userLastNameMessage;
         isValid = false;
     }
+    else if (employeeFormData.employee_last_name && employeeFormData.employee_last_name.length > 250) {
+        errors.employee_last_name = strings.userLastNamelengthExcceds;
+        isValid = false;
+    }
 
     if (!employeeFormData.employee_email_id) {
         isValid = false;
     } else if (!/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(employeeFormData.employee_email_id)) {
         errors.employee_email_id = strings.userEmailMessage;
+        isValid = false;
+    } else if (employeeFormData.employee_email_id.length > 250) {
+        errors.employee_email_id = strings.userEmailIdlengthExcceds;
         isValid = false;
     }
 
@@ -69,5 +79,5 @@ export default function validateForm(employeeFormData :EmployeeFormData): Valida
     }
 
     return { errors, isValid };
-  }
-  
+}
+

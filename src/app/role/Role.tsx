@@ -9,7 +9,7 @@ import ContentLoader from "react-content-loader";
 import RoleTableSkeletonLoader from "./RoleTableSkeletonLoader";
 import TableHeader from "./RoleHeader";
 import styles from "./scroll.module.css";
-
+import HeaderComponent from "../HeaderComponent";
 
 interface RoleData {
   id?: number;
@@ -22,16 +22,19 @@ interface RoleData {
   features: Record<string, boolean>;
 }
 
-// Set the number of items per page to 10
+type RoleProps = {
+  onToggleMenu?: () => void;
+};
+
 const ITEMS_PER_PAGE = 10;
 
-const Role = () => {
+const Role = ({onToggleMenu}:RoleProps) => {
   const [expandedItems, setExpandedItems] = useState<Record<string, boolean>>(
     {}
   );
-  const [dropdownDirection, setDropdownDirection] = useState<'up' | 'down'>('down');
-  
-
+  const [dropdownDirection, setDropdownDirection] = useState<"up" | "down">(
+    "down"
+  );
 
   const searchInputRef = useRef<HTMLInputElement>(null);
   const [userFullName, setUserFullName] = useState<string>("John Doe");
@@ -53,9 +56,10 @@ const Role = () => {
   );
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [deleteRoleId, setDeleteRoleId] = useState<number | null>(null);
-    const [isClickedOutOfModal, setIsClickedOutOfModal] = useState(false);
+  const [isClickedOutOfModal, setIsClickedOutOfModal] = useState(false);
 
   const [menuVisible, setMenuVisible] = useState<number | null>(null); // tracks which row's menu is open
+  const [isAddRoleClosing, setIsAddRoleClosing] = useState(false);
 
   useEffect(() => {
     const predefinedRoles: RoleData[] = [
@@ -178,7 +182,8 @@ const Role = () => {
         noOfUsers: 5,
         status: "Inactive",
         accessType: [strings.mobile_access],
-        description: "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+        description:
+          "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
         features: {
           dashboard: true,
           analysis: true,
@@ -194,7 +199,8 @@ const Role = () => {
         noOfUsers: 5,
         status: "Inactive",
         accessType: [strings.mobile_access],
-        description: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        description:
+          "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
         features: {
           dashboard: true,
           analysis: true,
@@ -210,7 +216,8 @@ const Role = () => {
         noOfUsers: 5,
         status: "Inactive",
         accessType: [strings.mobile_access],
-        description: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        description:
+          "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
         features: {
           dashboard: true,
           analysis: true,
@@ -269,9 +276,19 @@ const Role = () => {
     setDisplayedRoles(sortedRoles.slice(startIndex, endIndex));
   }, [roles, currentPage, sortKey, sortOrder]);
 
+
   useEffect(() => {
     setHasPermissionForGet(false); // simulate permission check
   }, []);
+
+  const handleCloseAddRole = () => {
+  setIsAddRoleClosing(true);
+  
+  setTimeout(() => {
+    setShowAddRole(false);
+    setIsAddRoleClosing(false);
+  }, 300);
+};
 
   const handleSaveRole = (role: RoleData) => {
     setIsRoleLoading(true);
@@ -309,16 +326,15 @@ const Role = () => {
     setRoleToEdit(null); // Clear the role being edited
     setTimeout(() => setIsRoleLoading(false), 100);
   };
-   const handleOutModal = (e: React.MouseEvent<HTMLDivElement, MouseEvent>) => {
-      if (e.target === e.currentTarget) {
-        setIsClickedOutOfModal(true);
-        setTimeout(() => {
-          setIsClickedOutOfModal(false);
-          setSelectedRole(null);
-          
-        }, 300);
-      }
-    };
+  const handleOutModal = (e: React.MouseEvent<HTMLDivElement, MouseEvent>) => {
+    if (e.target === e.currentTarget) {
+      setIsClickedOutOfModal(true);
+      setTimeout(() => {
+        setIsClickedOutOfModal(false);
+        // setSelectedRole(null);
+      }, 300);
+    }
+  };
 
   const handleSort = (key: string) => {
     const order = sortKey === key && sortOrder === "asc" ? "desc" : "asc";
@@ -356,7 +372,15 @@ const Role = () => {
 
   const handleSearchIconClick = () => searchInputRef.current?.focus();
 
-  const handleCloseModal = () => setSelectedRole(null);
+  const handleCloseModal = () => {
+  setIsAddRoleClosing(true);
+  
+  
+  setTimeout(() => {
+    setSelectedRole(null);
+    setIsAddRoleClosing(false);
+  }, 300); // Match this to your animation duration
+};
 
   const handleEditClick = () => {
     // Save the selected role as the role to edit, then show the add/edit form
@@ -394,21 +418,21 @@ const Role = () => {
     setSelectedUserRole(null);
   };
 
-
-
   return hasPermissionForGet ? (
     <NavigationSkeletonLoader />
   ) : (
     <div className="w-full bg-gray-100 h-full text-[#373D42] overflow-hidden">
       {/* Header */}
       <div className="w-full h-[72px] flex justify-between items-center px-4">
+        <img
+            src="sideMenu.svg"
+            className="w-6 h-6 md:hidden block mr-3"
+            onClick={onToggleMenu}
+          />
         <div className="text-[18px] font-bold">
           {strings.role_permission_Title}
         </div>
-        <div className="flex items-center">
-          <img src="/defaultUserPic.svg" className="w-8 h-8" />
-          <span className="ml-2 text-sm">{userFullName}</span>
-        </div>
+        <HeaderComponent />
       </div>
 
       {/* Main Content */}
@@ -442,18 +466,31 @@ const Role = () => {
               />
             </div>
           </div>
+          <div className="flex sm:w-[157px] w-[77px] h-[40px] my-auto mr-4 justify-end">
           <button
-            className={`primary-btn w-[149px] h-[40px] rounded-md flex items-center ml-4 ${
-              !hasPermission("visitor.create") && "hidden"
-            }`}
+            className={`primary-btn w-[149px] h-[40px]  rounded-md flex items-center ml-4 `}
             onClick={() => {
-              setRoleToEdit(null); // Clear any role being edited
+              setRoleToEdit(null);
               setShowAddRole(true);
             }}
           >
-             <i className="flex items-center justify-center pl-5 min-w-[14px] min-h-[14px]"><img src="/AddVisitorBtnIcon.svg" alt="icon" className="w-[14px] h-[14px] mr-[8px] ml-[12px]" /></i>
-            
-            <span className="font-medium">{strings.add_role_btn}</span>
+            <i className="flex items-center justify-center pl-2 min-w-[14px] min-h-[14px]">
+              <img
+                src="/AddVisitorBtnIcon.svg"
+                alt="icon"
+                className="w-[14px] h-[14px] mr-[8px] ml-[12px]"
+              />
+            </i>
+
+          <div className="font-medium ml-1 mr-2">
+            {strings.add_btn}
+
+            <span className="sm:inline hidden">
+              {strings.role_btn}
+            </span>
+          </div>
+
+          
           </button>
           {showAddRole && (
             <AddRole
@@ -463,118 +500,132 @@ const Role = () => {
                 setRoleToEdit(null);
               }}
               roleToEdit={roleToEdit}
+              isClosing={isAddRoleClosing} 
             />
           )}
+          </div>
         </div>
 
-        {/* Modal for Viewing Role */}
-        {selectedRole && (
-          <div className="fixed inset-0 bg-black/50 flex justify-center items-center z-20 pl-[272px] "  onClick={handleOutModal}>
-            <div
-              className={`bg-white shadow-lg transition-all duration-300 transform overflow-y-auto 
-              w-full h-full max-w-full max-h-full mx-4 ${styles.slideInAnimation} ${
-          isClickedOutOfModal ? 'scale-105' : 'scale-100'
-        } 
-              sm:mx-0 sm:fixed sm:top-1/2 sm:right-0 sm:-translate-y-1/2 
-              sm:w-[640px] sm:h-[864px]`}
-            >
-              <div className="p-6 space-y-7">
-                <div className="flex justify-between items-center ">
-                  <h3 className=" text-[#5F717B] text-lg font-inter">{strings.edit_label}</h3>
-                  <button
-                    onClick={handleCloseModal}
-                    className="text-[#5F717B] text-l"
-                  >
-                    <img src="/back.svg" alt="" />
-                  </button>
-                </div>
+       {selectedRole && (
+  <div
+    className="fixed inset-0 bg-black/50 flex justify-center items-center z-20 sm:pl-[272px] p-4"
+    onClick={handleOutModal}
+  >
+    <div
+      className={`
+        bg-white shadow-lg transition-all duration-300 transform overflow-y-auto
+        
+        fixed top-0 right-0 h-full  
+  w-full max-w-[220px]     
+        ${isAddRoleClosing ? styles.slidePanelExit : styles.slidePanelEnter}
+        ${isClickedOutOfModal ? "scale-105" : "scale-100"}
+        sm:mx-0 sm:max-w-[480px]    
+  md:max-w-[500px]            
+  lg:max-w-[600px]            
+  xl:max-w-[700px]            
+      `}
+    >
+<div className="p-6 space-y-7 max-h-screen overflow-y-auto">
+  {/* Header */}
+  <div className="flex justify-between items-center ">
+    <h3 className="text-[#5F717B] text-base sm:text-lg font-inter">
+      {strings.edit_label}
+    </h3>
+    <button onClick={handleCloseModal} className="text-[#5F717B] mt-2 sm:mt-0">
+      <img
+        src="/closeIcon.svg"
+        alt="close"
+        className="w-5 sm:w-6 md:w-7 h-auto"
+      />
+    </button>
+  </div>
 
-                <div className="flex justify-between items-center">
-                  <h1 className="text-xl font-Inter h-[16px] w-[103px] text-[#212529]  ">{selectedRole.name}</h1>
-                  {/* <button
-                    className="hidden text-gray-500 text-xl"
-                    onClick={handleEditClick}
-                  >
-                    <img src="/editIcon.svg" alt="" />
-                  </button> */}
-                </div>
+  {/* Role Name */}
+  <div className="text-lg sm:text-xl font-Inter text-[#212529] break-words w-full">
+    {selectedRole.name}
+  </div>
 
-                <div className="w-[576px] flex flex-col gap-3">
-                  
-                  <div className="flex items-center h-6">
-                    <span className="w-[160px] text-[#7A8C96] text-sm">
-                      {strings.access_label}
-                    </span>
-                    <strong className="w-[416px] text-base">
-                      {selectedRole.accessType.join(", ")}
-                    </strong>
-                  </div>
+  {/* Role Info */}
+  <div className="flex flex-col gap-4">
+    <div className="flex flex-wrap items-start">
+      <span className="text-[#7A8C96] text-sm sm:text-base min-w-[120px]">
+        {strings.access_label}
+      </span>
+      <strong className="text-sm sm:text-base text-[#212529] break-words">
+        {selectedRole.accessType.join(", ")}
+      </strong>
+    </div>
 
-                  <div className="flex items-center h-6">
-                    <span className="w-[160px] text-[#7A8C96] text-sm">
-                      {strings.no_Of_user}
-                    </span>
-                    <strong className="w-[416px] text-sm">
-                      {selectedRole.noOfUsers}
-                    </strong>
-                  </div>
-                </div>
+    <div className="flex flex-wrap items-start">
+      <span className="text-[#7A8C96] text-sm sm:text-base min-w-[120px]">
+        {strings.no_Of_user}
+      </span>
+      <strong className="text-sm sm:text-base text-[#212529] break-words">
+        {selectedRole.noOfUsers}
+      </strong>
+    </div>
+  </div>
 
-                <div className="w-full border-y  border-gray-300  py-4">
-                  <p className="mb-2 text-[#5F717B] font-inter">
-                    {strings.description_label}
-                  </p>
-                  
-                  <p className="text-[#3E454C]  font-semibold whitespace-pre-wrap break-words">{selectedRole.description}</p>
-                </div>
+  {/* Description */}
+  <div className="w-full border-y border-gray-300 py-4">
+    <p className="mb-2 text-[#5F717B] font-inter text-sm sm:text-base">
+      {strings.description_label}
+    </p>
+    <p className="text-[#3E454C] font-semibold whitespace-pre-wrap break-words text-sm sm:text-base">
+      {selectedRole.description}
+    </p>
+  </div>
 
-                <div className="w-full">
-                  <p className="mb-2 font-inter text-[#515F69]">
-                    {strings.features_permission}
-                  </p>
+  {/* Features */}
+  <div className="w-full">
+    <p className="mb-2 font-inter text-[#515F69] text-sm sm:text-base">
+      {strings.features_permission}
+    </p>
+    <ul className="space-y-2">
+      {Object.entries(selectedRole.features).map(([key, val]) =>
+        val ? (
+<li
+  key={key}
+  className="border-2 p-3 flex justify-between items-center rounded-md flex-wrap"
+>
+  {/* Left group: vector + key close together with gap */}
+  <div className="flex items-center gap-2 break-words text-sm sm:text-base">
+    <img
+      src="/Vector.svg"
+      alt="Status Icon"
+      className="w-4 sm:w-5 md:w-6 h-auto object-contain"
+    />
+    <span>{key}</span>
+  </div>
 
-                  <ul className="list-disc">
-                    {Object.entries(selectedRole.features).map(([key, val]) =>
-                      val ? (
-                        <div
-                          key={key}
-                          className="mb-2 w-full border-2 p-2 flex items-center justify-between"
-                        >
-                          <div className="flex items-center">
-                            <div className="relative group w-4 h-4 mr-3 flex items-center justify-center">
-                              <img
-                                src="/Vector.svg" // replace with your image path
-                                alt="Status Icon"
-                                className="w-full h-full object-contain cursor-pointer"
-                              />
-                            </div>
-                            {key}
-                          </div>
-                          <img
-                            src={
-                              expandedItems[key]
-                                ? "dropUpArrowIcon.svg"
-                                : "dropDownArrowIcon.svg"
-                            }
-                            alt=""
-                            className="cursor-pointer"
-                            onClick={() => {
-                              // Toggle the expanded state for this specific item
-                              setExpandedItems((prev) => ({
-                                ...prev,
-                                [key]: !prev[key],
-                              }));
-                            }}
-                          />
-                        </div>
-                      ) : null
-                    )}
-                  </ul>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
+  {/* Right dropdown arrow spaced from left group */}
+  <img
+    src={
+      expandedItems[key]
+        ? "dropUpArrowIcon.svg"
+        : "dropDownArrowIcon.svg"
+    }
+    alt="toggle"
+    className="cursor-pointer w-4 sm:w-5 md:w-6 h-auto mt-2 sm:mt-0"
+    onClick={() =>
+      setExpandedItems((prev) => ({
+        ...prev,
+        [key]: !prev[key],
+      }))
+    }
+  />
+</li>
+
+        ) : null
+      )}
+    </ul>
+  </div>
+</div>
+
+    </div>
+  </div>
+)}
+
 
         {/* Modal for Viewing Users */}
         {showUserModal && selectedUserRole && (
@@ -591,9 +642,7 @@ const Role = () => {
                       alt="Close Icon"
                       className="w-5 h-5 cursor-pointer"
                     />
-                    <div className="tooltip-text hover: text-amber-950">
-                      
-                    </div>
+                    <div className="tooltip-text hover: text-amber-950"></div>
                   </div>
                 </button>
               </div>
@@ -626,57 +675,51 @@ const Role = () => {
           </div>
         )}
 
-{showDeleteModal && (
-  
-  <div className="fixed inset-0 bg-black/50 bg-opacity-30 flex items-center justify-center z-50">
-    <div className="bg-white rounded-lg shadow-md p-6 w-96 ">
-    <div className="relative a flex items-center justify-center">
-    <img src="/Delete Icon.svg" alt="" />
-    
-    </div>
-      
-      <p className="text-gray-600 px-2 mt-2 mb-6">Are you sure you want to delete this role?</p>
-      <div className="flex justify-end space-x-4">
-        <button
-         className="w-full px-4 py-2 bg-white border rounded hover:bg-gray-100 transition-colors"
+        {showDeleteModal && (
+          <div className="fixed inset-0 bg-black/50 bg-opacity-30 flex items-center justify-center z-50">
+            <div className="bg-white rounded-lg shadow-md p-6 w-96 ">
+              <div className="relative a flex items-center justify-center">
+                <img src="/Delete Icon.svg" alt="" />
+              </div>
 
-          onClick={() => {
-            setShowDeleteModal(false);
-            setDeleteRoleId(null);
-          }}
-        >
-          Cancel
-        </button>
-        <button
-          className="w-full px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700"
-          onClick={() => {
-            if (deleteRoleId !== null) {
-              handleDeleteRole(deleteRoleId); 
-              setDeleteRoleId(null);
-              setShowDeleteModal(false);
-            }
-          }}
-        >
-          Delete
-        </button>
-      </div>
-    </div>
-  </div>
-)}
-
-
-
-
-
+              <p className="text-gray-600 px-2 mt-2 mb-6">
+                Are you sure you want to delete this role?
+              </p>
+              <div className="flex justify-end space-x-4">
+                <button
+                  className="w-full px-4 py-2 bg-white border rounded hover:bg-gray-100 transition-colors"
+                  onClick={() => {
+                    setShowDeleteModal(false);
+                    setDeleteRoleId(null);
+                  }}
+                >
+                  Cancel
+                </button>
+                <button
+                  className="w-full px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700"
+                  onClick={() => {
+                    if (deleteRoleId !== null) {
+                      handleDeleteRole(deleteRoleId);
+                      setDeleteRoleId(null);
+                      setShowDeleteModal(false);
+                    }
+                  }}
+                >
+                  Delete
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Table */}
         <div className="flex-1 overflow-auto">
           <table className="min-w-full bg-white border rounded-lg">
             <TableHeader
               headers={[
-                { label: "Role Name", width: "204px",sortKey: "roleName" },
+                { label: "Role Name", width: "204px", sortKey: "roleName" },
                 { label: "Platform Access", width: "204px" },
-                { label: "No of Users", width: "204px",sortKey: "noOfUsers" },
+                { label: "No of Users", width: "204px", sortKey: "noOfUsers" },
                 { label: "Description", responsive: true },
                 { label: "", width: "52px" },
               ]}
@@ -687,29 +730,31 @@ const Role = () => {
             {isRoleLoading ? (
               <RoleTableSkeletonLoader />
             ) : (
-              <tbody>
+              <tbody className="overflow-auto">
                 {displayedRoles.length > 0 ? (
                   displayedRoles.map((role, index) => (
                     <tr
                       key={index}
-                      className="border-b hover:bg-[#EFF3F6] transition text-[14px] text-[#5F717B] font-normal font-['Open_Sans'] overflow-hidden cursor-pointer"
-                      style={{ height: "50.23px" }}
+                      className="border-b hover:bg-[#EFF3F6] transition text-[14px] text-[#5F717B] font-normal font-['Open_Sans'] h-[11%] overflow-hidden cursor-pointer"
+                      
                       onClick={() => {
                         setSelectedRole(role);
                         setMenuVisible(null);
                       }}
                     >
-                     <td className="p-4 max-w-[200px]"> {/* Set max width */}
-  <div
-    className="tooltip font-semibold text-[#373D42] truncate whitespace-nowrap overflow-hidden"
-    title={role.name}
-  >
-    {role.name}
-  </div>
-</td>
+                      <td className="px-3 py-[0.73] w-[24px] h-[24px]  min-w-[100px] max-w-[180px]">
+                        
+                        {/* Set max width */}
+                        <span
+                          className="font-semibold text-[#373D42] px-3 py-[1%] truncate whitespace-nowrap overflow-hidden block"
+                          title={role.name}
+                        >
+                          {role.name}
+                        </span>
+                      </td>
 
-                      <td className="p-4">{role.accessType.join(", ")}</td>
-                      <td className="p-4">
+                      <td className="px-3 py-[0.73%]">{role.accessType.join(", ")}</td>
+                      <td className="px-3 py-[0.73%]">
                         <button
                           className="text-black-500 hover:text-black font-semibold"
                           onClick={(e) => handleUserClick(e, role)}
@@ -717,81 +762,84 @@ const Role = () => {
                           {role.noOfUsers || 0}
                         </button>
                       </td>
-                      <td className="p-4 max-w-[300px]">
-  <div className="relative group">
-    <div className="truncate overflow-hidden text-[#5F717B] text-sm">
-      {role.description}
-    </div>
-    <div 
-      className={`absolute z-2 invisible group-hover:visible bg-gray-50 text-[#373D42]  text-xs rounded py-1 px-2 whitespace-normal break-words left-0 max-h-[100px] overflow-y-auto max-w-[250px] shadow-md
+                      <td className="px-3 py-[0.73%] max-w-[300px]">
+                        <div className="relative group">
+                          <div className="truncate overflow-hidden text-[#5F717B] text-sm">
+                            {role.description}
+                          </div>
+                          <div
+                            className={`absolute z-2 invisible group-hover:visible bg-gray-50 text-[#373D42]  text-xs  py-2 px-2 whitespace-normal break-words left-0 max-h-[100px] overflow-y-auto border border-black rounded-none max-w-[250px] shadow-md
         ${styles.customScroll} ${
-        index > roles.length - 4 ? 'bottom-full mb-1' : 'top-full mt-1 '
-      }`}
-    >
-      {role.description}
-    </div>
-  </div>
-</td>
+                              index > roles.length - 4
+                                ? "bottom-full mb-1"
+                                : "top-full mt-1 "
+                            }`}
+                          >
+                            {role.description}
+                          </div>
+                        </div>
+                      </td>
 
+                      <td
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          const rect = e.currentTarget.getBoundingClientRect();
+                          const spaceBelow = window.innerHeight - rect.bottom;
+                          const spaceAbove = rect.top;
 
+                          // If not enough space below, open upward
+                          if (spaceBelow < 140 && spaceAbove > spaceBelow) {
+                            setDropdownDirection("up");
+                          } else {
+                            setDropdownDirection("down");
+                          }
 
+                          setMenuVisible(menuVisible === index ? null : index);
+                        }}
+                        className=" px-3 py-[0.73%] text-gray-400 relative"
+                      >
+                        <div className="flex items-center pl-[10px] justify-center cursor-pointer">
+                          <img
+                            src="/optionsVisitorIcon.svg"
+                              className="w-12 h-8 cursor-pointer"
+                            alt="edit"
+                            
+                          />
+                        </div>
 
-
-
-<td
-  onClick={(e) => {
-    e.stopPropagation();
-    const rect = e.currentTarget.getBoundingClientRect();
-    const spaceBelow = window.innerHeight - rect.bottom;
-    const spaceAbove = rect.top;
-
-    // If not enough space below, open upward
-    if (spaceBelow < 140 && spaceAbove > spaceBelow) {
-      setDropdownDirection('up');
-    } else {
-      setDropdownDirection('down');
-    }
-
-    setMenuVisible(menuVisible === index ? null : index);
-  }}
-  className="p-4 text-gray-400 relative"
->
-<div className="flex items-center justify-center cursor-pointer">
-  <img src="/threedot.svg" alt="edit" className="w-3 h-3" />
-</div>
-
-
-  {menuVisible === index && (
-    <div
-      className={`absolute z-2  text-blue-600 bg-white border shadow rounded-md  w-[174px]  ${
-        dropdownDirection === 'up' ? 'bottom-10' : 'top-10'
-      } right-4`}
-    >
-      <button
-        className="w-full text-left px-4 py-2 hover:bg-gray-100 flex items-center text-sm"
-        onClick={(e) => {
-          e.stopPropagation();
-          setMenuVisible(null);
-          handleEditFromMenu(role);
-        }}
-      >
-        Modify
-      </button>
-      <button
-        className="w-full text-left px-4 py-2 hover:bg-gray-100 flex items-center text-sm text-red-600"
-        onClick={(e) => {
-          e.stopPropagation();
-          setMenuVisible(null);
-          setDeleteRoleId(role.id!);
-          setShowDeleteModal(true);
-        }}
-      >
-        Delete
-      </button>
-    </div>
-  )}
-</td>
-
+                        {menuVisible === index && (
+                          
+                          <div
+                            className={`absolute z-2  text-blue-600 bg-white border shadow rounded-md p-2 w-[174px]  ${
+                              dropdownDirection === "up"
+                                ? "bottom-10"
+                                : "top-10"
+                            } right-4`}
+                          >
+                            <button
+                              className="w-full text-left px-2 py-2 hover:bg-blue-100 rounded-md flex items-center text-sm"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setMenuVisible(null);
+                                handleEditFromMenu(role);
+                              }}
+                            >
+                              Modify
+                            </button>
+                            <button
+                              className="w-full text-left px-2 py-2 hover:bg-red-100   rounded-md  flex items-center text-sm text-red-600"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setMenuVisible(null);
+                                setDeleteRoleId(role.id!);
+                                setShowDeleteModal(true);
+                              }}
+                            >
+                              Delete
+                            </button>
+                          </div>
+                        )}
+                      </td>
                     </tr>
                   ))
                 ) : (
@@ -805,6 +853,13 @@ const Role = () => {
             )}
           </table>
         </div>
+        
+
+
+
+
+
+
 
         {/* Pagination */}
         <div className="h-[59px] w-full flex items-center justify-between  border-t">

@@ -5,8 +5,7 @@ import "@fontsource/poppins/index.css";
 import "@fontsource/inter/index.css";
 import { Toaster } from "react-hot-toast";
 import { Open_Sans } from "next/font/google";
-import "react-date-range/dist/styles.css";
-import "react-date-range/dist/theme/default.css";
+
 
 
 const openSans = Open_Sans({
@@ -17,20 +16,26 @@ const openSans = Open_Sans({
 
 export const metadata: Metadata = {
   title: "Doorway",
-  description: "Doorway is a smart visitor management app...",
+  description: "Doorway is a smart visitor management app for security guards, designed to streamline check-ins, check-outs, and access control at gated premises",
+  icons: {
+    icon: '/DoorWayLogo.svg',             
+    shortcut: '/DoorWayLogo.svg',
+    apple: '/DoorWayLogo.svg',
+  },  
   openGraph: {
     title: "Doorway",
-    description: "Doorway is a smart visitor management app...",
+    description: "Doorway is a smart visitor management app for security guards, designed to streamline check-ins, check-outs, and access control at gated premises",
     siteName: "Doorway",
     images: [
       {
-        url: "./public/DoorwayWebsiteLogo.png", 
+        url: "https://doorway.bluewings.in/DoorwayMetaLogo.jpg", 
         width: 1200,
         height: 630,
         alt: "Doorway App Preview",
       },
     ],
     type: "website",
+    url: "https://doorway.bluewings.in",
   },
 };
 

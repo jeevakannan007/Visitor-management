@@ -1,3 +1,4 @@
+
 import { Config } from "./Config";
 
 export const ApiConstants = {
@@ -9,6 +10,8 @@ export const ApiConstants = {
     },
     login: {
         signIn: `${Config.baseUrl}login/web/login/with/username`,
+        forgotPassword: `${Config.baseUrl}login/web/forgot/password`,
+        changePassword:`${Config.baseUrl}login/web/change/password`,
     },
     visitors: {
         getHosts: `${Config.baseUrl}visitors/web/hosts`,
@@ -24,6 +27,8 @@ export const ApiConstants = {
         getRoles: `${Config.baseUrl}employees/web/get/roles`,
         getDesignations: `${Config.baseUrl}employees/web/get/designation`,
         addDesignation: `${Config.baseUrl}employees/web/create/designation`,
-        addEmployee: `${Config.baseUrl}employees/web/create/employee`
+        addEmployee: `${Config.baseUrl}employees/web/create/employee`,
+        editEmployee: `${Config.baseUrl}employees/web/edit/employee`,
+        deleteEmployee: `${Config.baseUrl}employees/web/delete/employee`
     }
 };

@@ -8,6 +8,8 @@ import { Eye, EyeOff } from "lucide-react";
 import { signin } from "../utils/apiServices";
 import { storeToken } from "../utils/CookiesManagement";
 import { setLocalStorageItem } from "../utils/helpers";
+import ForgotPassword from "./components/ForgotPassword";
+import { hasPagePermission } from "../RBAC-utilities/permission";
 
 export default function Login() {
   const router = useRouter();
@@ -46,15 +48,24 @@ export default function Login() {
     }
     setIsSubmitLoading(true);
     const response = await signin(signInFormData);
-
+    
     if (response.status_code === 200) {
-      router.replace("/visitor");
-      storeToken(JSON.stringify(response.body.token));
       setLocalStorageItem("Permission_list", JSON.stringify(response.body.userInfo.feature_permissions));
+      storeToken(JSON.stringify(response.body.token));
       setLocalStorageItem("userInfo", JSON.stringify(response.body.userInfo));
+      if(hasPagePermission("visitor"))
+      { 
+        router.replace("/visitor");
+      }
+      else if(hasPagePermission("employee")) {
+        router.replace("/employee");
+      }
+      else {
+        router.replace("/access-denied");
+      }
       toast.dismiss();
-      toast.success(response.body.message)
       setIsSubmitLoading(false);
+      toast.success(response.body.message)
     }
     else {
       toast.dismiss();
@@ -141,7 +152,7 @@ export default function Login() {
                 name="password"
                 autoComplete="off"
                 value={signInFormData.password}
-                className={`w-full rounded-[4px] h-[44px] mt-1 p-3 border-[1px] border-[#5F717B] focus:outline-none focus:border-[#5F717B]`}
+                className={`w-full rounded-[4px] h-[44px] mt-1 p-3 border-[1px] border-[#5F717B] focus:outline-none focus:border-[#5F717B] password_input`}
                 onChange={handleChange}
                 placeholder={strings.passwordPlaceholder}
               />
@@ -149,14 +160,14 @@ export default function Login() {
                 className="absolute top-4 right-3 text-[#5F717B] cursor-pointer"
                 onClick={() => setShowPassword(!showPassword)}
               >
-                {showPassword ? <Eye size={20} /> : <EyeOff size={20} />}
+                {showPassword ? <EyeOff size={20}/> : <Eye size={20} /> }
               </div>
             </div>
           </div>
-          {/* <ForgotPassword /> */}
+          <ForgotPassword /> 
           <button
             type="submit"
-            className="w-full primary-btn text-white p-2 mt-4 flex items-center justify-center text-[#F4F6F7] text-[20px] rounded hover:opacity-90 active:translate-y-1 cursor-pointer">
+            className="w-full primary-btn p-2 mt-4 flex items-center justify-center text-[#F4F6F7] text-[20px] rounded hover:opacity-90 active:translate-y-1 cursor-pointer">
             {isSubmitLoading ?
               (
                 <svg

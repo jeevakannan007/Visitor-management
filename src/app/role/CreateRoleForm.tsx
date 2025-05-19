@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import strings from "../stringFiles/dashboard/role.json";
+import styles from "./scroll.module.css";
 
 interface RoleData {
   id?: number;
@@ -45,6 +46,7 @@ const features: Feature[] = [
 
 const CreateRoleForm: React.FC<CreateRoleFormProps> = ({ onSave, onClose, initialData }) => {
   const [name, setName] = useState("");
+  const [isClosing, setIsClosing] = useState(false);
   
   const [accessType, setAccessType] = useState({ web: false, mobile: false });
   const [description, setDescription] = useState("");
@@ -174,7 +176,11 @@ const CreateRoleForm: React.FC<CreateRoleFormProps> = ({ onSave, onClose, initia
 
   // Changed to use onClose instead of onSave
   const handleCancel = () => {
-    onClose();
+    setIsClosing(true);
+    setTimeout(() => {
+      onClose(); // call parent's onClose after animation
+      setIsClosing(false); // reset for next open
+    }, 300);
   };
 
   const renderFeature = (feature: Feature) => {
