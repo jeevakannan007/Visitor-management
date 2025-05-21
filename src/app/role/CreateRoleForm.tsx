@@ -1,17 +1,21 @@
 import React, { useEffect, useState } from "react";
 import strings from "../stringFiles/dashboard/role.json";
 import styles from "./scroll.module.css";
+import toast from "react-hot-toast";
+
 
 interface RoleData {
   id?: number;
   name: string;
   
-  accessType: string[];
+ 
   description: string;
   features: Record<string, boolean>;
   noOfUsers?: number;
   status?: String;
 }
+
+
 
 interface CreateRoleFormProps {
   onSave: (roleData: RoleData) => void;
@@ -25,7 +29,7 @@ type Feature = {
   children?: { id: string; label: string }[];
 };
 
-const features: Feature[] = [
+export const features: Feature[] = [
   {
     id: "dashboard",
     label: strings.feature_dashboard,
@@ -37,7 +41,15 @@ const features: Feature[] = [
       { id: "help", label: "Help" },
     ],
   },
-  { id: "visitors", label: strings.feature_visitors },
+  
+  { id: "visitors", label: strings.feature_visitors,
+    children:[
+      { id: "visitor_mgmt", label: "visitor management" },
+      { id: "visitor_checkin", label: "visitor checkin" },
+      { id: "visitor_checkout", label:" visitor checkout" },
+      { id: "visitor_history", label: "visitor history" },
+    ]
+   },
   { id: "employee", label: strings.feature_employee },
   { id: "roles", label: strings.feature_roles_permission },
   { id: "notification", label: strings.feature_notification },
@@ -51,7 +63,8 @@ const CreateRoleForm: React.FC<CreateRoleFormProps> = ({ onSave, onClose, initia
   const [accessType, setAccessType] = useState({ web: false, mobile: false });
   const [description, setDescription] = useState("");
   const [selectedFeatures, setSelectedFeatures] = useState<Record<string, boolean>>({});
-  const [openFeature, setOpenFeature] = useState<string | null>(null);
+ const [openFeatures, setOpenFeatures] = useState<string[]>([]);
+
   const [isEditing, setIsEditing] = useState(false);
   
   // Add validation states
@@ -67,10 +80,7 @@ const CreateRoleForm: React.FC<CreateRoleFormProps> = ({ onSave, onClose, initia
       setName(initialData.name || "");
      
       
-      // Set access type checkboxes based on the accessType array
-      const webAccess = initialData.accessType.includes(strings.web_access);
-      const mobileAccess = initialData.accessType.includes(strings.mobile_access);
-      setAccessType({ web: webAccess, mobile: mobileAccess,});
+    
       
       setDescription(initialData.description || "");
       setSelectedFeatures(initialData.features || {});
@@ -87,62 +97,68 @@ const CreateRoleForm: React.FC<CreateRoleFormProps> = ({ onSave, onClose, initia
     }
   }, [initialData]);
 
-  const handleAccessChange = (type: "web" | "mobile") => {
-    setAccessType(prev => ({ ...prev, [type]: !prev[type] }));
-    setErrors(prev => ({...prev, accessType: ""})); // Clear access type error when changed
-  };
 
-  const toggleFeatureDropdown = (id: string) => {
-    setOpenFeature(prev => (prev === id ? null : id));
-  };
 
-  const handleFeatureToggle = (id: string) => {
-    const updated = { ...selectedFeatures, [id]: !selectedFeatures[id] };
-  
-    // Handle if this is a child: check if all siblings are now selected
+ const toggleFeatureDropdown = (id: string) => {
+  setOpenFeatures(prev =>
+    prev.includes(id) ? prev.filter(f => f !== id) : [...prev, id]
+  );
+};
+
+
+ const handleFeatureToggle = (id: string) => {
+  const updated = { ...selectedFeatures, [id]: !selectedFeatures[id] };
+
+  // Check if toggled item is a parent
+  const parentFeature = features.find((f) => f.id === id);
+
+  if (parentFeature?.children) {
+    // Toggle all children to match parent
+    parentFeature.children.forEach((child) => {
+      updated[child.id] = !selectedFeatures[id];
+    });
+  } else {
+    // It's a child, so find the parent
     for (const feature of features) {
-      if (feature.children?.some(child => child.id === id)) {
+      if (feature.children?.some((child) => child.id === id)) {
         const parentId = feature.id;
-        const allSiblingsChecked = feature.children.every(
-          (child) => child.id === id ? !selectedFeatures[child.id] : selectedFeatures[child.id]
-        );
-  
-        updated[parentId] = allSiblingsChecked;
+        const siblings = feature.children;
+
+        if (updated[id]) {
+          // Selecting a child → select the parent
+          updated[parentId] = true;
+        } else {
+          // Unselecting a child → check if all children are now unselected
+          const anySiblingSelected = siblings.some((child) => updated[child.id]);
+          if (!anySiblingSelected) {
+            updated[parentId] = false;
+          }
+        }
         break;
       }
     }
-  
-    // Handle if this is a parent: toggle all children
-    const parentFeature = features.find((f) => f.id === id);
-    if (parentFeature?.children) {
-      parentFeature.children.forEach((child) => {
-        updated[child.id] = !selectedFeatures[id];
-      });
-    }
-  
-    setSelectedFeatures(updated);
-  };
+  }
+
+  setSelectedFeatures(updated);
+};
+
   
 
   const handleSubmit = () => {
     // Validate the form fields
-    let isValid = true;
-    const newErrors = {
-      name: "",
-      accessType: ""
-    };
+   let isValid = true;
+  const newErrors = {
+    name: "",
+    accessType: ""
+  };
+
+  // Validate name field
+  if (!name.trim()) {
+    newErrors.name = "Role name is required";  // Update error message
+    toast.error(newErrors.name);  // Show toast error
+    isValid = false;
+  }
     
-    // Validate name field
-    if (!name.trim()) {
-      newErrors.name = "Name is required";
-      isValid = false;
-    }
-    
-    // Validate platform access
-    if (!accessType.web && !accessType.mobile) {
-      newErrors.accessType = "At least one platform access is required";
-      isValid = false;
-    }
     
     // If validation fails, update errors and stop
     if (!isValid) {
@@ -150,15 +166,12 @@ const CreateRoleForm: React.FC<CreateRoleFormProps> = ({ onSave, onClose, initia
       return;
     }
     
-    // If validation passes, continue with saving
-    const selectedAccess: string[] = [];
-    if (accessType.web) selectedAccess.push(strings.web_access);
-    if (accessType.mobile) selectedAccess.push(strings.mobile_access);
+    
   
     const roleData: RoleData = {
       ...(initialData?.id !== undefined ? { id: initialData.id } : {}),
       name,
-      accessType: selectedAccess,
+      
       description,
       features: selectedFeatures,
       ...(initialData?.noOfUsers !== undefined ? { noOfUsers: initialData.noOfUsers } : {}),
@@ -167,12 +180,14 @@ const CreateRoleForm: React.FC<CreateRoleFormProps> = ({ onSave, onClose, initia
   
     onSave(roleData);
   };
-  const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setName(e.target.value);
-    if (e.target.value.trim()) {
-      setErrors(prev => ({...prev, name: ""}));
-    }
-  };
+const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  setName(e.target.value);
+  if (e.target.value.trim() !== "") {
+    setErrors((prev) => ({ ...prev, name: "" }));
+  }
+};
+
+
 
   // Changed to use onClose instead of onSave
   const handleCancel = () => {
@@ -184,7 +199,10 @@ const CreateRoleForm: React.FC<CreateRoleFormProps> = ({ onSave, onClose, initia
   };
 
   const renderFeature = (feature: Feature) => {
-    const isOpen = openFeature === feature.id;
+   const isOpen = openFeatures.includes(feature.id);
+
+
+
 
     const allChildrenSelected =
     feature.children?.length &&
@@ -210,9 +228,16 @@ const CreateRoleForm: React.FC<CreateRoleFormProps> = ({ onSave, onClose, initia
       <div key={feature.id} className="border border-gray-200 rounded">
         {/* Parent Feature */}
         <div
-          className="flex items-center justify-between px-3 py-2 cursor-pointer"
-          onClick={() => toggleFeatureDropdown(feature.id)}
-        >
+  className={`flex items-center justify-between px-3 py-2 ${
+    feature.children && feature.children.length > 0 ? "cursor-pointer" : ""
+  }`}
+  onClick={() =>
+    feature.children && feature.children.length > 0
+      ? toggleFeatureDropdown(feature.id)
+      : null
+  }
+>
+
           <label
             className="flex items-center gap-2"
             onClick={(e) => e.stopPropagation()}
@@ -230,11 +255,14 @@ const CreateRoleForm: React.FC<CreateRoleFormProps> = ({ onSave, onClose, initia
           </label>
   
           {/* Toggle arrow */}
-          <img
-            src={isOpen ? "/dropUpArrowIcon.svg" : "/dropDownArrowIcon.svg"}
-            alt="Toggle"
-            className="w-4 h-4"
-          />
+          {feature.children && feature.children.length > 0 && (
+  <img
+    src={isOpen ? "/dropUpArrowIcon.svg" : "/dropDownArrowIcon.svg"}
+    alt="Toggle"
+    className="w-4 h-4"
+  />
+)}
+
         </div>
   
         {/* Child Features */}
@@ -281,73 +309,22 @@ const CreateRoleForm: React.FC<CreateRoleFormProps> = ({ onSave, onClose, initia
               {strings.name_label}
               <span className="text-red-500">*</span>
             </label>
-            <input
-              value={name}
-              onChange={handleNameChange}
-              placeholder={strings.create_name_field_place_holder}
-              className={`border p-2 rounded w-full ${errors.name ? 'border-red-500' : ''}`}
-              onKeyDown={(e) => {
-                if (e.key === " " && name === "") e.preventDefault();
-              }}
-            />
-            {errors.name && <p className="text-red-500 text-xs mt-1">{errors.name}</p>}
+           <input
+  value={name}
+  onChange={handleNameChange}
+
+  placeholder={strings.create_name_field_place_holder}
+  className={`border p-2 rounded w-full ${errors.name}`}
+  onKeyDown={(e) => {
+    if (e.key === " " && name === "") e.preventDefault();
+  }}
+/>
+
+           
           </div>
           
 
-          {/* Access Type */}
-        <div className="sm:col-span-2">
-  <label className="block mb-1">
-    {strings.access_label}
-    <span className="text-red-500">*</span>
-  </label>
-
-  <div className="flex flex-col sm:flex-row gap-4">
-    {/* Web Access */}
-    <label className={`flex items-center gap-2 px-4 py-2 rounded w-full sm:w-1/2 border ${errors.accessType && !accessType.web ? 'border-red-500' : 'border-gray-300'}`}>
-      <div className="relative">
-        <input
-          type="checkbox"
-          checked={accessType.web}
-          onChange={() => handleAccessChange("web")}
-          className="sr-only"
-        />
-        <div className={`w-4 h-4 rounded flex items-center justify-center ${accessType.web ? 'bg-blue-500 border-blue-500' : 'bg-white border border-gray-300'}`}>
-          {accessType.web && (
-            <svg className="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M5 13l4 4L19 7" />
-            </svg>
-          )}
-        </div>
-      </div>
-      <span className="ml-2">{strings.web_access}</span>
-    </label>
-
-    {/* Mobile Access */}
-    <label className={`flex items-center gap-2 px-4 py-2 rounded w-full sm:w-1/2 border ${errors.accessType && !accessType.mobile ? 'border-red-500' : 'border-gray-300'}`}>
-      <div className="relative">
-        <input
-          type="checkbox"
-          checked={accessType.mobile}
-          onChange={() => handleAccessChange("mobile")}
-          className="sr-only"
-        />
-        <div className={`w-4 h-4 rounded flex items-center justify-center ${accessType.mobile ? 'bg-blue-500 border-blue-500' : 'bg-white border border-gray-300'}`}>
-          {accessType.mobile && (
-            <svg className="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M5 13l4 4L19 7" />
-            </svg>
-          )}
-        </div>
-      </div>
-      <span className="ml-2">{strings.mobile_access}</span>
-    </label>
-  </div>
-
-  {errors.accessType && (
-    <p className="text-red-500 text-xs mt-1">{errors.accessType}</p>
-  )}
-</div>
-
+     
           {/* Description */}
           <div className="sm:col-span-2">
             <label className="block mb-1">
@@ -370,8 +347,8 @@ const CreateRoleForm: React.FC<CreateRoleFormProps> = ({ onSave, onClose, initia
             <label className="block mb-1">
               {strings.assign_features_label}
             </label>
-            <div className="space-y-2">{features.map(renderFeature)}</div>
-            {/* <div className="space-y-2 mt-2">{features.map(renderFeature)}</div> */}
+            <div className={`space-y-2 overflow-y-auto ${styles["hide-scrollbar"]}`}>{features.map(renderFeature)}</div>
+         
           </div>
         </div>
       </div>

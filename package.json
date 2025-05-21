@@ -12,6 +12,8 @@
     "@fontsource/inter": "^5.2.5",
     "@fontsource/open-sans": "^5.2.5",
     "@fontsource/poppins": "^5.2.5",
+    "@headlessui/react": "^2.2.3",
+    "@heroicons/react": "^2.2.0",
     "axios": "^1.8.2",
     "cookies-next": "^5.1.0",
     "date-fns": "^4.1.0",
@@ -27,7 +29,8 @@
     "react-dom": "^19.0.0",
     "react-hot-toast": "^2.5.2",
     "react-paginate": "^8.3.0",
-    "react-select": "^5.10.1"
+    "react-select": "^5.10.1",
+    "reactflow": "^11.11.4"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",

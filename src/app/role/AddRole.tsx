@@ -2,11 +2,14 @@ import React, { useState } from 'react';
 import CreateRoleForm from './CreateRoleForm';
 import styles from './scroll.module.css';
 
+ // adjust path based on your folder structure
+
+
 interface RoleData {
   id?: number;
   name: string;
   
-  accessType: string[];
+ 
   description: string;
   features: Record<string, boolean>;
   noOfUsers?: number;
@@ -39,7 +42,7 @@ const AddRole = ({ onSave,onClose,roleToEdit}: AddRoleProps) => {
     setTimeout(() => {
       onClose();
       setIsClosing(false);
-    }, 300); // must match CSS animation duration
+    }, 300); 
   };
 
   
@@ -54,14 +57,15 @@ const AddRole = ({ onSave,onClose,roleToEdit}: AddRoleProps) => {
        className={`
   bg-white shadow-lg transition-all duration-300 transform overflow-y-auto
   fixed top-0 right-0 h-full  
-  w-full max-w-1/2     
+  w-full max-w-[250px]     
    ${isClosing ? styles.slidePanelExit : styles.slidePanelEnter}
   ${isClickedOutOfModal ? "scale-105" : "scale-100"}
   
   sm:mx-0 sm:max-w-[480px]    
-  md:max-w-[500px]            
+  md:max-w-[550px]            
   lg:max-w-[600px]            
-  xl:max-w-[700px]            
+  xl:max-w-[700px]
+
 `}
 
       >

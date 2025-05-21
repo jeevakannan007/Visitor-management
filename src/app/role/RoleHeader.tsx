@@ -1,68 +1,58 @@
-import React from "react";
-import strings from "../stringFiles/dashboard/role.json";
+import React, { useState } from "react";
 
 interface Header {
   label: string;
   width?: string;
   responsive?: boolean;
-  sortKey?: string;
+  hasDropdownIcon?: boolean;
 }
 
 interface Props {
   headers: Header[];
-  sortKey: string;
-  sortOrder: "asc" | "desc";
-  onSort: (key: string) => void;
 }
 
-const TableHeader: React.FC<Props> = ({ headers, sortKey, sortOrder, onSort }) => {
-  const handleColumnClick = (key: string) => {
-    onSort(key);
-  };
+const TableHeader: React.FC<Props> = ({ headers }) => {
+  const [toggledIcons, setToggledIcons] = useState<Record<number, boolean>>({});
+  const [activeIndex, setActiveIndex] = React.useState<number | null>(null);
 
-  const getSortIcon = (key: string) => {
-    if (sortKey === key) {
-      return sortOrder === strings.asc_order ? (
-        <img src="/sortAscIcon.svg" alt="Asc" className="w-[12px] h-[12px] ml-2" />
-      ) : (
-        <img src="/sortDescIcon.svg" alt="Desc" className="w-[12px] h-[12px] ml-2" />
-      );
-    }
-    return  <img src="/sortAscIcon.svg" alt="Asc" className="w-[12px] h-[12px] ml-2" />
+  const handleIconToggle = (index: number) => {
+     setActiveIndex((prev) => (prev === index ? null : index));
+    setToggledIcons((prev) => ({
+      ...prev,
+      [index]: !prev[index],
+    }));
   };
 
   return (
-    <thead className="sticky -top-[0.5px] bg-white z-5 text-gray/50 font-inter text-[12px] font-medium">
+    <thead className="sticky top-0 bg-white z-10 text-gray/50 font-inter text-[12px] font-medium">
       <tr>
-        {headers.map((header, index) => {
-          const isSortable = !!header.sortKey;
+        {headers.map((header, index) => (
+        <th
+  key={index}
+  className={`pl-3 pr-2 py-3 select-none box-border ${
+    header.responsive ? "w-auto" : `w-[${header.width}]`
+  } bg-[#F4F6F7] cursor-pointer ${
+    header.label
+      ? activeIndex === index
+        ? "bg-gray-200"
+        : "hover:bg-gray-200"
+      : ""
+  }`}
+  onClick={() => header.label && handleIconToggle(index)}  // Only allow click if label present
+>
+  <div className="flex items-center justify-start truncate whitespace-nowrap overflow-hidden">
+    {header.label}
+    {header.hasDropdownIcon && (
+      <img
+        src={toggledIcons[index] ? "/sortDescIcon.svg" : "/sortAscIcon.svg"}
+        alt="Toggle Icon"
+        className="w-[12px] h-[12px] ml-2 mr-4 cursor-pointer"
+      />
+    )}
+  </div>
+</th>
 
-          return (
-            <th
-              key={index}
-              className={`pl-3 pr-2 py-3 select-none box-border ${
-                header.responsive ? "w-auto" : `w-[${header.width}]`
-              } ${isSortable ? "cursor-pointer" : ""} ${
-                sortKey === header.sortKey ? "bg-[#E3E7EA]" : "bg-[#F4F6F7]"
-              }`}
-              onClick={isSortable ? () => handleColumnClick(header.sortKey!) : undefined}
-              title={
-                isSortable
-                  ? sortKey === header.sortKey
-                    ? sortOrder !== strings.asc_order
-                      ? strings.desc_arrangable_tooltip
-                      : strings.asc_arrangable_tooltip
-                    : strings.sortable_column_tooltip
-                  : ""
-              }
-            >
-              <div className="flex items-center mr-[50px] justify-start truncate whitespace-nowrap overflow-hidden">
-                {header.label}
-                {isSortable && getSortIcon(header.sortKey!)}
-              </div>
-            </th>
-          );
-        })}
+        ))}
       </tr>
     </thead>
   );
