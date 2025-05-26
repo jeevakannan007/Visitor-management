@@ -1,0 +1,38 @@
+@layer components {
+  .responsive-add-visitor-subtitle {
+    font-size: 16px;
+    margin-bottom: 28px;
+  }
+
+  @media (max-width: 528px) {
+    .responsive-add-visitor-subtitle {
+      font-size: 14px;
+    }
+  }
+
+  @media (max-width: 467px) {
+    .responsive-add-visitor-subtitle {
+      font-size: 12px;
+    }
+  }
+
+  @media (max-width: 408px) {
+    .responsive-add-visitor-subtitle {
+        margin-bottom: 20px !important;
+        }
+  }
+
+}
+
+
+@layer components {
+  .responsive-calendar-btn {
+    display: inline;
+  }
+
+  @media (max-width: 448px) {
+    .responsive-calendar-btn {
+        display: none;
+    }
+  }
+}

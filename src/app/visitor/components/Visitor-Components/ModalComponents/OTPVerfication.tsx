@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import strings from '../../../../stringFiles/dashboard/visitor.json'
 import toast from 'react-hot-toast';
 import { addVisitor, verifyVisitor } from '@/src/app/utils/apiServices';
+import CommonModalComponent from '@/src/app/CommonModalComponent';
 
 
 type Host = {
@@ -155,8 +156,9 @@ const OTPVerfication: React.FC<Props> = ({ phoneNumber, onClose, visitorData, vi
     };
 
     return (
-        <div className={`fixed inset-0 bg-black/50 flex justify-center items-center z-20 pl-[272px]`} onClick={handleOutModal}>
-            <div className={`relative bg-white rounded-lg shadow-lg w-[480px] h-[289px] transition-all duration-300 box-border
+        <CommonModalComponent>
+            {(isClickedOutOfModal) => (            
+            <div className={`relative bg-white rounded-lg shadow-lg w-[372px] md:w-[480px] h-[289px] transition-all duration-300 box-border
                     ${isClickedOutOfModal ? "scale-105" : "scale-100"}`}>
                 <div className='absolute top-4 right-4 cursor-pointer'
                     onClick={(e) => {
@@ -180,7 +182,7 @@ const OTPVerfication: React.FC<Props> = ({ phoneNumber, onClose, visitorData, vi
                                 onChange={(e) => handleChange(index, e.target.value)}
                                 onKeyDown={(e) => handleKeyDown(index, e)}
                                 onPaste={handlePaste}
-                                className="w-14 h-14 text-center text-xl border border-gray-400 rounded focus:outline-none box-border "
+                                className="w-10 md:w-14 h-14 text-center text-xl border border-gray-400 rounded focus:outline-none box-border "
                                 maxLength={1}
                             />
                         ))}
@@ -233,7 +235,8 @@ const OTPVerfication: React.FC<Props> = ({ phoneNumber, onClose, visitorData, vi
 
             </div>
 
-        </div>
+        )}
+        </CommonModalComponent>
     );
 }
 

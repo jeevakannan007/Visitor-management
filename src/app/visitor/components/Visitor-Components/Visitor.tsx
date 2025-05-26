@@ -1,5 +1,5 @@
 "use client";
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import strings from "../../../stringFiles/dashboard/visitor.json";
 import Calendar from "./ModalComponents/Calender";
 import { format } from "date-fns";
@@ -11,17 +11,15 @@ import OTPVerfication from "./ModalComponents/OTPVerfication";
 import VisitorTableSkeletonLoader from "@/src/Loader/VisitorTableSkeletonLoader";
 import ContentLoader from "react-content-loader";
 import {
-  getFeaturePermissionList,
   getVisitors,
 } from "@/src/app/utils/apiServices";
 import toast from "react-hot-toast";
-import {
-  setLocalStorageItem,
-} from "@/src/app/utils/helpers";
 import NavigationSkeletonLoader from "@/src/Loader/NavigationSkeletonLoader";
 import { hasPermission } from "@/src/app/RBAC-utilities/permission";
-
+import commonStrings from "../../../stringFiles/common-strings.json";
 import HeaderComponent from "@/src/app/HeaderComponent";
+import styles from "../../visitor.module.css";
+import debounce from "lodash.debounce";
 
 type Host = {
   employee_id: number;
@@ -76,60 +74,45 @@ function Visitor() {
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [totalVisitors, setTotalVisitors] = useState(0);
-  const [sortKey, setSortKey] = useState("Check-In Time");
+  const [sortKey, setSortKey] = useState(strings.th_check_in_time);
   const [sortOrder, setSortOrder] = useState<"asc" | "desc">("asc");
-  const [overflow, setOverflow] = useState("overflow-hidden");
   const [showOTPVerfication, setShowOTPVerification] = useState<boolean>(false);
   const [phoneNumber, setPhoneNumber] = useState("");
   const [isVisitorsLoading, setIsVisitorsLoading] = useState(true);
   const [visitor_image, setVisitor_Image] = useState<File | null>(null);
-  const [columnSortValue, setColumnSortValue] = useState<string>("-check_in");
-  const [hasPermissionForGet, setHasPermissionForGet] = useState<boolean>(true);
+  const [columnSortValue, setColumnSortValue] = useState<string>(`-${strings.db_check_in_time}`);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [searchValue, setSearchValue] = useState<string>("");
 
   const visitorColumnName: Record<string, string> = {
-    "Entry ID": "entry_id",
-    "Visitor Name": "visitor_name",
-    Host: "host_name",
-    "Check-In Time": "check_in",
-    "Check-Out Time": "check_out",
+   [strings.th_entry_id]: strings.db_entry_id,
+    [strings.th_visitor_name]: strings.db_visitor_name,
+    [strings.th_host_name]: strings.db_host_name,
+    [strings.th_check_in_time]: strings.db_check_in_time,
+    [strings.th_check_out_time]: strings.db_check_out_time,
   };
 
   useEffect(() => {
-    setHasPermissionForGet(false);
+    setIsLoading(false);
   }, []);
-
-  useEffect(() => {
-    fetchPermissionList();
-  }, []);
-
-  const fetchPermissionList = async () => {
-    const response = await getFeaturePermissionList();
-
-    if (response.status_code === 200) {
-      setLocalStorageItem(
-        "Permission_list",
-        JSON.stringify(response.body.feature_permission_list)
-      );
-    }
-  };
 
   useEffect(() => {
     fetchVisitor();
   }, [currentPage, selectedRange]);
 
   const fetchVisitor = async (
-    sortColumn: string = "-check_in",
     searchKey: string = ""
   ) => {
-    if (hasPermission("visitor.view")) {
+     const valueToBeSearch = searchKey ? searchKey : searchValue
+    if (hasPermission(commonStrings.visitor_view)) {
       setIsVisitorsLoading(true);
       const visitor_per_page = 10;
       try {
         const getVisitorData = {
           page: currentPage,
           per_page: visitor_per_page,
-          sort_param: sortColumn,
-          ...(searchKey !== "" ? { search: searchKey } : {}),
+           sort_param: columnSortValue,
+          ...(searchKey !== "" ? { search: valueToBeSearch } : {}),
           ...(selectedRange?.startDate && selectedRange?.endDate
             ? {
                 start_date: format(
@@ -151,7 +134,7 @@ function Visitor() {
           setTotalPages(Math.ceil(currentTotalVisitors / visitor_per_page));
         } else {
           toast.dismiss();
-          toast.error(strings.get_visitor_api_failed_message);
+          toast.error(response.message);        
         }
       } catch (error) {
         toast.dismiss();
@@ -170,13 +153,10 @@ function Visitor() {
     );
   }, []);
 
-  useEffect(() => {
-    setOverflow("overflow-hidden");
-    const timer = setTimeout(() => {
-      setOverflow("overflow-y-auto");
-    }, 2000);
-    return () => clearTimeout(timer);
-  }, [currentPage]);
+   useEffect(() => {
+    setCurrentPage(1);
+    fetchVisitor()
+  }, [columnSortValue]);
 
   const handleSort = (key: string) => {
     const order =
@@ -186,7 +166,6 @@ function Visitor() {
     const columnKey =
       (order === strings.desc_order ? "-" : "") + visitorColumnName[key];
     setColumnSortValue(columnKey);
-    fetchVisitor(columnKey);
   };
 
   const handleSearchIconClick = () => {
@@ -201,8 +180,25 @@ function Visitor() {
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const searchKey = e.target.value;
-    fetchVisitor(columnSortValue, searchKey);
+    if (searchKey !== searchValue) {
+      setCurrentPage(1);
+      setSearchValue(searchKey)
+      debouncedFetch(searchKey.trim());
+    }
   };
+
+  const debouncedFetch = useCallback(
+      debounce(async (searchKey: string) => {
+        if (hasPermission(commonStrings.visitor_view)) {
+          fetchVisitor(searchKey);
+          setTimeout(() => {
+            const input = searchInputRef.current;
+            input?.focus();
+          }, 100);
+        }
+      }, 800),
+      []
+    );
 
   const handleSaveVisitor = (data: any) => {
     setPhoneNumber(data.mobileNumber);
@@ -212,6 +208,7 @@ function Visitor() {
 
   const handleApply = (range: { startDate: Date; endDate: Date }) => {
     setShowCalendar(false);
+    setCurrentPage(1);
     setSelectedRange({ startDate: range.startDate, endDate: range.endDate });
   };
 
@@ -223,10 +220,10 @@ function Visitor() {
     setCurrentPage(page);
   };
 
-  return hasPermissionForGet ? (
+  return isLoading ? (
     <NavigationSkeletonLoader />
   ) : (
-    <div className="w-full bg-gray-100 h-full text-[#373D42] overflow-hidden">
+    <div className="w-full bg-gray-100 h-full text-[#373D42] overflow-auto">
       <div className="w-full h-[72px] flex flex-row justify-between items-center">
         <div className="py-5 flex flex-row items-center">
           <div className="text-[18px] font-bold">
@@ -242,10 +239,10 @@ function Visitor() {
               <img
                 src="/calenderIcon.svg"
                 alt="icon"
-                className="w-[20px] h-[20px] mr-[8.4px] "
+                className="w-[20px] h-[20px] mr-[4.4px] "
               />
             </i>
-            <div className="font-normal">
+            <div className={`font-normal ml-[4.4px] ${styles['responsive-calendar-btn']}`}>
               {selectedRange
                 ? `${format(
                     selectedRange.startDate,
@@ -257,7 +254,7 @@ function Visitor() {
 
           {showCalendar && (
             <div
-              className="fixed inset-0 pl-[19%] pt-[4%] flex justify-center z-10"
+              className="fixed inset-0 md:pl-[19%] pt-[4%] flex justify-center z-10"
               onClick={handleClose}
             >
               <Calendar onApply={handleApply} onCancel={handleCancel} />
@@ -275,11 +272,11 @@ function Visitor() {
           />
         </div>
       </div>
-      <div className="mx-auto w-full h-[87%] rounded-md bg-white border border-[#A6B4BA] flex flex-col overflow-hidden">
+      <div className="mx-auto w-full h-[87%] rounded-md bg-white border border-[#A6B4BA] flex flex-col overflow-auto">
         <div className="h-[79px] w-full bg-white flex flex-row justify-between">
           <div
             className={`flex items-center h-full flex-1 my-auto ml-6 ${
-              !hasPermission("visitor.view") && "invisible"
+              !hasPermission(commonStrings.visitor_view) && "invisible"
             }`}
           >
             <i
@@ -296,32 +293,19 @@ function Visitor() {
               <input
                 type="text"
                 ref={searchInputRef}
+                value={searchValue}
                 name="search"
                 autoComplete="off"
                 placeholder={strings.search_here}
-                className="font-bold w-full search-input p-0 !p-0"
+                className="font-bold w-full search-input "
                 onChange={handleSearchChange}
               ></input>
             </div>
           </div>
-          <div className="flex w-[227px] h-[40px] my-auto mr-4 justify-end">
-            <button
-              className={`hidden w-[92px] h-[40px] rounded-md border border-[#A6B4BA] flex items-center mr-2 cursor-pointer ${
-                !hasPermission("visitor.report") && "hidden"
-              }`}
-            >
-              <i className="flex items-center justify-center min-w-[20px] min-h-[20px]">
-                <img
-                  src="/reportBtnIcon.svg"
-                  alt="icon"
-                  className="w-[20px] h-[20px] mr-[4px] ml-[6px]"
-                />
-              </i>
-              <div className="font-medium">{strings.report_btn}</div>
-            </button>
+          <div className="flex w-[127px] h-[40px] my-auto mr-4 justify-end">
             <button
               className={`w-[127px] h-[40px] primary-btn rounded-md flex items-center cursor-pointer ${
-                !hasPermission("visitor.create") && "hidden"
+                !hasPermission(commonStrings.visitor_create) && "hidden"
               }`}
               onClick={() => setShowAddVisitor(true)}
             >
@@ -357,13 +341,13 @@ function Visitor() {
             )}
           </div>
         </div>
-        {hasPermission("visitor.view") ? (
+        {hasPermission(commonStrings.visitor_view) ? (
           <div
             className="w-full relative"
             style={{ height: "calc(100% - 79px)" }}
           >
             <div
-              className={`container mx-auto overflow-y-auto`}
+              className={`w-full mx-auto overflow-y-auto`}
               style={{ height: "calc(100% - 59px)" }}
             >
               {isVisitorsLoading || visitorsFormData.length > 0 ? (

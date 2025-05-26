@@ -88,14 +88,14 @@ const Calendar: React.FC<CustomCalendarProps> = ({ onCancel, onApply }) => {
   };
 
   return (
-    <div className="flex flex-col w-[770px] h-[455px] bg-white shadow-lg rounded-lg border font-inter">
+    <div className="flex flex-col w-[345px] md:w-[770px] h-[455px] bg-white shadow-lg rounded-lg border font-inter">
       <div className="flex-1 py-4 px-3 flex flex-col items-center justify-start">
         <h2 className="text-[20px] font-medium flex justify-center mb-8">
           {formatDateRange()}
         </h2>
         <div className="flex w-full justify-start">
 
-          <div className="w-[23%] pl-6">
+          <div className="w-[23%] pl-6  md:block hidden">
             <div className="text-[16px] font-medium mb-6 flex items-center">
               <img
                 src="/calenderIcon.svg"
@@ -153,7 +153,7 @@ const Calendar: React.FC<CustomCalendarProps> = ({ onCancel, onApply }) => {
               />
             </div>
 
-            <div>
+            <div className="md:block hidden">
               <div className="flex justify-between mb-4 px-2">
                 <button
                   onClick={() => handleMonthChange2(subMonths(month2, 1))}

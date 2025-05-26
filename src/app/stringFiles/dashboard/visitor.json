@@ -91,5 +91,15 @@
      "format_date_string": "yyyy-MM-dd",
      "get_visitor_permission_false": "Access to the visitor list is restricted. Kindly contact the Super Administrator to request authorization.",
      "signout_confirm_msg": "Are you sure you want to sign out?",
-     "no_visitor": "No results found for visitors."
+     "no_visitor": "No results found for visitors.",
+     "th_entry_id": "Entry ID",
+     "db_entry_id": "entry_id",
+     "th_visitor_name": "Visitor Name",
+     "db_visitor_name": "visitor_name",
+     "th_host_name": "Host",
+     "db_host_name": "host_name",
+     "th_check_in_time": "Check-In Time",
+     "db_check_in_time": "check_in",
+     "th_check_out_time": "Check-Out Time",
+     "db_check_out_time": "check_out"
 }

@@ -89,20 +89,6 @@ function Employee({ onToggleMenu }: EmployeeProps) {
     setIsEmployeePageLoading(false);
   }, []);
 
-  useEffect(() => {
-    fetchPermissionList();
-  }, []);
-
-  const fetchPermissionList = async () => {
-    const response = await getFeaturePermissionList();
-
-    if (response.status_code === 200) {
-      setLocalStorageItem(
-        "Permission_list",
-        JSON.stringify(response.body.feature_permission_list)
-      );
-    }
-  };
 
   useEffect(() => {fetchEmployees()}, [columnSortValue])
 
@@ -155,9 +141,11 @@ function Employee({ onToggleMenu }: EmployeeProps) {
       sortKey === key && sortOrder === strings.asc_order ? "desc" : "asc";
     setSortKey(key);
     setSortOrder(order);
+    
     const columnKey =
       (order === strings.desc_order ? "-" : "") + employeeColumnName[key];
     setColumnSortValue(columnKey);
+    setCurrentPage(1);
   };
 
   const handleSearchIconClick = () => {

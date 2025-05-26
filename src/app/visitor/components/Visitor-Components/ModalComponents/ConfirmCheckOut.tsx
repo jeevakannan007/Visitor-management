@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import strings from '../../../../stringFiles/dashboard/visitor.json'
+import CommonModalComponent from '@/src/app/CommonModalComponent';
 
 interface Props {
     onClose: () => void;
@@ -22,7 +23,8 @@ const ConfirmCheckOut: React.FC<Props> = ({ onConfirmed, onClose }) => {
     };
 
     return (
-        <div className={`fixed inset-0 bg-black/50 flex justify-center items-center z-20 pl-[272px]`} onClick={handleOutModal}>
+    <CommonModalComponent>
+      {(isClickedOutOfModal) => (
             <div className={`relative bg-white rounded-lg shadow-lg w-[480px] h-[138px] transition-all duration-300
                     ${isClickedOutOfModal ? "scale-105" : "scale-100"}`}>
                 <div className='absolute top-4 right-4 cursor-pointer'
@@ -56,7 +58,8 @@ const ConfirmCheckOut: React.FC<Props> = ({ onConfirmed, onClose }) => {
 
             </div>
 
-        </div>
+                     )}
+    </CommonModalComponent>
     );
 }
 
