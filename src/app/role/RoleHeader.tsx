@@ -44,7 +44,7 @@ const TableHeader: React.FC<Props> = ({ headers }) => {
     {header.label}
     {header.hasDropdownIcon && (
       <img
-        src={toggledIcons[index] ? "/sortDescIcon.svg" : "/sortAscIcon.svg"}
+        src={toggledIcons[index] ? "/sortAscIcon.svg" :"/sortDescIcon.svg" }
         alt="Toggle Icon"
         className="w-[12px] h-[12px] ml-2 mr-4 cursor-pointer"
       />

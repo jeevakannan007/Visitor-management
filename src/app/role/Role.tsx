@@ -11,16 +11,14 @@ import TableHeader from "./RoleHeader";
 import styles from "./scroll.module.css";
 import HeaderComponent from "../HeaderComponent";
 import RoleHeirarchy from "./RoleHeirarchyModel";
-import { features } from './CreateRoleForm';
-
+import { features } from "./CreateRoleForm";
 
 interface RoleData {
   id?: number;
   name: string;
 
   noOfUsers?: number;
-  
- 
+
   description: string;
   features: Record<string, boolean>;
 }
@@ -31,30 +29,21 @@ type RoleProps = {
 type FeatureItem = {
   id: string;
   label: string;
+  description?: string;
   children?: FeatureItem[];
 };
 
-
 const ITEMS_PER_PAGE = 10;
 
-const Role = ({onToggleMenu}:RoleProps) => {
- const [expandedItems, setExpandedItems] = useState<Record<string, boolean>>({});
- const [showEditEmployeePopUp, setShowEditEmployeePopUp] =
-     useState<boolean>(false);
-     const [showDeleteEmployeePopUp, setShowDeleteEmployeePopUp] =
-         useState<boolean>(false);
-     const [editEmployeeData, setEditEmployeeData] = useState<RoleData | null>(
-         null
-       );
-        const [deleteEmployeeId, setDeleteEmployeeId] = useState<number | null>(null);
-
-  const [dropdownDirection, setDropdownDirection] = useState<"up" | "down">(
-    "down"
+const Role = ({ onToggleMenu }: RoleProps) => {
+  const [expandedItems, setExpandedItems] = useState<Record<string, boolean>>(
+    {}
   );
+
   const [activeDropdownId, setActiveDropdownId] = useState<number | null>(null);
 
   const searchInputRef = useRef<HTMLInputElement>(null);
-  const [userFullName, setUserFullName] = useState<string>("John Doe");
+
   const [hasPermissionForGet, setHasPermissionForGet] = useState<boolean>(true);
   const [showAddRole, setShowAddRole] = useState<boolean>(false);
   const [isRoleLoading, setIsRoleLoading] = useState(true);
@@ -77,12 +66,12 @@ const Role = ({onToggleMenu}:RoleProps) => {
 
   const [menuVisible, setMenuVisible] = useState<number | null>(null); // tracks which row's menu is open
   const [isAddRoleClosing, setIsAddRoleClosing] = useState(false);
-   const [isroleherrarchy, setIsRoleHierarchy] = useState(false);
-   const dropdownRef = useRef<HTMLDivElement>(null);
-   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const [isroleherrarchy, setIsRoleHierarchy] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
 
-    const buttonRefs = useRef<{ [key: string]: HTMLTableCellElement | null }>({});
-    const [position, setPosition] = useState({ top: 0, left: 0 });
+  const buttonRefs = useRef<{ [key: string]: HTMLTableCellElement | null }>({});
+  const [position, setPosition] = useState({ top: 0, left: 0 });
 
   useEffect(() => {
     const predefinedRoles: RoleData[] = [
@@ -91,7 +80,7 @@ const Role = ({onToggleMenu}:RoleProps) => {
         name: "Manager",
 
         noOfUsers: 10,
-    
+
         description: "Can manage dashboards and employees.",
         features: {
           dashboard: true,
@@ -106,7 +95,7 @@ const Role = ({onToggleMenu}:RoleProps) => {
         name: "Viewer",
 
         noOfUsers: 5,
-      
+
         description: "Can only view reports and analytics.",
         features: {
           dashboard: true,
@@ -121,7 +110,7 @@ const Role = ({onToggleMenu}:RoleProps) => {
         name: "Professor",
 
         noOfUsers: 5,
-    
+
         description: "Can only view reports and analytics.",
         features: {
           dashboard: true,
@@ -136,7 +125,7 @@ const Role = ({onToggleMenu}:RoleProps) => {
         name: "Assistants",
 
         noOfUsers: 5,
-       
+
         description: "Can only view reports and analytics.",
         features: {
           dashboard: true,
@@ -151,7 +140,7 @@ const Role = ({onToggleMenu}:RoleProps) => {
         name: "Manager",
 
         noOfUsers: 5,
-      
+
         description: "Can only view reports and analytics.",
         features: {
           dashboard: true,
@@ -166,7 +155,7 @@ const Role = ({onToggleMenu}:RoleProps) => {
         name: "Professor",
 
         noOfUsers: 5,
-     
+
         description: "Can only view reports and analytics.",
         features: {
           dashboard: true,
@@ -181,7 +170,7 @@ const Role = ({onToggleMenu}:RoleProps) => {
         name: "Professor",
 
         noOfUsers: 5,
-       
+
         description: "Can only view reports and analytics.",
         features: {
           dashboard: true,
@@ -196,7 +185,7 @@ const Role = ({onToggleMenu}:RoleProps) => {
         name: "Professor",
 
         noOfUsers: 5,
-        
+
         description:
           "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
         features: {
@@ -212,7 +201,7 @@ const Role = ({onToggleMenu}:RoleProps) => {
         name: "Professor",
 
         noOfUsers: 5,
-        
+
         description:
           "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
         features: {
@@ -228,8 +217,7 @@ const Role = ({onToggleMenu}:RoleProps) => {
         name: "Professor",
 
         noOfUsers: 5,
-        
-        
+
         description:
           "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
         features: {
@@ -290,48 +278,37 @@ const Role = ({onToggleMenu}:RoleProps) => {
     setDisplayedRoles(sortedRoles.slice(startIndex, endIndex));
   }, [roles, currentPage, sortKey, sortOrder]);
 
-   const handleClickOutside = (event: MouseEvent) => {
-       const activeDropdown = dropdownRef.current;
-       const activeButton = buttonRefs.current[activeDropdownId ?? ""];
-   
-       if (
-         activeDropdown &&
-         !activeDropdown.contains(event.target as Node) &&
-         activeButton &&
-         !activeButton.contains(event.target as Node)
-       ) {
-         setIsDropdownOpen(false);
-         setActiveDropdownId(null);
-       }
-     };
-   
-     useEffect(() => {
-       document.addEventListener("mousedown", handleClickOutside);
-       return () => {
-         document.removeEventListener("mousedown", handleClickOutside);
-       };
-     }, [activeDropdownId]);
+  const handleClickOutside = (event: MouseEvent) => {
+    const activeDropdown = dropdownRef.current;
+    const activeButton = buttonRefs.current[activeDropdownId ?? ""];
 
+    if (
+      activeDropdown &&
+      !activeDropdown.contains(event.target as Node) &&
+      activeButton &&
+      !activeButton.contains(event.target as Node)
+    ) {
+      setIsDropdownOpen(false);
+      setActiveDropdownId(null);
+    }
+  };
+
+  useEffect(() => {
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [activeDropdownId]);
 
   useEffect(() => {
     setHasPermissionForGet(false); // simulate permission check
   }, []);
 
-  const handleCloseAddRole = () => {
-  setIsAddRoleClosing(true);
-  
-  setTimeout(() => {
-    setShowAddRole(false);
-    setIsAddRoleClosing(false);
-  }, 300);
-};
-
-const toggleMenu = (roleId: number) => {
+  const toggleMenu = (roleId: number) => {
     if (isDropdownOpen) {
       setIsDropdownOpen(false);
     } else {
-      const buttonRect =
-        buttonRefs.current[roleId]?.getBoundingClientRect();
+      const buttonRect = buttonRefs.current[roleId]?.getBoundingClientRect();
       const windowHeight = window.innerHeight;
 
       if (buttonRect) {
@@ -356,16 +333,8 @@ const toggleMenu = (roleId: number) => {
     }
   };
 
-
-
-
-
-
   const handleSaveRole = (role: RoleData) => {
     setIsRoleLoading(true);
-
-    console.log("New Role", role);
-    
 
     if (roleToEdit && roleToEdit.id !== undefined) {
       // Edit existing role
@@ -385,7 +354,10 @@ const toggleMenu = (roleId: number) => {
           ...r,
           id: r.id !== undefined ? r.id + 1 : undefined,
         }));
-        const updatedRoles = [{ ...role, id: 1, noOfUsers: 0 }, ...shiftedRoles];
+        const updatedRoles = [
+          { ...role, id: 1, noOfUsers: 0 },
+          ...shiftedRoles,
+        ];
         // Add new role at the beginning with ID 1
 
         setTotalRoles(updatedRoles.length);
@@ -409,12 +381,6 @@ const toggleMenu = (roleId: number) => {
     }
   };
 
-  const handleSort = (key: string) => {
-    const order = sortKey === key && sortOrder === "asc" ? "desc" : "asc";
-    setSortKey(key);
-    setSortOrder(order);
-  };
-
   const handlePageChange = (page: number) => {
     setCurrentPage(page);
   };
@@ -432,8 +398,7 @@ const toggleMenu = (roleId: number) => {
         (role) =>
           role.name.toLowerCase().includes(searchKey) ||
           (role.description &&
-            role.description.toLowerCase().includes(searchKey)) 
-        
+            role.description.toLowerCase().includes(searchKey))
       );
 
       setDisplayedRoles(filteredRoles.slice(0, ITEMS_PER_PAGE));
@@ -442,24 +407,17 @@ const toggleMenu = (roleId: number) => {
       setCurrentPage(1); // Reset to first page on new search
     }
   };
- 
+
   const handleSearchIconClick = () => searchInputRef.current?.focus();
 
   const handleCloseModal = () => {
-  setIsAddRoleClosing(true);
-  
-  
-  setTimeout(() => {
-    setSelectedRole(null);
-    setIsAddRoleClosing(false);
-  }, 300); // Match this to your animation duration
-};
+    setIsAddRoleClosing(true);
+    setExpandedItems({});
 
-  const handleEditClick = () => {
-    // Save the selected role as the role to edit, then show the add/edit form
-    setRoleToEdit(selectedRole);
-    setSelectedRole(null);
-    setShowAddRole(true);
+    setTimeout(() => {
+      setSelectedRole(null);
+      setIsAddRoleClosing(false);
+    }, 300); // Match this to your animation duration
   };
 
   const handleUserClick = (e: React.MouseEvent, role: RoleData) => {
@@ -490,7 +448,7 @@ const toggleMenu = (roleId: number) => {
     setShowUserModal(false);
     setSelectedUserRole(null);
   };
- 
+
   return hasPermissionForGet ? (
     <NavigationSkeletonLoader />
   ) : (
@@ -498,10 +456,10 @@ const toggleMenu = (roleId: number) => {
       {/* Header */}
       <div className="w-full h-[72px] flex justify-between items-center px-4">
         <img
-            src="sideMenu.svg"
-            className="w-6 h-6 md:hidden block mr-3"
-            onClick={onToggleMenu}
-          />
+          src="sideMenu.svg"
+          className="w-6 h-6 md:hidden block mr-3"
+          onClick={onToggleMenu}
+        />
         <div className="text-[18px] font-bold">
           {strings.role_permission_Title}
         </div>
@@ -539,83 +497,78 @@ const toggleMenu = (roleId: number) => {
               />
             </div>
           </div>
-         
 
-               <div className="flex sm:w-[157px] w-[77px] h-[40px] my-auto mr-4  justify-end">
-           <button
-            className={`primary-btn w-[149px] h-[40px]  rounded-md flex items-center ml-4 `}
-            onClick={()=>{setIsRoleHierarchy(true)
-              setActiveDropdownId(null);}
-            }
-          >
-            
+          <div className="flex sm:w-[157px] w-[77px] h-[40px] my-auto mr-4  justify-end">
+            <button
+              className={`primary-btn w-[149px] h-[40px]  rounded-md flex items-center ml-4 `}
+              onClick={() => {
+                setIsRoleHierarchy(true);
+                setActiveDropdownId(null);
+              }}
+            >
+              <div className="font-medium ml-3 mr-2">
+                {strings.role_btn}
 
-          <div className="font-medium ml-3 mr-2">
-            {strings.role_btn}
-
-            <span className="sm:inline hidden">
-              {strings.heirarchy_btn}
-            </span>
-          </div>
-          </button>
+                <span className="sm:inline hidden">
+                  {strings.heirarchy_btn}
+                </span>
+              </div>
+            </button>
           </div>
 
           <div className="flex sm:w-[157px] w-[77px] h-[40px] my-auto mr-4 justify-end">
-           
-          <button
-            className={`primary-btn w-[149px] h-[40px]  rounded-md flex items-center ml-4` }
-            onClick={() => {
-              setRoleToEdit(null);
-              setShowAddRole(true);
-            }}
-          >
-            <i className="flex items-center justify-center pl-2 min-w-[14px] min-h-[14px]">
-              <img
-                src="/AddVisitorBtnIcon.svg"
-                alt="icon"
-                className="w-[14px] h-[14px] mr-[8px] ml-[12px]"
-              />
-            </i>
-
-          <div className="font-medium ml-1 mr-2">
-            {strings.add_btn}
-
-            <span className="sm:inline hidden">
-              {strings.role_btn}
-            </span>
-          </div>
-
-          
-          </button>
-          
-                   {isroleherrarchy && <RoleHeirarchy
-                   onClose={() => setIsRoleHierarchy(false)
-                    
-                   }
-                   
-                   />}
-          {showAddRole && (
-            <AddRole
-              onSave={handleSaveRole}
-              onClose={() => {
-                setShowAddRole(false);
+            <button
+              className={`primary-btn w-[149px] h-[40px]  rounded-md flex items-center ml-4`}
+              onClick={() => {
                 setRoleToEdit(null);
+                setShowAddRole(true);
               }}
-              roleToEdit={roleToEdit}
-              isClosing={isAddRoleClosing} 
-            />
-          )}
+            >
+              <i className="flex items-center justify-center pl-2 min-w-[14px] min-h-[14px]">
+                <img
+                  src="/AddVisitorBtnIcon.svg"
+                  alt="icon"
+                  className="w-[14px] h-[14px] mr-[8px] ml-[12px]"
+                />
+              </i>
+
+              <div className="font-medium ml-1 mr-2">
+                {strings.add_btn}
+
+                <span className="sm:inline hidden">{strings.role_btn}</span>
+              </div>
+            </button>
+
+            {isroleherrarchy && (
+              <RoleHeirarchy onClose={() => setIsRoleHierarchy(false)} />
+            )}
+            {showAddRole && (
+              <AddRole
+                onSave={handleSaveRole}
+                onClose={() => {
+                  setShowAddRole(false);
+                  setRoleToEdit(null);
+                }}
+                
+                roleToEdit={roleToEdit}
+                isClosing={isAddRoleClosing}
+                expandedItems={expandedItems} // ✅ PASS
+                setExpandedItems={setExpandedItems}
+                selectedRole={selectedRole}
+                
+                
+              />
+            )}
           </div>
         </div>
-        
 
-       {selectedRole && (
-  <div
-    className="fixed inset-0 bg-black/50 flex justify-center items-center z-20 sm:pl-[272px] p-4"
-    onClick={handleOutModal}
-  >
-    <div
-      className={`
+        {selectedRole && (
+          <div
+            className="fixed inset-0 bg-black/50 flex justify-center items-center z-20 sm:pl-[272px] p-4"
+            onClick={handleOutModal}
+          >
+            <div
+              className={`
         bg-white shadow-lg transition-all duration-300 transform overflow-y-auto
         
         fixed top-0 right-0 h-full  
@@ -627,217 +580,236 @@ const toggleMenu = (roleId: number) => {
   lg:max-w-[600px]            
   xl:max-w-[700px]            
       `}
-    >
+            >
+              <div className="fixed top-0 left-0 right-0 bg-white z-30 p-6">
+                <div className="flex justify-between items-center mb-2">
+                  <h3 className="text-[#5F717B] text-base sm:text-lg font-inter">
+                    {strings.edit_label}
+                  </h3>
+                  <button
+                    onClick={handleCloseModal}
+                    className="text-[#5F717B] mt-2 sm:mt-0"
+                  >
+                    <img
+                      src="/closeIcon.svg"
+                      alt="close"
+                      className="w-4 sm:w-4 md:w-5 h-auto"
+                    />
+                  </button>
+                </div>
+              </div>
+              <div className="p-6 space-y-7 max-h-screen overflow-y-auto">
+                {/* Header */}
 
-        <div className="fixed top-0 left-0 right-0 bg-white z-30 p-6">
-        <div className="flex justify-between items-center mb-2">
-          <h3 className="text-[#5F717B] text-base sm:text-lg font-inter">
-            {strings.edit_label}
-          </h3>
-          <button onClick={handleCloseModal} className="text-[#5F717B] mt-2 sm:mt-0">
-            <img
-              src="/closeIcon.svg"
-              alt="close"
-              className="w-4 sm:w-4 md:w-5 h-auto"
-            />
-          </button>
-        </div>
+                {/* Role Name */}
+                <div className="text-lg sm:text-xl font-Inter text-[#212529] break-words w-full">
+                  {selectedRole.name}
+                </div>
 
-        
-      </div>
-<div className="p-6 space-y-7 max-h-screen overflow-y-auto">
-  {/* Header */}
-  
+                <div className="flex flex-col gap-4">
+                  {selectedRole && selectedRole.id !== undefined && (
+                    <>
+                      <div className="text-lg sm:text-xl font-Inter text-[#212529] break-words w-full">
+                        {selectedRole.name}
+                      </div>
+                      <div className="flex items-center justify-between gap-x-[30px] flex-nowrap w-full">
+                        {/* Left side: Label and count */}
+                        <div className="flex items-center gap-x-[40px] min-w-0">
+                          <label className="text-[#7A8C96] text-sm sm:text-base whitespace-nowrap">
+                            {strings.no_Of_user}
+                          </label>
+                          <label className="text-m sm:text-base text-[#3E454C]    break-words">
+                            {selectedRole.noOfUsers}
+                          </label>
+                        </div>
 
-  {/* Role Name */}
-  <div className="text-lg sm:text-xl font-Inter text-[#212529] break-words w-full">
-    {selectedRole.name}
-  </div>
+                        {/* Right side: Dropdown arrow */}
+                        {(selectedRole.noOfUsers ?? 0) > 0 && (
+                          <img
+                            src={
+                              expandedItems[String(selectedRole.id)]
+                                ? "dropUpArrowIcon.svg"
+                                : "dropDownArrowIcon.svg"
+                            }
+                            alt="toggle"
+                            className="cursor-pointer w-4 h-auto flex-shrink-0 ml-4"
+                            onClick={() =>
+                              setExpandedItems((prev) => ({
+                                ...prev,
+                                [String(selectedRole.id)]:
+                                  !prev[String(selectedRole.id)],
+                              }))
+                            }
+                          />
+                        )}
+                      </div>
 
- <div className="flex flex-col gap-4">
-  {selectedRole && selectedRole.id !== undefined && (
-    <>
-    <div className="text-lg sm:text-xl font-Inter text-[#212529] break-words w-full">
-    {selectedRole.name}
-  </div>
-     <div className="flex items-center justify-between gap-x-[30px] flex-nowrap w-full">
-  {/* Left side: Label and count */}
-  <div className="flex items-center gap-x-[40px] min-w-0">
-    <label className="text-[#7A8C96] text-sm sm:text-base whitespace-nowrap">
-      {strings.no_Of_user}
-    </label>
-    <label className="text-m sm:text-base text-[#3E454C]    break-words">
-      {selectedRole.noOfUsers}
-    </label>
-  </div>
-
-  {/* Right side: Dropdown arrow */}
-  { (selectedRole.noOfUsers ?? 0) > 0 && ( <img
-    src={
-      expandedItems[String(selectedRole.id)]
-        ? "dropUpArrowIcon.svg"
-        : "dropDownArrowIcon.svg"
-    }
-    alt="toggle"
-    className="cursor-pointer w-4 h-auto flex-shrink-0 ml-4"
-    onClick={() =>
-      setExpandedItems((prev) => ({
-        ...prev,
-        [String(selectedRole.id)]: !prev[String(selectedRole.id)],
-      }))
-    }
-  />)}
-</div>
-
-
-      {/* Expandable user list */}
-{expandedItems[String(selectedRole.id)] && (
-  <ul
-    className="ml-0 mt-2 max-w-full max-h-60 overflow-y-auto bg-white space-y-1.5"
-    style={{
-      scrollbarWidth: 'none', // Firefox
-      msOverflowStyle: 'none', // IE 10+
-    }}
-  >
-    {Array.from({ length: selectedRole.noOfUsers || 0 }).map((_, index) => (
-      <li
-        key={index}
-        className="flex items-center gap-3 p-3 bg-white rounded-lg
+                      {/* Expandable user list */}
+                      {expandedItems[String(selectedRole.id)] && (
+                        <ul
+                          className="ml-0 mt-2 max-w-full max-h-60 overflow-y-auto bg-white space-y-1.5"
+                          style={{
+                            scrollbarWidth: "none", // Firefox
+                            msOverflowStyle: "none", // IE 10+
+                          }}
+                        >
+                          {Array.from({
+                            length: selectedRole.noOfUsers || 0,
+                          }).map((_, index) => (
+                            <li
+                              key={index}
+                              className="flex items-center gap-3 p-3 bg-white rounded-lg
                    shadow-sm shadow-gray-200
                    transition-all duration-300 ease-in-out
-                   hover:shadow-lg  cursor-pointer"
-      >
-        {/* Profile circle with first letter */}
-        <div className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center
-                       text-gray-700 font-semibold text-sm shadow-inner flex-shrink-0">
-          {String.fromCharCode(65 + (index % 26))}
-        </div>
+                    cursor-pointer"
+                            >
+                              {/* Profile circle with first letter */}
+                              <div
+                                className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center
+                       text-gray-700 font-semibold text-sm shadow-inner flex-shrink-0"
+                              >
+                                {String.fromCharCode(65 + (index % 26))}
+                              </div>
 
-        {/* User details */}
-        <div className="flex flex-col overflow-hidden">
-          <span className="text-sm font-semibold text-gray-800 truncate leading-tight">
-            User {index + 1}
-          </span>
-          <span className="text-xs text-gray-500 truncate mt-0.5 leading-snug">
-            user{index + 1}@example.com
-          </span>
-        </div>
-      </li>
-    ))}
-    <style>{`
+                              {/* User details */}
+                              <div className="flex flex-col overflow-hidden">
+                                <span className="text-sm font-semibold text-gray-800 truncate leading-tight">
+                                  User {index + 1}
+                                </span>
+                                <span className="text-xs text-gray-500 truncate mt-0.5 leading-snug">
+                                  user{index + 1}@example.com
+                                </span>
+                              </div>
+                            </li>
+                          ))}
+                          <style>{`
       ul::-webkit-scrollbar {
         display: none;
       }
     `}</style>
-  </ul>
-)}
-
-
-
-
-    </>
-  )}
-</div>
-
-
-  {/* Description */}
-  <div className="w-full border-y border-gray-300 py-4">
-    <p className="mb-2 text-[#5F717B] font-inter text-sm sm:text-base">
-      {strings.description_label}
-    </p>
-    <label className="text-[#3E454C] font whitespace-pre-wrap break-words text-sm sm:text-base">
-      {selectedRole.description}
-    </label>
-  </div>
-
-  {/* Features */}
-  <div className="w-full">
-    <p className="mb-2 font-inter text-[#515F69] text-sm sm:text-base">
-      {strings.features_permission}
-    </p>
-      <ul className="space-y-2">
-        {features.map((feature: FeatureItem) => {
-          const isSelected = selectedRole.features[feature.id];
-           const hasChildren = feature.children && feature.children.length > 0;
-          if (!isSelected) return null;
-    
-          return (
-            <li
-              key={feature.id}
-              className="border-2 p-3 rounded-md"
-            >
-              {/* Parent row */}
-              <div className="flex justify-between items-center cursor-pointer" onClick={() =>
-      setExpandedItems((prev) => ({
-        ...prev,
-        [feature.id]: !prev[feature.id],
-      }))
-    }>
-                <div className="flex items-center gap-2 text-sm sm:text-base " >
-                  <img
-                    src="/Vector.svg"
-                    alt="Status Icon"
-                    className="w-3 sm:w-4 h-auto object-contain"
-                  />
-                  <span>{feature.label}</span>
-                </div>
-    
-                {/* Dropdown toggle for children */}
-             {hasChildren && (
-  <img
-    src={expandedItems[feature.id] ? "dropUpArrowIcon.svg" : "dropDownArrowIcon.svg"}
-    alt="toggle"
-    className="cursor-pointer w-4 sm:w-4 md:w-4 h-auto"
-    onClick={(e) => {
-  e.stopPropagation();
-  setExpandedItems((prev) => ({
-    ...prev,
-    [feature.id]: !prev[feature.id],
-  }));
-}}
-
-  />
-)}
-    
-              </div>
-    
-              {/* Children list (if expanded) */}
-              {hasChildren && expandedItems[feature.id] && feature.children && (
-                <ul className="mt-2 ml-6 space-y-1">
-                  {feature.children.map((child: { id: string; label: string }) =>
-                    selectedRole.features[child.id] ? (
-                      <li
-                        key={child.id}
-                        className="flex items-center gap-2 mt-3 text-sm sm:text-base"
-                          onClick={(e) => e.stopPropagation()}  
-                      >
-                        <img
-                          src="/Vector.svg"
-                          alt="Status Icon"
-                          className="w-3 sm:w-4 h-auto object-contain"
-                        />
-                        <span>{child.label}</span>
-                      </li>
-                    ) : null
+                        </ul>
+                      )}
+                    </>
                   )}
-                </ul>
-              )}
-            </li>
-          );
-        })}
-      </ul>
-  </div>
-</div>
+                </div>
 
-    </div>
-  </div>
-)}
+                {/* Description */}
+                <div className="w-full border-y border-gray-300 py-4">
+                  <p className="mb-2 text-[#5F717B] font-inter text-sm sm:text-base">
+                    {strings.description_label}
+                  </p>
+                  <label className="text-[#3E454C] font whitespace-pre-wrap break-words text-sm sm:text-base">
+                    {selectedRole.description}
+                  </label>
+                </div>
 
+                {/* Features */}
+                <div className="w-full">
+                  <p className="mb-2 font-inter text-[#515F69] text-sm sm:text-base">
+                    {strings.features_permission}
+                  </p>
+                  <ul className="space-y-2">
+                    {features.map((feature: FeatureItem) => {
+                      const isSelected = selectedRole.features[feature.id];
+                      const hasChildren =
+                        feature.children && feature.children.length > 0;
+                      if (!isSelected) return null;
+
+                      return (
+                        <li
+                          key={feature.id}
+                          className="border-2 p-3 rounded-md"
+                        >
+                          {/* Parent row */}
+                          <div
+                            className="flex justify-between items-center cursor-pointer"
+                            onClick={() =>
+                              setExpandedItems((prev) => ({
+                                ...prev,
+                                [feature.id]: !prev[feature.id],
+                              }))
+                            }
+                          >
+                            <div className="flex flex-col text-sm sm:text-base">
+                              <span className="font-medium text-[#212529]">
+                                {feature.label}
+                              </span>
+                              {feature.description && (
+                                <span className="text-xs sm:text-sm text-[#5F717B] mt-1">
+                                  {feature.description}
+                                </span>
+                              )}
+                            </div>
+
+                            {/* Dropdown toggle for children */}
+                            {hasChildren && (
+                              <img
+                                src={
+                                  expandedItems[feature.id]
+                                    ? "dropUpArrowIcon.svg"
+                                    : "dropDownArrowIcon.svg"
+                                }
+                                alt="toggle"
+                                className="cursor-pointer w-4 sm:w-4 md:w-4 h-auto"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setExpandedItems((prev) => ({
+                                    ...prev,
+                                    [feature.id]: !prev[feature.id],
+                                  }));
+                                }}
+                              />
+                            )}
+                          </div>
+
+                          {/* Children list (if expanded) */}
+                          {hasChildren &&
+                            expandedItems[feature.id] &&
+                            feature.children && (
+                              <ul className="mt-2  space-y-1">
+                                {feature.children.map((child: FeatureItem) =>
+                                  selectedRole.features[child.id] ? (
+                                    <li
+                                      key={child.id}
+                                      className="flex items-center gap-2 mt-3 text-sm sm:text-base"
+                                      onClick={(e) => e.stopPropagation()}
+                                    >
+                                      <div className="flex flex-col text-sm sm:text-base bg-gray-50 border border-gray-300 rounded-md p-2 w-full">
+                                        <span className="text-[15px] text-[#212529] ml-3">
+                                          {child.label}
+                                        </span>
+                                        {child.description && (
+                                          <span className="text-[8px] sm:text-sm text-[#5F717B] ml-3 mt-1">
+                                            {child.description}
+                                          </span>
+                                        )}
+                                      </div>
+                                    </li>
+                                  ) : null
+                                )}
+                              </ul>
+                            )}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Modal for Viewing Users */}
         {showUserModal && selectedUserRole && (
-          <div className="fixed inset-0 bg-black/50 flex justify-center items-center z-30 `"onClick={handleOutModal}>
-            <div className={`bg-white rounded-lg w-[480px] max-h-[600px] overflow-y-auto shadow-xl lg transition-all duration-300 transform ${isClickedOutOfModal ? "scale-105" : "scale-100"}`}>
+          <div
+            className="fixed inset-0 bg-black/50 flex justify-center items-center z-30 `"
+            onClick={handleOutModal}
+          >
+            <div
+              className={`bg-white rounded-lg w-[480px] max-h-[600px] overflow-y-auto shadow-xl lg transition-all duration-300 transform ${
+                isClickedOutOfModal ? "scale-105" : "scale-100"
+              }`}
+            >
               <div className="p-4 border-b border-gray-200 flex justify-between items-center">
                 <h3 className="text-lg font-medium">
                   Users with {selectedUserRole.name} Role
@@ -924,13 +896,12 @@ const toggleMenu = (roleId: number) => {
           <table className="min-w-full bg-white border rounded-lg">
             <TableHeader
               headers={[
-                { label: "Role Name", width: "204px",hasDropdownIcon: true },
-                { label: "", width: "204px", },
-                { label: "No of Users", width: "204px",  hasDropdownIcon: true },
+                { label: "Role Name", width: "204px", hasDropdownIcon: true },
+                { label: "", width: "204px" },
+                { label: "No of Users", width: "204px", hasDropdownIcon: true },
                 { label: "Description", width: "204px" },
                 { label: "", width: "52px" },
               ]}
-              
             />
             {isRoleLoading ? (
               <RoleTableSkeletonLoader />
@@ -941,14 +912,12 @@ const toggleMenu = (roleId: number) => {
                     <tr
                       key={index}
                       className="border-b hover:bg-[#EFF3F6] transition text-[14px] text-[#5F717B] font-normal font-['Open_Sans'] h-[11%] overflow-hidden cursor-pointer"
-                      
                       onClick={() => {
                         setSelectedRole(role);
                         setMenuVisible(null);
                       }}
                     >
                       <td className="px-3 py-[0.73] w-[24px] h-[24px]  min-w-[100px] max-w-[180px]">
-                        
                         {/* Set max width */}
                         <span
                           className="font-semibold text-[#373D42] px-3 py-[1%] truncate whitespace-nowrap overflow-hidden block"
@@ -957,11 +926,8 @@ const toggleMenu = (roleId: number) => {
                           {role.name}
                         </span>
                       </td>
-                       <td>
-                       
-                      </td>
+                      <td></td>
 
-                     
                       <td className="px-3 py-[0.73%]">
                         <button
                           className="text-black-500 hover:text-black font-semibold"
@@ -988,161 +954,78 @@ const toggleMenu = (roleId: number) => {
                         </div>
                       </td>
 
-
                       {/************************************************** */}
 
-                       <td
-                                                  className={`pl-2 pr-3  py-[0.73%] min-w-[52px] text-blue-500  relative cursor-pointer`}
-                                                  ref={(el) => {
-                                                   if (role.id !== undefined){ buttonRefs.current[role.id] = el;}
-                                                  }}
-                                                  onClick={(e) => {
-                                                    e.stopPropagation();
-                                                       if (role.id == undefined)return;
-                                                    if (activeDropdownId === role.id) {
-                                                      setActiveDropdownId(null);
-                                                    } else {
-                                                      toggleMenu(role.id);
-                                                      setActiveDropdownId(role.id);
-                                                    }
-                                                  }}
-                                                >
-                                                  <img
-                                                    src="/optionsVisitorIcon.svg"
-                                                    className="w-8 h-8"
-                                                  />
-                      
-                                                  {activeDropdownId === role.id && (
-                                                    <div
-                                                      ref={dropdownRef}
-                                                      className={`absolute w-[174px] font-normal bg-white shadow-lg rounded-lg border border-gray-300 z-10 transition-all ${
-                                                        !(
-                                                          hasPermission(strings.role_update) ||
-                                                          hasPermission(strings.role_delete)
-                                                        ) && "hidden"
-                                                      }`}
-                                                      style={{
-                                                        top: `${position.top}px`,
-                                                        left: `${position.left}px`,
-                                                      }}
-                                                    >
-                                                      <div className="px-1 py-2">
-                                                        <div
-                                                          className={`hover:bg-blue-100 text-blue-600 rounded-md px-2 py-2 cursor-pointer ${
-                                                            !hasPermission(strings.role_update) &&
-                                                            "hidden"
-                                                          }`}
-                                                          onClick={(e) => {
-                                                            
-
-                                                            e.stopPropagation();
-                                setMenuVisible(null);
-                                handleEditFromMenu(role);
-                                                          }}
-                                                        >
-                                                          {strings.modify_option}
-                                                        </div>
-                                                        <div
-                                                          className={`hover:bg-red-100 text-red-600 px-2 py-2 rounded-md cursor-pointer ${
-                                                            !hasPermission(strings.role_delete) &&
-                                                            "hidden"
-                                                          }`}
-                                                          onClick={(e) => {
-                                                               if (role.id !== undefined)
-                                                            
-                                                            
-                                                             e.stopPropagation();
-                                setMenuVisible(null);
-                                setDeleteRoleId(role.id!);
-                                setShowDeleteModal(true);
-                                                          }}
-                                                        >
-                                                          {strings.delete_options}
-                                                        </div>
-                                                      </div>
-                                                    </div>
-                                                  )}
-                                                </td>
-
-
-
-
-
-
-
-
-
-
-                      {/************************************************** */}
-
-                      {/* <td
-                        onClick={(e) => {
-
-                          console.log("Clicked on three dots");
-                          e.stopPropagation();
-                          const rect = e.currentTarget.getBoundingClientRect();
-                          const spaceBelow = window.innerHeight - rect.bottom;
-                          const spaceAbove = rect.top;
-
-                          
-                          if (spaceBelow < 200 && spaceAbove > spaceBelow) {
-                            setDropdownDirection("up");
-                          } else {
-                            setDropdownDirection("down");
+                      <td
+                        className={`pl-2 pr-3  py-[0.73%] min-w-[52px] text-blue-500  relative cursor-pointer`}
+                        ref={(el) => {
+                          if (role.id !== undefined) {
+                            buttonRefs.current[role.id] = el;
                           }
-
-                          setMenuVisible(menuVisible === index ? null : index);
                         }}
-                        className=" px-3 py-[0.90%] text-gray-400 relative"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          if (role.id == undefined) return;
+                          if (activeDropdownId === role.id) {
+                            setActiveDropdownId(null);
+                          } else {
+                            toggleMenu(role.id);
+                            setActiveDropdownId(role.id);
+                          }
+                        }}
                       >
-                        <div className="flex items-center pl-[10px] justify-center cursor-pointer" >
-                          <svg
-      xmlns="http://www.w3.org/2000/svg"
-      fill="currentColor"
-      viewBox="0 0 20 20"
-      className="h-6 w-6"
-    >
-      <circle cx="10" cy="3" r="1.2" />
-      <circle cx="10" cy="10" r="1.2" />
-      <circle cx="10" cy="17" r="1.2" />
-    </svg>
-                        </div>
+                        <img
+                          src="/optionsVisitorIcon.svg"
+                          className="w-8 h-8"
+                        />
 
-                        {menuVisible === index && (
-                          
-                          <div 
-                          
-                            
-                            className={`absolute z-5  text-blue-600 bg-white border shadow rounded-md p-2 w-[174px]   ${
-                              dropdownDirection === "up"
-                                ? "bottom-10"
-                                : "top-10"
-                            } right-4 `}
+                        {activeDropdownId === role.id && (
+                          <div
+                            ref={dropdownRef}
+                            className={`absolute w-[174px] font-normal bg-white shadow-lg rounded-lg border border-gray-300 z-10 transition-all ${
+                              !(
+                                hasPermission(strings.role_update) ||
+                                hasPermission(strings.role_delete)
+                              ) && "hidden"
+                            }`}
+                            style={{
+                              top: `${position.top}px`,
+                              left: `${position.left}px`,
+                            }}
                           >
-                            <button
-                              className="w-full text-left px-2 py-2 hover:bg-blue-100 rounded-md flex items-center text-sm"
-                              onClick={(e: React.MouseEvent<HTMLButtonElement>) => {
-                                e.stopPropagation();
-                                setMenuVisible(null);
-                                handleEditFromMenu(role);
-                              }}
-                            >
-                              Modify
-                            </button>
-                            <button
-                              className="w-full text-left px-2 py-2 hover:bg-red-100   rounded-md  flex items-center text-sm text-red-600"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setMenuVisible(null);
-                                setDeleteRoleId(role.id!);
-                                setShowDeleteModal(true);
-                              }}
-                            >
-                              Delete
-                            </button>
+                            <div className="px-1 py-2">
+                              <div
+                                className={`hover:bg-blue-100 text-blue-600 rounded-md px-2 py-2 cursor-pointer ${
+                                  !hasPermission(strings.role_update) &&
+                                  "hidden"
+                                }`}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setMenuVisible(null);
+                                  handleEditFromMenu(role);
+                                }}
+                              >
+                                {strings.modify_option}
+                              </div>
+                              <div
+                                className={`hover:bg-red-100 text-red-600 px-2 py-2 rounded-md cursor-pointer ${
+                                  !hasPermission(strings.role_delete) &&
+                                  "hidden"
+                                }`}
+                                onClick={(e) => {
+                                  if (role.id !== undefined)
+                                    e.stopPropagation();
+                                  setMenuVisible(null);
+                                  setDeleteRoleId(role.id!);
+                                  setShowDeleteModal(true);
+                                }}
+                              >
+                                {strings.delete_options}
+                              </div>
+                            </div>
                           </div>
                         )}
-                      </td> */}
+                      </td>
                     </tr>
                   ))
                 ) : (
@@ -1156,13 +1039,6 @@ const toggleMenu = (roleId: number) => {
             )}
           </table>
         </div>
-        
-
-
-
-
-
-
 
         {/* Pagination */}
         <div className="h-[59px] w-full flex items-center justify-between  border-t">

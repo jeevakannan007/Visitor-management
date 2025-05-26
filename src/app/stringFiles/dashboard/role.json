@@ -15,7 +15,7 @@
     "create_name_field_error_message":"Please enter the role name",
     "mobile_access":"Mobile",
     "access_label":"Perform Access",
-    "save_button": "Create",
+    "create_button": "Create",
     "role_permission_Title": "Role & Permission",
     "search_here": "Search here",
     "report_btn": "Report",

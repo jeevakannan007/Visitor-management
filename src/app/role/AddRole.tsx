@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import CreateRoleForm from './CreateRoleForm';
 import styles from './scroll.module.css';
-
+import { features } from './CreateRoleForm';
  // adjust path based on your folder structure
 
 
@@ -16,17 +16,72 @@ interface RoleData {
   status?: String;
 }
 
+type Feature = {
+  id: string;
+  label: string;
+  description?: string;
+  featureIncludedplan?: boolean;
+  children?: {
+    id: string;
+    label: string;
+    description: string;
+    featureIncludedplan: boolean;
+  }[];
+};
+
+
+
 interface AddRoleProps {
   onSave: (role: RoleData) => void;
   onClose: () => void;
   roleToEdit?: RoleData | null;
   isClosing?: boolean;
+  expandedItems: Record<string, boolean>;
+  setExpandedItems: React.Dispatch<React.SetStateAction<Record<string, boolean>>>;
+  selectedRole?: any;
+  
 }
 
 
-const AddRole = ({ onSave,onClose,roleToEdit}: AddRoleProps) => {
+const AddRole = ({ onSave,onClose,roleToEdit,expandedItems,setExpandedItems,selectedRole}: AddRoleProps) => {
   const [isClickedOutOfModal, setIsClickedOutOfModal] = useState(false);
   const [isClosing, setIsClosing] = useState(false)
+  
+  const [showRolePropagateModel, setShowRolePropagateModel] = useState(false);
+const [selectedFeatures, setSelectedFeatures] = useState<Record<string, boolean>>({});
+const [isDisabled, setIsDisabled] = useState(false);
+const [prevSelectedFeatures, setPrevSelectedFeatures] = useState<Record<string, boolean>>({});
+  const [openFeatures, setOpenFeatures] = useState<string[]>([]);
+   const [isSubscription, setIsSubscription] = useState(true);
+
+const [showCreateRoleModal, setShowCreateRoleModal] = useState(false);
+const [initialSelectedFeatures, setInitialSelectedFeatures] = useState<Record<string, boolean>>({});
+
+const [initialIsDisabled, setInitialIsDisabled] = useState(false);
+useEffect(() => {
+  if (showRolePropagateModel) {
+    setInitialSelectedFeatures(selectedFeatures);
+    setInitialIsDisabled(isDisabled);
+  }
+}, [showRolePropagateModel]);
+
+const openPropagationModal = () => {
+  setShowCreateRoleModal(false); // 🔴 close CreateRole modal
+  setShowRolePropagateModel(true); // ✅ open Propagation modal
+};
+
+
+const handleCheckbox = (roleKey: string) => {
+  setSelectedFeatures(prev => ({
+    ...prev,
+    [roleKey]: !prev[roleKey],
+  }));
+};
+
+const handleSubmit = () => {
+  onClose()
+};
+
 
   const handleOutModal = (e: React.MouseEvent<HTMLDivElement, MouseEvent>) => {
     if (e.target === e.currentTarget) {
@@ -44,6 +99,128 @@ const AddRole = ({ onSave,onClose,roleToEdit}: AddRoleProps) => {
       setIsClosing(false);
     }, 300); 
   };
+   const toggleFeatureDropdown = (id: string) => {
+    setOpenFeatures((prev) =>
+      prev.includes(id) ? prev.filter((f) => f !== id) : [...prev, id]
+    );
+  };
+
+  const renderFeature = (feature: Feature) => {
+    const isOpen = openFeatures.includes(feature.id);
+
+    const allChildrenSelected =
+      feature.children?.length &&
+      feature.children.every((child) => selectedFeatures[child.id]);
+
+    const isParentSelected = allChildrenSelected;
+
+    const handleParentToggle = () => {
+      const newState = !selectedFeatures[feature.id];
+      const updated = { ...selectedFeatures, [feature.id]: newState };
+
+      if (feature.children) {
+        feature.children.forEach((child) => {
+          updated[child.id] = newState;
+        });
+      }
+
+      setSelectedFeatures(updated);
+    };
+
+    const handleChildToggle = (childId: string) => {
+      const newState = !selectedFeatures[childId];
+      setSelectedFeatures((prev) => ({
+        ...prev,
+        [childId]: newState,
+      }));
+    };
+    const areAllChildrenChecked = !isSubscription
+      ? feature.children?.every((child: any) => selectedFeatures[child.id]) ??
+        false
+      : feature.children
+          ?.filter((child: any) => child.featureIncludedplan === true)
+          .every((child: any) => selectedFeatures[child.id]) ?? false;
+
+    return (
+      <div key={feature.id}className={`border border-gray-200 rounded ${isDisabled ? "opacity-60" : ""}`}>
+        {/* Parent Feature */}
+        <div
+          className={`flex items-center justify-between px-3 py-2 ${
+            feature.children && feature.children.length > 0
+              ? "cursor-pointer"
+              : ""
+          }`}
+          onClick={() =>
+            feature.children && feature.children.length > 0
+              ? toggleFeatureDropdown(feature.id)
+              : null
+          }
+        >
+          <label
+            className="flex items-center gap-2"
+            onClick={(e) => e.stopPropagation()}
+          >
+          <input
+  type="checkbox"
+  checked={areAllChildrenChecked}
+  onChange={handleParentToggle}
+  disabled={isDisabled}
+  className="w-4 h-4 text-white bg-white checked:bg-blue-500 border border-gray-300 rounded appearance-none checked:appearance-auto cursor-pointer disabled:cursor-not-allowed"
+/>
+
+            <span className="text-sm text-[#373D42]">{feature.label}</span>
+          </label>
+
+          {/* Toggle arrow */}
+          {feature.children && feature.children.length > 0 && (
+            <img
+              src={isOpen ? "/dropUpArrowIcon.svg" : "/dropDownArrowIcon.svg"}
+              alt="Toggle"
+              className="w-4 h-4"
+            />
+          )}
+        </div>
+
+        {/* Child Features */}
+        {isOpen && feature.children && (
+          <div className="pl-6 pr-3 pb-2">
+            {feature.children.map((sub) => (
+              <label
+                key={sub.id}
+                className={`flex items-center justify-between gap-2 ${
+                  sub.featureIncludedplan ? "cursor-pointer" : " "
+                } border-b border-gray-100 border-opacity-9 py-1`}
+              >
+                <div className="flex items-center gap-2">
+                <input
+  type="checkbox"
+  checked={selectedFeatures[sub.id] || false}
+  disabled={isDisabled || !sub.featureIncludedplan}
+  onChange={(e) => {
+    e.stopPropagation();
+    handleChildToggle(sub.id);
+  }}
+  className="w-4 h-4 text-white bg-white checked:bg-blue-500 border border-gray-300 rounded appearance-none checked:appearance-auto cursor-pointer disabled:cursor-not-allowed"
+/>
+
+
+                  <span
+                    className={`text-sm  text-[#373D42] ${
+                      sub.featureIncludedplan ? "" : "opacity-60 "
+                    } `}
+                  >
+                    {sub.label}
+                  </span>
+                </div>
+
+                
+              </label>
+            ))}
+          </div>
+        )}
+      </div>
+    );
+  };
 
   
   
@@ -53,30 +230,100 @@ const AddRole = ({ onSave,onClose,roleToEdit}: AddRoleProps) => {
       className="fixed inset-0 bg-black/50 flex justify-center items-center z-20 sm:pl-[272px]"
       onClick={handleOutModal}
     >
-      <div
-       className={`
-  bg-white shadow-lg transition-all duration-300 transform overflow-y-auto
-  fixed top-0 right-0 h-full  
-  w-full max-w-[250px]     
-   ${isClosing ? styles.slidePanelExit : styles.slidePanelEnter}
-  ${isClickedOutOfModal ? "scale-105" : "scale-100"}
-  
-  sm:mx-0 sm:max-w-[480px]    
-  md:max-w-[550px]            
-  lg:max-w-[600px]            
-  xl:max-w-[700px]
+      {showRolePropagateModel ? (
+    // ✅ Only show this when Propagation Modal is open
+  <div
+  className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 px-4 sm:px-0"
+  onClick={handleOutModal}
+>
+  <div
+    onClick={(e) => e.stopPropagation()}
+    className={`relative bg-white p-4 sm:p-6 rounded-lg shadow-lg w-full max-w-md sm:max-w-lg transition-all duration-300 transform ${
+      isClickedOutOfModal ? "scale-105" : "scale-100"
+    }`}
+  >
+    {/* Header */}
+    <div className="flex flex-row sm:flex-row sm:items-center justify-between gap-2 mb-4">
+      <h2 className="text-base sm:text-xl font-semibold">
+        Following Permission Propogate
+      </h2>
 
-`}
-
+      <button
+        onClick={() => {
+          if (isDisabled) {
+            setSelectedFeatures(prevSelectedFeatures); // Restore
+          }
+          setIsDisabled(!isDisabled); // Toggle
+        }}
+        className="self-start sm:self-auto px-3 py-1 sm:px-4 sm:py-2 bg-gray-200 text-gray-600 text-xs sm:text-sm rounded-md border hover:bg-gray-300 transition-all"
+        aria-label="Toggle"
       >
-        <CreateRoleForm
-        onClose={handleCancel}
-          onSave={onSave}
-          initialData={roleToEdit || undefined}
-        />
-      </div>
+        {isDisabled ? "Enable" : "Disable"}
+      </button>
     </div>
-  );
-};
+
+    {/* Subheading */}
+    <p className="text-sm sm:text-base mb-4">Select permission</p>
+
+    {/* Feature List */}
+    <div className={`max-h-60 overflow-y-auto pr-2 ${styles["hide-scrollbar"]}`}>
+      <div className="space-y-2">{features.map(renderFeature)}</div>
+    </div>
+ 
+
+
+
+
+    <div className="flex justify-end mt-6 space-x-2">
+      <button
+        onClick={() => { setShowRolePropagateModel(false)
+          setSelectedFeatures(initialSelectedFeatures);
+    setIsDisabled(initialIsDisabled);
+    
+           
+          
+         }}
+        className="px-4 py-2 bg-gray-200 rounded-[8px] hover:bg-gray-300 text-sm sm:text-base"
+      >
+        Cancel
+      </button>
+      <button
+        onClick={handleSubmit}
+        className="px-4 py-2 bg-[#285D76] rounded-[8px]  text-white  hover:bg-white-300 text-sm sm:text-base"
+      >
+        Confirm
+      </button>
+    </div>
+  </div>
+</div>
+
+  ) : (
+    // ✅ Show CreateRoleForm only when Propagation Modal is NOT shown
+    <div
+      className={`
+        bg-white shadow-lg transition-all duration-300 transform overflow-y-auto
+        fixed top-0 right-0 h-full  
+        w-full max-w-[250px]     
+        ${isClosing ? styles.slidePanelExit : styles.slidePanelEnter}
+        ${isClickedOutOfModal ? "scale-105" : "scale-100"}
+        sm:mx-0 sm:max-w-[480px]    
+        md:max-w-[550px]            
+        lg:max-w-[600px]            
+        xl:max-w-[700px]
+      `}
+    >
+     <CreateRoleForm
+     roleToEdit={roleToEdit}
+  onClose={handleCancel}
+  onSave={onSave}
+  initialData={roleToEdit || undefined}
+  onOpenPropagationModal={openPropagationModal}
+  selectedFeatures={selectedFeatures}
+  setSelectedFeatures={setSelectedFeatures}
+/>
+
+    </div>
+  )}
+</div> )}
 
 export default AddRole;
