@@ -1,16 +1,17 @@
 /* Tooltip.module.css */
 .customScroll::-webkit-scrollbar {
-    width: 4px;
-  }
-  
-  .customScroll::-webkit-scrollbar-thumb {
-    background-color: #a0aec0;
-    border-radius: 8px;
-  }
-  
-  .customScroll::-webkit-scrollbar-track {
-    background-color: #edf2f7;
-  }
+  width: 4px;
+}
+
+.customScroll::-webkit-scrollbar-thumb {
+  background-color: #a0aec0;
+  border-radius: 8px;
+}
+
+.customScroll::-webkit-scrollbar-track {
+  background-color: #edf2f7;
+}
+
 /* Add these to your scroll.module.css */
 
 /* For side panel animation */
@@ -24,30 +25,40 @@
 
 @keyframes slidePanelEnterAnimation {
   from {
-    transform: translateX(100%); /* Starts from right */
+    transform: translateX(100%);
+    /* Starts from right */
     opacity: 0;
   }
+
   to {
-    transform: translateX(0); /* Ends at normal position */
+    transform: translateX(0);
+    /* Ends at normal position */
     opacity: 1;
   }
 }
 
 @keyframes slidePanelExitAnimation {
   from {
-    transform: translateX(0); /* Starts from normal position */
+    transform: translateX(0);
+    /* Starts from normal position */
     opacity: 1;
   }
+
   to {
-    transform: translateX(100%); /* Exits to right */
+    transform: translateX(100%);
+    /* Exits to right */
     opacity: 0;
   }
 }
+
 .hide-scrollbar {
-  scrollbar-width: none; /* Firefox */
-  -ms-overflow-style: none;  /* IE 10+ */
+  scrollbar-width: none;
+  /* Firefox */
+  -ms-overflow-style: none;
+  /* IE 10+ */
 }
 
 .hide-scrollbar::-webkit-scrollbar {
-  display: none; /* Chrome, Safari, Opera */
+  display: none;
+  /* Chrome, Safari, Opera */
 }

@@ -7,7 +7,7 @@ import { Select } from "react-day-picker";
 interface RoleData {
   id?: number;
   name: string;
-
+  parentRole?:string;
   description: string;
   features: Record<string, boolean>;
   noOfUsers?: number;
@@ -18,8 +18,8 @@ interface CreateRoleFormProps {
   onSave: (roleData: RoleData) => void;
   onClose: () => void;
   initialData?: RoleData;
-   roleToEdit?: RoleData | null; 
-  onOpenPropagationModal: () => void;
+  roleToEdit?: RoleData | null;
+  onOpenPropagationModal: (roleData: RoleData) => void;
   selectedFeatures: Record<string, boolean>;
   setSelectedFeatures: React.Dispatch<
     React.SetStateAction<Record<string, boolean>>
@@ -49,10 +49,6 @@ function getAllChildrenIds(feature: Feature): string[] {
   }
   return ids;
 }
-
-
-
-
 
 export const features: Feature[] = [
   {
@@ -247,7 +243,7 @@ const CreateRoleForm: React.FC<CreateRoleFormProps> = ({
   onOpenPropagationModal,
   onSave,
   onClose,
-   roleToEdit,
+  roleToEdit,
   initialData,
   selectedFeatures,
   setSelectedFeatures,
@@ -274,28 +270,33 @@ const CreateRoleForm: React.FC<CreateRoleFormProps> = ({
   const [showRolePropagateModel, setShowRolePropagateModel] = useState(false);
 
   const [selectedRole, setSelectedRole] = useState("");
+    const [selectedParentRole, setSelectedParentRole] = useState("");
+
 
   const handleSelect = (role: string) => {
+    console.log("333333", role);
+    
     setSelectedRole(role);
+    setSelectedParentRole(role);
     setIsRoleOpen(false);
   };
   useEffect(() => {
-  if (roleToEdit) {
-    setName(roleToEdit.name);
-    setDescription(roleToEdit.description);
-    setSelectedFeatures(roleToEdit.features);
-    // Set any other fields accordingly
-  } else {
-    setName('');
-    setDescription('');
-    setSelectedFeatures({});
-  }
-}, [roleToEdit]);
+    console.log("role",roleToEdit);
+    console.log("role 1",initialData);
+    if (roleToEdit) {
+      setName(roleToEdit.name);
+      setDescription(roleToEdit.description);
+      setSelectedFeatures(roleToEdit.features);
+      setSelectedRole(roleToEdit.parentRole || "");
+      // Set any other fields accordingly
+    } else {
+      setName("");
+      setDescription("");
+      setSelectedFeatures({});
+    }
+  }, [roleToEdit, initialData]);
 
-
-  useEffect(() => {
-    console.log(selectedFeatures);
-  }, [selectedFeatures]);
+ 
   // Toggle the checkbox state for a role
   const handlecheckbox = (role: keyof typeof selectedRoles) => {
     setSelectedRoles((prev) => ({
@@ -326,28 +327,29 @@ const CreateRoleForm: React.FC<CreateRoleFormProps> = ({
       toast.error(newErrors.name, { id: "error1" });
       isValid = false;
     }
+    const roleData: RoleData = {
+      ...(initialData?.id !== undefined ? { id: initialData.id } : {}),
+      name,
+      description,
+      features: selectedFeatures,
+      parentRole: selectedParentRole,
+      ...(initialData?.noOfUsers !== undefined
+        ? { noOfUsers: initialData.noOfUsers }
+        : {}),
+      ...(initialData?.status !== undefined
+        ? { status: initialData.status }
+        : {}),
+    };
 
     if (isValid) {
-      if (isRoleHerirachyisrequired) {
-       
-
+      if (isRoleHerirachyisrequired && selectedRole) {
         setShowRolePropagateModel(true);
-        onOpenPropagationModal();
+        onOpenPropagationModal(roleData);
         return;
       }
 
-      const roleData: RoleData = {
-        ...(initialData?.id !== undefined ? { id: initialData.id } : {}),
-        name,
-        description,
-        features: selectedFeatures,
-        ...(initialData?.noOfUsers !== undefined
-          ? { noOfUsers: initialData.noOfUsers }
-          : {}),
-        ...(initialData?.status !== undefined
-          ? { status: initialData.status }
-          : {}),
-      };
+      console.log("role3", roleData);
+      
 
       onSave(roleData);
     }
@@ -450,12 +452,16 @@ const CreateRoleForm: React.FC<CreateRoleFormProps> = ({
             {feature.children.map((sub) => (
               <label
                 key={sub.id}
-                title={sub.featureIncludedplan ? "this feature is included your  subscribed plan " : "this feature is not included in your subscribed plan"}
+                title={
+                  sub.featureIncludedplan
+                    ? "this feature is included your  subscribed plan "
+                    : "this feature is not included in your subscribed plan"
+                }
                 className={`flex items-center justify-between gap-2 ${
                   sub.featureIncludedplan ? "cursor-pointer" : " "
                 } border-b border-gray-100 border-opacity-9 py-1`}
               >
-                <div  className="flex items-center gap-2">
+                <div className="flex items-center gap-2">
                   <input
                     type="checkbox"
                     checked={
@@ -470,17 +476,15 @@ const CreateRoleForm: React.FC<CreateRoleFormProps> = ({
                     className="w-4 h-4 text-white  bg-white checked:bg-blue-500 border border-gray-300 rounded appearance-none checked:appearance-auto cursor-pointer disabled:cursor-not-allowed"
                   />
                   <span
-                 
                     className={`text-sm  text-[#373D42] ${
                       sub.featureIncludedplan ? "" : "opacity-60 "
                     }  `}
                   >
                     {sub.label}
                   </span>
-                 
                 </div>
 
-                <div  className="ml-auto">
+                <div className="ml-auto">
                   {sub.featureIncludedplan ? (
                     <svg
                       className="w-6 h-6"
@@ -553,7 +557,6 @@ const CreateRoleForm: React.FC<CreateRoleFormProps> = ({
       {/* Form */}
       <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
-          {/* Name */}
           <div className="sm:col-span-2">
             <label className="block mb-1">
               {strings.name_label}
@@ -570,7 +573,6 @@ const CreateRoleForm: React.FC<CreateRoleFormProps> = ({
             />
           </div>
 
-          {/* Description */}
           <div className="sm:col-span-2">
             <label className="block mb-1">{strings.description_label}</label>
             <textarea
@@ -627,7 +629,6 @@ const CreateRoleForm: React.FC<CreateRoleFormProps> = ({
             </div>
           )}
 
-          {/* Features */}
           <div className="sm:col-span-2">
             <label className="block mb-1">
               {strings.assign_features_label}

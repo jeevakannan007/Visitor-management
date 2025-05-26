@@ -6,7 +6,7 @@ import Pagination from "../visitor/components/Visitor-Components/VisitorPaginati
 import { hasPermission } from "@/src/app/RBAC-utilities/permission";
 import AddRole from "./AddRole";
 import ContentLoader from "react-content-loader";
-import RoleTableSkeletonLoader from "./RoleTableSkeletonLoader";
+import RoleTableSkeletonLoader from "../../Loader/RoleTableSkeletonLoader";
 import TableHeader from "./RoleHeader";
 import styles from "./scroll.module.css";
 import HeaderComponent from "../HeaderComponent";
@@ -336,7 +336,7 @@ const Role = ({ onToggleMenu }: RoleProps) => {
 
   const handleSaveRole = (role: RoleData) => {
     console.log(role);
-    
+
     setIsRoleLoading(true);
 
     if (roleToEdit && roleToEdit.id !== undefined) {
@@ -552,14 +552,11 @@ const Role = ({ onToggleMenu }: RoleProps) => {
                   setShowAddRole(false);
                   setRoleToEdit(null);
                 }}
-                
                 roleToEdit={roleToEdit}
                 isClosing={isAddRoleClosing}
                 expandedItems={expandedItems} // ✅ PASS
                 setExpandedItems={setExpandedItems}
                 selectedRole={selectedRole}
-                
-                
               />
             )}
           </div>
@@ -615,22 +612,24 @@ const Role = ({ onToggleMenu }: RoleProps) => {
                       <div className="text-lg sm:text-xl font-Inter text-[#212529] break-words w-full">
                         {selectedRole.name}
                       </div>
-                      <div className="flex items-center justify-between gap-x-[30px] flex-nowrap w-full cursor-pointer"  onClick={() => {
-    if (!selectedRole || !selectedRole.id) return; // prevent toggling if no user/role
+                      <div
+                        className="flex items-center justify-between gap-x-[30px] flex-nowrap w-full cursor-pointer"
+                        onClick={() => {
+                          if (!selectedRole || !selectedRole.id) return; // prevent toggling if no user/role
 
-    setExpandedItems((prev) => ({
-      ...prev,
-      [String(selectedRole.id)]: !prev[String(selectedRole.id)],
-    }));
-  }}>
+                          setExpandedItems((prev) => ({
+                            ...prev,
+                            [String(selectedRole.id)]:
+                              !prev[String(selectedRole.id)],
+                          }));
+                        }}
+                      >
                         {/* Left side: Label and count */}
                         <div className="flex items-center gap-x-[40px] min-w-0">
                           <label className="text-[#7A8C96] text-sm sm:text-base whitespace-nowrap">
                             {strings.no_Of_user}
                           </label>
-                          <div>
-                            
-                          </div>
+                          <div></div>
                           <label className="text-m sm:text-base text-[#3E454C]    break-words">
                             {selectedRole.noOfUsers}
                           </label>
@@ -874,7 +873,6 @@ const Role = ({ onToggleMenu }: RoleProps) => {
                 <img src="/DeleteIcon.svg" alt="" />
               </div>
 
-
               <p className="text-gray-600 px-6 p-2 text-nowrap mt-4 mb-6">
                 Are you sure you want to delete this role?
               </p>
@@ -898,34 +896,31 @@ const Role = ({ onToggleMenu }: RoleProps) => {
                     }
                   }}
                 >
-                  
-                   {isDeleteBtnLoading ? (
-                                                    <svg
-                                                      className="animate-spin h-6 w-6 text-white"
-                                                      xmlns="http://www.w3.org/2000/svg"
-                                                      fill="none"
-                                                      viewBox="0 0 24 24"
-                                                    >
-                                                      <circle
-                                                        className="opacity-25"
-                                                        cx="12"
-                                                        cy="12"
-                                                        r="10"
-                                                        stroke="currentColor"
-                                                        strokeWidth="4"
-                                                      ></circle>
-                                                      <path
-                                                        className="opacity-75"
-                                                        fill="currentColor"
-                                                        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
-                                                      ></path>
-                                                    </svg>
-                                                  ) : (
-                                                    strings.delete_ico
-                                                  )}
-                                               
+                  {isDeleteBtnLoading ? (
+                    <svg
+                      className="animate-spin h-6 w-6 text-white"
+                      xmlns="http://www.w3.org/2000/svg"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                    >
+                      <circle
+                        className="opacity-25"
+                        cx="12"
+                        cy="12"
+                        r="10"
+                        stroke="currentColor"
+                        strokeWidth="4"
+                      ></circle>
+                      <path
+                        className="opacity-75"
+                        fill="currentColor"
+                        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
+                      ></path>
+                    </svg>
+                  ) : (
+                    strings.delete_ico
+                  )}
                 </button>
-                
               </div>
             </div>
           </div>
@@ -937,7 +932,7 @@ const Role = ({ onToggleMenu }: RoleProps) => {
             <TableHeader
               headers={[
                 { label: "Role Name", width: "204px", hasDropdownIcon: true },
-               
+
                 { label: "No of Users", width: "204px", hasDropdownIcon: true },
                 { label: "Description", width: "204px" },
                 { label: "", width: "10px" },
@@ -1039,7 +1034,6 @@ const Role = ({ onToggleMenu }: RoleProps) => {
                                   "hidden"
                                 }`}
                                 onClick={(e) => {
-                                  
                                   setMenuVisible(null);
                                   handleEditFromMenu(role);
                                 }}
@@ -1053,8 +1047,7 @@ const Role = ({ onToggleMenu }: RoleProps) => {
                                 }`}
                                 onClick={(e) => {
                                   if (role.id !== undefined)
-                                   
-                                  setMenuVisible(null);
+                                    setMenuVisible(null);
                                   setDeleteRoleId(role.id!);
                                   setShowDeleteModal(true);
                                 }}
