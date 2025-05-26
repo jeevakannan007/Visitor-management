@@ -69,6 +69,7 @@ const Role = ({ onToggleMenu }: RoleProps) => {
   const [isroleherrarchy, setIsRoleHierarchy] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const [isDeleteBtnLoading, setIsDeleteBtnLoading] = useState<boolean>(false);
 
   const buttonRefs = useRef<{ [key: string]: HTMLTableCellElement | null }>({});
   const [position, setPosition] = useState({ top: 0, left: 0 });
@@ -334,6 +335,8 @@ const Role = ({ onToggleMenu }: RoleProps) => {
   };
 
   const handleSaveRole = (role: RoleData) => {
+    console.log(role);
+    
     setIsRoleLoading(true);
 
     if (roleToEdit && roleToEdit.id !== undefined) {
@@ -506,7 +509,7 @@ const Role = ({ onToggleMenu }: RoleProps) => {
                 setActiveDropdownId(null);
               }}
             >
-              <div className="font-medium ml-3 mr-2">
+              <div className="font-medium ml-4 mr-2">
                 {strings.role_btn}
 
                 <span className="sm:inline hidden">
@@ -602,22 +605,32 @@ const Role = ({ onToggleMenu }: RoleProps) => {
                 {/* Header */}
 
                 {/* Role Name */}
-                <div className="text-lg sm:text-xl font-Inter text-[#212529] break-words w-full">
+                {/* <div className="text-lg sm:text-xl font-Inter text-[#212529] break-words w-full">
                   {selectedRole.name}
-                </div>
+                </div> */}
 
-                <div className="flex flex-col gap-4">
+                <div className="flex flex-col mt-16 gap-4">
                   {selectedRole && selectedRole.id !== undefined && (
                     <>
                       <div className="text-lg sm:text-xl font-Inter text-[#212529] break-words w-full">
                         {selectedRole.name}
                       </div>
-                      <div className="flex items-center justify-between gap-x-[30px] flex-nowrap w-full">
+                      <div className="flex items-center justify-between gap-x-[30px] flex-nowrap w-full cursor-pointer"  onClick={() => {
+    if (!selectedRole || !selectedRole.id) return; // prevent toggling if no user/role
+
+    setExpandedItems((prev) => ({
+      ...prev,
+      [String(selectedRole.id)]: !prev[String(selectedRole.id)],
+    }));
+  }}>
                         {/* Left side: Label and count */}
                         <div className="flex items-center gap-x-[40px] min-w-0">
                           <label className="text-[#7A8C96] text-sm sm:text-base whitespace-nowrap">
                             {strings.no_Of_user}
                           </label>
+                          <div>
+                            
+                          </div>
                           <label className="text-m sm:text-base text-[#3E454C]    break-words">
                             {selectedRole.noOfUsers}
                           </label>
@@ -858,15 +871,16 @@ const Role = ({ onToggleMenu }: RoleProps) => {
           <div className="fixed inset-0 bg-black/50 bg-opacity-30 flex items-center justify-center z-50">
             <div className="bg-white rounded-lg shadow-md p-6 w-96 ">
               <div className="relative a flex items-center justify-center">
-                <img src="/Delete Icon.svg" alt="" />
+                <img src="/DeleteIcon.svg" alt="" />
               </div>
 
-              <p className="text-gray-600 px-2 mt-2 mb-6">
+
+              <p className="text-gray-600 px-6 p-2 text-nowrap mt-4 mb-6">
                 Are you sure you want to delete this role?
               </p>
-              <div className="flex justify-end space-x-4">
+              <div className="flex justify-end  space-x-4">
                 <button
-                  className="w-full px-4 py-2 bg-white border rounded hover:bg-gray-100 transition-colors"
+                  className="w-full px-4 py-2 bg-white border rounded-[12px] hover:bg-gray-100 transition-colors"
                   onClick={() => {
                     setShowDeleteModal(false);
                     setDeleteRoleId(null);
@@ -875,7 +889,7 @@ const Role = ({ onToggleMenu }: RoleProps) => {
                   Cancel
                 </button>
                 <button
-                  className="w-full px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700"
+                  className="w-full px-6 py-2 bg-red-600 text-white rounded-[12px] hover:bg-red-700"
                   onClick={() => {
                     if (deleteRoleId !== null) {
                       handleDeleteRole(deleteRoleId);
@@ -884,8 +898,34 @@ const Role = ({ onToggleMenu }: RoleProps) => {
                     }
                   }}
                 >
-                  Delete
+                  
+                   {isDeleteBtnLoading ? (
+                                                    <svg
+                                                      className="animate-spin h-6 w-6 text-white"
+                                                      xmlns="http://www.w3.org/2000/svg"
+                                                      fill="none"
+                                                      viewBox="0 0 24 24"
+                                                    >
+                                                      <circle
+                                                        className="opacity-25"
+                                                        cx="12"
+                                                        cy="12"
+                                                        r="10"
+                                                        stroke="currentColor"
+                                                        strokeWidth="4"
+                                                      ></circle>
+                                                      <path
+                                                        className="opacity-75"
+                                                        fill="currentColor"
+                                                        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
+                                                      ></path>
+                                                    </svg>
+                                                  ) : (
+                                                    strings.delete_ico
+                                                  )}
+                                               
                 </button>
+                
               </div>
             </div>
           </div>
@@ -897,10 +937,10 @@ const Role = ({ onToggleMenu }: RoleProps) => {
             <TableHeader
               headers={[
                 { label: "Role Name", width: "204px", hasDropdownIcon: true },
-                { label: "", width: "204px" },
+               
                 { label: "No of Users", width: "204px", hasDropdownIcon: true },
                 { label: "Description", width: "204px" },
-                { label: "", width: "52px" },
+                { label: "", width: "10px" },
               ]}
             />
             {isRoleLoading ? (
@@ -917,7 +957,7 @@ const Role = ({ onToggleMenu }: RoleProps) => {
                         setMenuVisible(null);
                       }}
                     >
-                      <td className="px-3 py-[0.73] w-[24px] h-[24px]  min-w-[100px] max-w-[180px]">
+                      <td className="px-3 py-[0.73] h-[24px]  min-w-[120px] max-w-[190px]">
                         {/* Set max width */}
                         <span
                           className="font-semibold text-[#373D42] px-3 py-[1%] truncate whitespace-nowrap overflow-hidden block"
@@ -926,7 +966,6 @@ const Role = ({ onToggleMenu }: RoleProps) => {
                           {role.name}
                         </span>
                       </td>
-                      <td></td>
 
                       <td className="px-3 py-[0.73%]">
                         <button
@@ -957,7 +996,7 @@ const Role = ({ onToggleMenu }: RoleProps) => {
                       {/************************************************** */}
 
                       <td
-                        className={`pl-2 pr-3  py-[0.73%] min-w-[52px] text-blue-500  relative cursor-pointer`}
+                        className={`pl-2  pr-3  py-[0.73%] min-w-[52px] text-blue-500  relative cursor-pointer`}
                         ref={(el) => {
                           if (role.id !== undefined) {
                             buttonRefs.current[role.id] = el;
@@ -1000,7 +1039,7 @@ const Role = ({ onToggleMenu }: RoleProps) => {
                                   "hidden"
                                 }`}
                                 onClick={(e) => {
-                                  e.stopPropagation();
+                                  
                                   setMenuVisible(null);
                                   handleEditFromMenu(role);
                                 }}
@@ -1014,7 +1053,7 @@ const Role = ({ onToggleMenu }: RoleProps) => {
                                 }`}
                                 onClick={(e) => {
                                   if (role.id !== undefined)
-                                    e.stopPropagation();
+                                   
                                   setMenuVisible(null);
                                   setDeleteRoleId(role.id!);
                                   setShowDeleteModal(true);

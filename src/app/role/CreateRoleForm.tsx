@@ -329,12 +329,7 @@ const CreateRoleForm: React.FC<CreateRoleFormProps> = ({
 
     if (isValid) {
       if (isRoleHerirachyisrequired) {
-        if (!selectedRole) {
-          toast.error("Please select a parent role before continuing.", {
-            id: "error2",
-          });
-          return;
-        }
+       
 
         setShowRolePropagateModel(true);
         onOpenPropagationModal();
@@ -455,11 +450,12 @@ const CreateRoleForm: React.FC<CreateRoleFormProps> = ({
             {feature.children.map((sub) => (
               <label
                 key={sub.id}
+                title={sub.featureIncludedplan ? "this feature is included your  subscribed plan " : "this feature is not included in your subscribed plan"}
                 className={`flex items-center justify-between gap-2 ${
                   sub.featureIncludedplan ? "cursor-pointer" : " "
                 } border-b border-gray-100 border-opacity-9 py-1`}
               >
-                <div title={sub.featureIncludedplan ? "this Feature is subscribed plan " : "this feature is not subscribed plan"} className="flex items-center gap-2">
+                <div  className="flex items-center gap-2">
                   <input
                     type="checkbox"
                     checked={
@@ -474,7 +470,7 @@ const CreateRoleForm: React.FC<CreateRoleFormProps> = ({
                     className="w-4 h-4 text-white  bg-white checked:bg-blue-500 border border-gray-300 rounded appearance-none checked:appearance-auto cursor-pointer disabled:cursor-not-allowed"
                   />
                   <span
-                   title={sub.featureIncludedplan ? "this Feature is subscribed plan " : "this feature is not subscribed plan"}
+                 
                     className={`text-sm  text-[#373D42] ${
                       sub.featureIncludedplan ? "" : "opacity-60 "
                     }  `}
@@ -484,7 +480,7 @@ const CreateRoleForm: React.FC<CreateRoleFormProps> = ({
                  
                 </div>
 
-                <div className="ml-auto">
+                <div  className="ml-auto">
                   {sub.featureIncludedplan ? (
                     <svg
                       className="w-6 h-6"

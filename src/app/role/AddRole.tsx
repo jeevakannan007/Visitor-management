@@ -114,18 +114,29 @@ const handleSubmit = () => {
 
     const isParentSelected = allChildrenSelected;
 
-    const handleParentToggle = () => {
-      const newState = !selectedFeatures[feature.id];
-      const updated = { ...selectedFeatures, [feature.id]: newState };
+const handleParentToggle = () => {
+  const isCurrentlyChecked = areAllChildrenChecked;
+  const updated = { ...selectedFeatures };
 
-      if (feature.children) {
-        feature.children.forEach((child) => {
-          updated[child.id] = newState;
-        });
+  updated[feature.id] = !isCurrentlyChecked;
+
+  if (feature.children) {
+    feature.children.forEach((child) => {
+      if (!isSubscription || child.featureIncludedplan) {
+        updated[child.id] = !isCurrentlyChecked;
       }
+    });
+  }
 
-      setSelectedFeatures(updated);
-    };
+  setSelectedFeatures(updated);
+
+  // Add feature to openFeatures if not already open, so it stays visible
+  if (!openFeatures.includes(feature.id)) {
+    setOpenFeatures([...openFeatures, feature.id]);
+  }
+};
+
+
 
     const handleChildToggle = (childId: string) => {
       const newState = !selectedFeatures[childId];
@@ -150,11 +161,12 @@ const handleSubmit = () => {
               ? "cursor-pointer"
               : ""
           }`}
-          onClick={() =>
-            feature.children && feature.children.length > 0
-              ? toggleFeatureDropdown(feature.id)
-              : null
-          }
+         onClick={() => {
+  if (feature.children && feature.children.length > 0) {
+    toggleFeatureDropdown(feature.id);
+  }
+}}
+
         >
           <label
             className="flex items-center gap-2"
@@ -183,41 +195,34 @@ const handleSubmit = () => {
 
         {/* Child Features */}
         {isOpen && feature.children && (
-          <div className="pl-6 pr-3 pb-2">
-            {feature.children.map((sub) => (
-              <label
-                key={sub.id}
-                className={`flex items-center justify-between gap-2 ${
-                  sub.featureIncludedplan ? "cursor-pointer" : " "
-                } border-b border-gray-100 border-opacity-9 py-1`}
-              >
-                <div className="flex items-center gap-2">
-                <input
-  type="checkbox"
-  checked={selectedFeatures[sub.id] || false}
-  disabled={isDisabled || !sub.featureIncludedplan}
-  onChange={(e) => {
-    e.stopPropagation();
-    handleChildToggle(sub.id);
-  }}
-  className="w-4 h-4 text-white bg-white checked:bg-blue-500 border border-gray-300 rounded appearance-none checked:appearance-auto cursor-pointer disabled:cursor-not-allowed"
-/>
-
-
-                  <span
-                    className={`text-sm  text-[#373D42] ${
-                      sub.featureIncludedplan ? "" : "opacity-60 "
-                    } `}
-                  >
-                    {sub.label}
-                  </span>
-                </div>
-
-                
-              </label>
-            ))}
+  <div className="pl-6 pr-3 pb-2">
+    {feature.children
+      .filter((sub) => sub.featureIncludedplan) // show all children included in plan if open
+      .map((sub) => (
+        <label
+          key={sub.id}
+          className={`flex items-center justify-between gap-2 border-b border-gray-100 border-opacity-9 py-1 cursor-pointer`}
+        >
+          <div className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              checked={selectedFeatures[sub.id] || false}
+              disabled={isDisabled || !sub.featureIncludedplan}
+              onChange={(e) => {
+                e.stopPropagation();
+                handleChildToggle(sub.id);
+              }}
+              className="w-4 h-4 text-white bg-white checked:bg-blue-500 border border-gray-300 rounded appearance-none checked:appearance-auto cursor-pointer disabled:cursor-not-allowed"
+            />
+            <span className={`text-sm text-[#373D42] ${selectedFeatures[sub.id] ? "" : "opacity-60"}`}>
+              {sub.label}
+            </span>
           </div>
-        )}
+        </label>
+    ))}
+  </div>
+)}
+
       </div>
     );
   };
@@ -247,28 +252,59 @@ const handleSubmit = () => {
       <h2 className="text-base sm:text-xl font-semibold">
         Following Permission Propogate
       </h2>
+<button
+  onClick={() => {
+    if (!isDisabled) {
+      // Disabling — save current selected features and clear selection
+      setPrevSelectedFeatures(selectedFeatures); // save
+      setSelectedFeatures({}); // clear
+    } else {
+      // Enabling — restore previous selection
+      setSelectedFeatures(prevSelectedFeatures);
+    }
 
-      <button
-        onClick={() => {
-          if (isDisabled) {
-            setSelectedFeatures(prevSelectedFeatures); // Restore
-          }
-          setIsDisabled(!isDisabled); // Toggle
-        }}
-        className="self-start sm:self-auto px-3 py-1 sm:px-4 sm:py-2 bg-gray-200 text-gray-600 text-xs sm:text-sm rounded-md border hover:bg-gray-300 transition-all"
-        aria-label="Toggle"
-      >
-        {isDisabled ? "Enable" : "Disable"}
-      </button>
+    setIsDisabled((prev) => !prev); // Toggle
+  }}
+  className="self-start sm:self-auto px-3 py-1 sm:px-4 sm:py-2 bg-gray-200 text-gray-600 text-xs sm:text-sm rounded-md border hover:bg-gray-300 transition-all"
+  aria-label="Toggle"
+>
+  {isDisabled ? "Enable" : "Disable"}
+</button>
+
     </div>
 
     {/* Subheading */}
     <p className="text-sm sm:text-base mb-4">Select permission</p>
 
     {/* Feature List */}
-    <div className={`max-h-60 overflow-y-auto pr-2 ${styles["hide-scrollbar"]}`}>
-      <div className="space-y-2">{features.map(renderFeature)}</div>
-    </div>
+   {/* Feature List (scrollable) */}
+{!isDisabled && (
+  <div className={`space-y-2 overflow-y-auto max-h-[60vh] pr-2 ${styles["hide-scrollbar"]}`}>
+    {features.some((feature) =>
+      (selectedFeatures[feature.id] && feature.featureIncludedplan) ||
+      feature.children?.some((child) => selectedFeatures[child.id] && child.featureIncludedplan) ||
+      openFeatures.includes(feature.id)  // keep visible if parent is open
+    ) ? (
+      features
+        .filter((feature) => {
+          const parentSelected = selectedFeatures[feature.id] && feature.featureIncludedplan;
+          const childSelected = feature.children?.some(
+            (child) => selectedFeatures[child.id] && child.featureIncludedplan
+          );
+          const isOpen = openFeatures.includes(feature.id);
+
+          // Show if selected or open (ignore plan when open)
+          return parentSelected || childSelected || isOpen;
+        })
+        .map(renderFeature)
+    ) : (
+      <p className="text-sm text-gray-400">No features selected.</p>
+    )}
+  </div>
+)}
+
+
+
  
 
 
