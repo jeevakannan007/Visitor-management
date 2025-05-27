@@ -59,7 +59,11 @@ interface VisitorForm {
   visitor_phone_number: string;
 }
 
-function Visitor() {
+type VisitorProps = {
+  onToggleMenu?: () => void;
+};
+
+function Visitor({ onToggleMenu }: VisitorProps) {
   const searchInputRef = useRef<HTMLInputElement>(null);
 
   const [showCalendar, setShowCalendar] = useState(false);
@@ -226,6 +230,11 @@ function Visitor() {
     <div className="w-full bg-gray-100 h-full text-[#373D42] overflow-auto">
       <div className="w-full h-[72px] flex flex-row justify-between items-center">
         <div className="py-5 flex flex-row items-center">
+           <img
+            src="sideMenu.svg"
+            className="w-6 h-6 md:hidden block mr-3"
+            onClick={onToggleMenu}
+          />
           <div className="text-[18px] font-bold">
             {strings.visitorManagementTitle}
           </div>

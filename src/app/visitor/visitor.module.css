@@ -30,7 +30,7 @@
     display: inline;
   }
 
-  @media (max-width: 448px) {
+  @media (max-width: 535px) {
     .responsive-calendar-btn {
         display: none;
     }
