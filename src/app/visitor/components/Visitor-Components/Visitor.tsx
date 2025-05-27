@@ -354,12 +354,12 @@ function Visitor() {
                 <table className="min-w-full bg-white border rounded-lg">
                   <TableHeader
                     headers={[
-                      { label: "Entry ID", width: "144px" },
-                      { label: "Visitor Name", responsive: true },
-                      { label: "Host", responsive: true },
-                      { label: "Check-In Time", width: "204px" },
-                      { label: "Check-Out Time", width: "204px" },
-                      { label: "Status", width: "160px" },
+                      { label: strings.th_entry_id, width: "144px" },
+                      { label: strings.th_visitor_name, responsive: true },
+                      { label: strings.th_host_name, responsive: true },
+                      { label: strings.th_check_in_time, width: "204px" },
+                      { label: strings.th_check_out_time, width: "204px" },
+                      { label: strings.th_status, width: "160px" },
                       { label: "", width: "52px" },
                     ]}
                     sortKey={sortKey}
