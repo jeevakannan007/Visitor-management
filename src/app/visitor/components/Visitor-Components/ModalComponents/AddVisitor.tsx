@@ -4,6 +4,7 @@ import toast from 'react-hot-toast';
 import strings from '../../../../stringFiles/dashboard/visitor.json'
 import validateForm from '@/src/app/utils/validations/visitor-details-validation';
 import {  addVisitor } from '@/src/app/utils/apiServices';
+import CommonModalComponent from '@/src/app/CommonModalComponent';
 
 type Host = {
     employee_id: number;
@@ -209,9 +210,9 @@ const AddVisitorModal: React.FC<AddVisitorModalProps> = ({ onClose, onSave, set_
     };
 
     return (
-        <div className={`fixed inset-0 bg-black/50 flex justify-center items-center z-20 pl-[272px]`}
-            onClick={handleOutModal}>
-            <div className={`bg-white rounded-lg shadow-lg w-[648px] h-[536px] transition-all duration-300
+        <CommonModalComponent>
+          {(isClickedOutOfModal) => (
+            <div className={`bg-white rounded-lg shadow-lg w-[95%] md:w-[648px] h-[536px] transition-all duration-300
                         ${isClickedOutOfModal ? `scale-105` : `scale-100`}`}>
                 <VisitorForm
                     visitorFormData={visitorFormData}
@@ -221,7 +222,8 @@ const AddVisitorModal: React.FC<AddVisitorModalProps> = ({ onClose, onSave, set_
                     onCustomPurposeSaved={handleCustomPurposeSaved}
                 />
             </div>
-        </div>
+          )}
+      </CommonModalComponent>
     );
 };
 

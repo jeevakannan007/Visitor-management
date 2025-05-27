@@ -2,7 +2,7 @@ import React from 'react';
 import ContentLoader from 'react-content-loader';
 function NavigationSkeletonLoader() {
     return (
-        <div className='flex  my-3 h-[97%] w-full flex flex-col '>
+        <div className='flex  my-3 h-[97%] w-full flex-col '>
             <div className='flex my-2 mb-6 flex-row justify-between h-[35px]'>
                 <ContentLoader
                     height="100%"

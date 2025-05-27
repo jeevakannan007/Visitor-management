@@ -37,14 +37,14 @@ const ConfirmSignOut: React.FC<Props> = ({ onConfirmed, onClose }) => {
                             e.stopPropagation();
                             onClose();
                         }}
-                            className="p-auto border border-[#A6B4BA] md:w-[208px] w-[120px] h-[40px] rounded-[8px] cursor-pointer">
+                            className="p-auto border border-[#A6B4BA] md:w-[208px] w-[145px] h-[40px] rounded-[8px] cursor-pointer">
                             {strings.cancel_button}
                         </button>
                         <button onClick={(e) => {
                             e.stopPropagation();
                             onConfirmed();
                         }}
-                            className="p-auto  bg-blue-500 rounded-[8px] primary-btn md:w-[208px] w-[120px] h-[40px] cursor-pointer">
+                            className="p-auto  bg-blue-500 rounded-[8px] primary-btn md:w-[208px] w-[145px] h-[40px] cursor-pointer">
                             {strings.yes_btn}
                         </button>
                     </div>

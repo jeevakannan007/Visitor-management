@@ -5,6 +5,7 @@ import stringsError from "../../../stringFiles/string-utils/validation.json";
 import { addPurposes, fetchHosts, fetchPurposes, fetchVisitorDetails } from '@/src/app/utils/apiServices';
 import debounce from 'lodash.debounce';
 import { useCallback } from 'react';
+import styles from "../../visitor.module.css";
 
 type Host = {
     employee_id: number;
@@ -201,7 +202,7 @@ const VisitorForm: React.FC<VisitorFormProps> = ({
 
     const debouncedFetch = useCallback(
         debounce(async (mobileNumber: string) => {
-
+            setIsDataLoading(true);
             toast.dismiss();
             toast.loading(strings.phone_num_api_loading_toast_message, {
                 duration: 2000,
@@ -213,7 +214,6 @@ const VisitorForm: React.FC<VisitorFormProps> = ({
                 },
             });
 
-            setIsDataLoading(true);
             const response = await fetchVisitorDetails(mobileNumber);
 
             if (response.status_code === 200) {
@@ -228,11 +228,15 @@ const VisitorForm: React.FC<VisitorFormProps> = ({
                 setLastFetchedNumber(mobileNumber);
             }
             setIsDataLoading(false);
-            setTimeout(() => {
-                const input = phoneNumberRef.current;
-                input?.focus();
-                input?.setSelectionRange?.(input.value.length, input.value.length);
-            }, 100);
+           requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                    const input = phoneNumberRef.current;
+                    if (input) {
+                        input.focus();
+                        input.setSelectionRange(input.value.length, input.value.length);
+                    }
+                });
+            });
         }, 1300),
         []
     );
@@ -271,7 +275,7 @@ const VisitorForm: React.FC<VisitorFormProps> = ({
 
             } else {
                 toast.dismiss();
-                toast.error(strings.create_purpose_api_failed_message);
+                toast.error(response.message);
             }
         } catch (error) {
             toast.dismiss();
@@ -295,8 +299,7 @@ const VisitorForm: React.FC<VisitorFormProps> = ({
             <h2 className="text-[22px] font-semibold mb-2 px-6">
                 {isEditing ? strings.edit_visitor_details : strings.add_visitor_details}
             </h2>
-            <p className="text-gray-500 font-semibold mb-7 px-6">{strings.visitor_form_subTitle}</p>
-
+            <p className={`text-gray-500 font-semibold mb-7 px-6 ${styles['responsive-add-visitor-subtitle']}`}>{strings.visitor_form_subTitle}</p>
             <div className="grid grid-cols-2 gap-y-5 gap-x-5 px-6 text-[14px] font-normal ">
                 <div>
                     <label className='block mb-[4px] '>{strings.mobile_number_label}<span className="required-Color">*</span></label>
