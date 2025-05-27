@@ -4,7 +4,6 @@ import { getToken, removeToken } from "./CookiesManagement";
 import { removeAllLocalStorageItem } from "./helpers";
 
 const apiClient = axios.create({
-  withCredentials: true, 
 });
 
 apiClient.interceptors.request.use(

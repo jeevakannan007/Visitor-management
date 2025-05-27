@@ -170,7 +170,7 @@ const OTPVerfication: React.FC<Props> = ({ phoneNumber, onClose, visitorData, vi
                 <div className='mx-6 mt-7 mb-6 text-[16px] box-border'>
                     <p className='text-[#3E454C] text-[18px] font-bold font-inter flex justify-center mb-5 box-border'>{strings.otpVerification}</p>
                     <p className='text-[#465058] text-[16px] font-normal flex justify-center mb-6 box-border'>{strings.otpSubTitleMsg} <span className='font-semibold'> &nbsp;{phoneNumber}</span></p>
-                    <div className="flex space-x-[18px] mb-5">
+                    <div className="flex space-x-[12px] md:space-x-[18px] mb-5">
                         {otp.map((digit, index) => (
                             <input
                                 key={index}
@@ -182,7 +182,7 @@ const OTPVerfication: React.FC<Props> = ({ phoneNumber, onClose, visitorData, vi
                                 onChange={(e) => handleChange(index, e.target.value)}
                                 onKeyDown={(e) => handleKeyDown(index, e)}
                                 onPaste={handlePaste}
-                                className="w-10 md:w-14 h-14 text-center text-xl border border-gray-400 rounded focus:outline-none box-border "
+                                className="w-[44px] md:w-14 h-14 text-center text-xl border border-gray-400 rounded focus:outline-none box-border "
                                 maxLength={1}
                             />
                         ))}

@@ -122,7 +122,7 @@ const Calendar: React.FC<CustomCalendarProps> = ({ onCancel, onApply }) => {
 
           <div className="flex w-full mx-7 justify-between">
 
-            <div>
+            <div className="md:block hidden">
               <div className="flex justify-between mb-4 px-2">
                 <button
                   onClick={() => handleMonthChange1(subMonths(month1, 1))}
@@ -153,7 +153,7 @@ const Calendar: React.FC<CustomCalendarProps> = ({ onCancel, onApply }) => {
               />
             </div>
 
-            <div className="md:block hidden">
+            <div className="">
               <div className="flex justify-between mb-4 px-2">
                 <button
                   onClick={() => handleMonthChange2(subMonths(month2, 1))}
