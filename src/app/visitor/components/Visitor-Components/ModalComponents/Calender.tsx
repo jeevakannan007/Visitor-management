@@ -153,7 +153,7 @@ const Calendar: React.FC<CustomCalendarProps> = ({ onCancel, onApply }) => {
               />
             </div>
 
-            <div className="">
+            <div >
               <div className="flex justify-between mb-4 px-2">
                 <button
                   onClick={() => handleMonthChange2(subMonths(month2, 1))}
