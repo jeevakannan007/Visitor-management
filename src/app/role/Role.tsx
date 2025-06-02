@@ -606,104 +606,91 @@ const Role = ({ onToggleMenu }: RoleProps) => {
                   {selectedRole.name}
                 </div> */}
 
-                <div className="flex flex-col mt-16 gap-4">
-                  {selectedRole && selectedRole.id !== undefined && (
-                    <>
-                      <div className="text-lg sm:text-xl font-Inter text-[#212529] break-words w-full">
-                        {selectedRole.name}
-                      </div>
-                      <div
-                        className="flex items-center justify-between gap-x-[30px] flex-nowrap w-full cursor-pointer"
-                        onClick={() => {
-                          if (!selectedRole || !selectedRole.id) return; // prevent toggling if no user/role
+               <div className="flex flex-col mt-16 gap-4">
+  {selectedRole && selectedRole.id !== undefined && (
+<>
+  {/* Role Name */}
+  <div className="text-lg sm:text-xl font-Inter text-[#212529] break-words w-full">
+    {selectedRole.name}
+  </div>
 
-                          setExpandedItems((prev) => ({
-                            ...prev,
-                            [String(selectedRole.id)]:
-                              !prev[String(selectedRole.id)],
-                          }));
-                        }}
-                      >
-                        {/* Left side: Label and count */}
-                        <div className="flex items-center gap-x-[40px] min-w-0">
-                          <label className="text-[#7A8C96] text-sm sm:text-base whitespace-nowrap">
-                            {strings.no_Of_user}
-                          </label>
-                          <div></div>
-                          <label className="text-m sm:text-base text-[#3E454C]    break-words">
-                            {selectedRole.noOfUsers}
-                          </label>
-                        </div>
+  {/* Header with user count and toggle */}
+  <div
+    className="flex flex-wrap sm:flex-nowrap items-center justify-between w-full px-4 py-3 rounded-lg border border-gray-200 transition-colors duration-200 cursor-pointer"
+    onClick={() => {
+      if (!selectedRole?.id) return;
+      setExpandedItems((prev) => ({
+        ...prev,
+        [String(selectedRole.id)]: !prev[String(selectedRole.id)],
+      }));
+    }}
+  >
+    {/* Left: Label + count */}
+    <div className="flex items-center gap-x-6 min-w-0">
+      <label className="text-[#7A8C96] text-sm sm:text-base whitespace-nowrap">
+        {strings.no_Of_user}
+      </label>
+      <label className="text-sm sm:text-base text-[#3E454C] break-words">
+        {selectedRole.noOfUsers}
+      </label>
+    </div>
 
-                        {/* Right side: Dropdown arrow */}
-                        {(selectedRole.noOfUsers ?? 0) > 0 && (
-                          <img
-                            src={
-                              expandedItems[String(selectedRole.id)]
-                                ? "dropUpArrowIcon.svg"
-                                : "dropDownArrowIcon.svg"
-                            }
-                            alt="toggle"
-                            className="cursor-pointer w-4 h-auto flex-shrink-0 ml-4"
-                            onClick={() =>
-                              setExpandedItems((prev) => ({
-                                ...prev,
-                                [String(selectedRole.id)]:
-                                  !prev[String(selectedRole.id)],
-                              }))
-                            }
-                          />
-                        )}
-                      </div>
+    {/* Right: Toggle Arrow */}
+    {(selectedRole.noOfUsers ?? 0) > 0 && (
+      <img
+        src={
+          expandedItems[String(selectedRole.id)]
+            ? "dropUpArrowIcon.svg"
+            : "dropDownArrowIcon.svg"
+        }
+        alt="toggle"
+        className="w-4 h-auto flex-shrink-0 mb-1  ml-auto sm:ml-4"
+      />
+    )}
+  </div>
 
-                      {/* Expandable user list */}
-                      {expandedItems[String(selectedRole.id)] && (
-                        <ul
-                          className="ml-0 mt-2 max-w-full max-h-60 overflow-y-auto bg-white space-y-1.5"
-                          style={{
-                            scrollbarWidth: "none", // Firefox
-                            msOverflowStyle: "none", // IE 10+
-                          }}
-                        >
-                          {Array.from({
-                            length: selectedRole.noOfUsers || 0,
-                          }).map((_, index) => (
-                            <li
-                              key={index}
-                              className="flex items-center gap-3 p-3 bg-white rounded-lg
-                   shadow-sm shadow-gray-200
-                   transition-all duration-300 ease-in-out
-                    cursor-pointer"
-                            >
-                              {/* Profile circle with first letter */}
-                              <div
-                                className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center
-                       text-gray-700 font-semibold text-sm shadow-inner flex-shrink-0"
-                              >
-                                {String.fromCharCode(65 + (index % 26))}
-                              </div>
+  {/* Expanded User List */}
+  {expandedItems[String(selectedRole.id)] && (
+    <ul
+      className="mt-2 w-full max-h-60 overflow-y-auto bg-white space-y-1.5 pr-1 rounded-md"
+      style={{
+        scrollbarWidth: "none", // Firefox
+        msOverflowStyle: "none", // IE 10+
+      }}
+    >
+      {Array.from({ length: selectedRole.noOfUsers || 0 }).map((_, index) => (
+        <li
+          key={index}
+          className="flex items-center gap-3 p-3 bg-white rounded-lg shadow-sm shadow-gray-200 transition-all duration-200"
+        >
+          {/* Avatar */}
+          <div className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-gray-700 font-semibold text-sm shadow-inner flex-shrink-0">
+            {String.fromCharCode(65 + (index % 26))}
+          </div>
 
-                              {/* User details */}
-                              <div className="flex flex-col overflow-hidden">
-                                <span className="text-sm font-semibold text-gray-800 truncate leading-tight">
-                                  User {index + 1}
-                                </span>
-                                <span className="text-xs text-gray-500 truncate mt-0.5 leading-snug">
-                                  user{index + 1}@example.com
-                                </span>
-                              </div>
-                            </li>
-                          ))}
-                          <style>{`
-      ul::-webkit-scrollbar {
-        display: none;
-      }
-    `}</style>
-                        </ul>
-                      )}
-                    </>
-                  )}
-                </div>
+          {/* User Info */}
+          <div className="flex flex-col overflow-hidden">
+            <span className="text-sm font-semibold text-gray-800 truncate leading-tight">
+              User {index + 1}
+            </span>
+            <span className="text-xs text-gray-500 truncate mt-0.5 leading-snug">
+              user{index + 1}@example.com
+            </span>
+          </div>
+        </li>
+      ))}
+      <style>{`
+        ul::-webkit-scrollbar {
+          display: none;
+        }
+      `}</style>
+    </ul>
+  )}
+</>
+
+  )}
+</div>
+
 
                 {/* Description */}
                 <div className="w-full border-y border-gray-300 py-4">
@@ -729,79 +716,86 @@ const Role = ({ onToggleMenu }: RoleProps) => {
 
                       return (
                         <li
-                          key={feature.id}
-                          className="border-2 p-3 rounded-md"
-                        >
-                          {/* Parent row */}
-                          <div
-                            className="flex justify-between items-center cursor-pointer"
-                            onClick={() =>
-                              setExpandedItems((prev) => ({
-                                ...prev,
-                                [feature.id]: !prev[feature.id],
-                              }))
-                            }
-                          >
-                            <div className="flex flex-col text-sm sm:text-base">
-                              <span className="font-medium text-[#212529]">
-                                {feature.label}
-                              </span>
-                              {feature.description && (
-                                <span className="text-xs sm:text-sm text-[#5F717B] mt-1">
-                                  {feature.description}
-                                </span>
-                              )}
-                            </div>
+  key={feature.id}
+  className="border-2 p-3 rounded-md"
+>
+  {/* Parent row */}
+  <div
+    className="flex justify-between items-start gap-3 cursor-pointer" // Changed items-center to items-start, added gap
+    onClick={() =>
+      setExpandedItems((prev) => ({
+        ...prev,
+        [feature.id]: !prev[feature.id],
+      }))
+    }
+  >
+    <div className="flex flex-col text-sm sm:text-base flex-1 min-w-0"> {/* Added flex-1 min-w-0 for proper wrapping */}
+      <span className="font-medium text-[#212529] break-words">
+        {feature.label}
+      </span>
+      {feature.description && (
+        <div className={`mt-1 max-h-[60px] overflow-y-auto ${styles["hide-scrollbar"]}`}> {/* Scrollable container for description */}
+          <span className="text-xs sm:text-sm text-[#5F717B] break-words block leading-snug">
+            {feature.description}
+          </span>
+        </div>
+      )}
+    </div>
 
-                            {/* Dropdown toggle for children */}
-                            {hasChildren && (
-                              <img
-                                src={
-                                  expandedItems[feature.id]
-                                    ? "dropUpArrowIcon.svg"
-                                    : "dropDownArrowIcon.svg"
-                                }
-                                alt="toggle"
-                                className="cursor-pointer w-4 sm:w-4 md:w-4 h-auto"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  setExpandedItems((prev) => ({
-                                    ...prev,
-                                    [feature.id]: !prev[feature.id],
-                                  }));
-                                }}
-                              />
-                            )}
-                          </div>
+    {/* Dropdown toggle for children */}
+    {hasChildren && (
+      <div className="flex-shrink-0"> {/* Prevent arrow from shrinking */}
+        <img
+          src={
+            expandedItems[feature.id]
+              ? "dropUpArrowIcon.svg"
+              : "dropDownArrowIcon.svg"
+          }
+          alt="toggle"
+          className="cursor-pointer w-4 h-4" // Fixed dimensions
+          onClick={(e) => {
+            e.stopPropagation();
+            setExpandedItems((prev) => ({
+              ...prev,
+              [feature.id]: !prev[feature.id],
+            }));
+          }}
+        />
+      </div>
+    )}
+  </div>
 
-                          {/* Children list (if expanded) */}
-                          {hasChildren &&
-                            expandedItems[feature.id] &&
-                            feature.children && (
-                              <ul className="mt-2  space-y-1">
-                                {feature.children.map((child: FeatureItem) =>
-                                  selectedRole.features[child.id] ? (
-                                    <li
-                                      key={child.id}
-                                      className="flex items-center gap-2 mt-3 text-sm sm:text-base"
-                                      onClick={(e) => e.stopPropagation()}
-                                    >
-                                      <div className="flex flex-col text-sm sm:text-base bg-gray-50 border border-gray-300 rounded-md p-2 w-full">
-                                        <span className="text-[15px] text-[#212529] ml-3">
-                                          {child.label}
-                                        </span>
-                                        {child.description && (
-                                          <span className="text-[8px] sm:text-sm text-[#5F717B] ml-3 mt-1">
-                                            {child.description}
-                                          </span>
-                                        )}
-                                      </div>
-                                    </li>
-                                  ) : null
-                                )}
-                              </ul>
-                            )}
-                        </li>
+  {/* Children list (if expanded) */}
+  {hasChildren &&
+    expandedItems[feature.id] &&
+    feature.children && (
+      <ul className="mt-2 space-y-1">
+        {feature.children.map((child: FeatureItem) =>
+          selectedRole.features[child.id] ? (
+            <li
+              key={child.id}
+              className="flex items-center gap-2 mt-3 text-sm sm:text-base"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex flex-col text-sm sm:text-base bg-gray-50 border border-gray-300 rounded-md p-2 w-full min-w-0"> {/* Added min-w-0 */}
+                <span className="text-[15px] text-[#212529] ml-3 break-words">
+                  {child.label}
+                </span>
+                {child.description && (
+                  <div className="ml-3 mt-1 max-h-[50px] overflow-y-auto"> {/* Scrollable container for child description */}
+                    <span className="text-[8px] sm:text-sm text-[#5F717B] break-words block leading-snug">
+                      {child.description}
+                    </span>
+                  </div>
+                )}
+              </div>
+            </li>
+          ) : null
+        )}
+      </ul>
+    )}
+</li>
+
                       );
                     })}
                   </ul>
@@ -814,11 +808,11 @@ const Role = ({ onToggleMenu }: RoleProps) => {
         {/* Modal for Viewing Users */}
         {showUserModal && selectedUserRole && (
           <div
-            className="fixed inset-0 bg-black/50 flex justify-center items-center z-30 `"
+            className="fixed inset-0 bg-black/50 md:pl-[272px] flex justify-center items-center z-30 `"
             onClick={handleOutModal}
           >
             <div
-              className={`bg-white rounded-lg w-[480px] max-h-[600px] overflow-y-auto shadow-xl lg transition-all duration-300 transform ${
+              className={`bg-white  rounded-lg w-[480px] max-h-[600px] overflow-y-auto shadow-xl lg transition-all duration-300 transform ${
                 isClickedOutOfModal ? "scale-105" : "scale-100"
               }`}
             >
@@ -935,7 +929,7 @@ const Role = ({ onToggleMenu }: RoleProps) => {
 
                 { label: "No of Users", width: "204px", hasDropdownIcon: true },
                 { label: "Description", width: "204px" },
-                { label: "", width: "20px" },
+                { label: "", width: "10px" },
               ]}
             />
             {isRoleLoading ? (

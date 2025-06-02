@@ -54,12 +54,12 @@ export const features: Feature[] = [
   {
     id: "dashboard",
     label: strings.feature_dashboard,
-    description: "Manage all dashboard-related settings and permissions.",
+    description: "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnpermissionsxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.",
     children: [
       {
         id: "analysis",
         label: "Analysis",
-        description: "View and analyze dashboard data.",
+        description: "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhjjvvvvffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff.",
         featureIncludedplan: true,
       },
       {

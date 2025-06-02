@@ -185,7 +185,7 @@ const RoleHierarchyView: React.FC<RoleHierarchyViewProps> = ({
         onClick={handleOutModal}
       />
 
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 md:p-8 overflow-y-auto">
+      <div className="fixed inset-0 z-50 flex items-center md:pl-[272px] justify-center p-4 sm:p-6 md:p-8 overflow-y-auto">
         <Dialog.Panel
           className={`
     w-full max-w-[90%] sm:max-w-[480px] md:max-w-[550px] lg:max-w-[600px] xl:max-w-[700px]

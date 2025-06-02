@@ -423,12 +423,12 @@ const renderPropagationFeature = (parentId: string, data: { parent: Feature; chi
     >
       {showRolePropagateModel ? (
         <div
-          className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 px-4 sm:px-0"
+          className="fixed inset-0 bg-black/50  md:pl-[272px] flex items-center justify-center z-50 px-4 sm:px-0"
           onClick={handleOutModal}
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className={`relative bg-white p-4 sm:p-6 rounded-lg shadow-lg w-full max-w-md sm:max-w-lg transition-all duration-300 transform ${
+            className={`relative bg-white p-4  sm:p-6 rounded-lg shadow-lg w-full max-w-md sm:max-w-lg transition-all duration-300 transform ${
               isClickedOutOfModal ? "scale-105" : "scale-100"
             }`}
           >
