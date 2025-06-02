@@ -70,6 +70,7 @@ const Role = ({ onToggleMenu }: RoleProps) => {
   const dropdownRef = useRef<HTMLDivElement>(null);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [isDeleteBtnLoading, setIsDeleteBtnLoading] = useState<boolean>(false);
+  
 
   const buttonRefs = useRef<{ [key: string]: HTMLTableCellElement | null }>({});
   const [position, setPosition] = useState({ top: 0, left: 0 });
@@ -572,7 +573,7 @@ const Role = ({ onToggleMenu }: RoleProps) => {
         bg-white shadow-lg transition-all duration-300 transform overflow-y-auto
         
         fixed top-0 right-0 h-full  
-  w-full max-w-[220px]     
+  w-full max-w-[300px]     
         ${isAddRoleClosing ? styles.slidePanelExit : styles.slidePanelEnter}
         ${isClickedOutOfModal ? "scale-105" : "scale-100"}
         sm:mx-0 sm:max-w-[480px]    
@@ -610,82 +611,85 @@ const Role = ({ onToggleMenu }: RoleProps) => {
   {selectedRole && selectedRole.id !== undefined && (
 <>
   {/* Role Name */}
-  <div className="text-lg sm:text-xl font-Inter text-[#212529] break-words w-full">
+  <div className="text-lg sm:text-xl font-Inter text-[#212529] break-words w-full mb-2">
     {selectedRole.name}
   </div>
 
-  {/* Header with user count and toggle */}
-  <div
-    className="flex flex-wrap sm:flex-nowrap items-center justify-between w-full px-4 py-3 rounded-lg border border-gray-200 transition-colors duration-200 cursor-pointer"
-    onClick={() => {
-      if (!selectedRole?.id) return;
-      setExpandedItems((prev) => ({
-        ...prev,
-        [String(selectedRole.id)]: !prev[String(selectedRole.id)],
-      }));
-    }}
-  >
-    {/* Left: Label + count */}
-    <div className="flex items-center gap-x-6 min-w-0">
-      <label className="text-[#7A8C96] text-sm sm:text-base whitespace-nowrap">
-        {strings.no_Of_user}
-      </label>
-      <label className="text-sm sm:text-base text-[#3E454C] break-words">
-        {selectedRole.noOfUsers}
-      </label>
-    </div>
-
-    {/* Right: Toggle Arrow */}
-    {(selectedRole.noOfUsers ?? 0) > 0 && (
-      <img
-        src={
-          expandedItems[String(selectedRole.id)]
-            ? "dropUpArrowIcon.svg"
-            : "dropDownArrowIcon.svg"
-        }
-        alt="toggle"
-        className="w-4 h-auto flex-shrink-0 mb-1  ml-auto sm:ml-4"
-      />
-    )}
-  </div>
-
-  {/* Expanded User List */}
-  {expandedItems[String(selectedRole.id)] && (
-    <ul
-      className="mt-2 w-full max-h-60 overflow-y-auto bg-white space-y-1.5 pr-1 rounded-md"
-      style={{
-        scrollbarWidth: "none", // Firefox
-        msOverflowStyle: "none", // IE 10+
+  {/* Bordered Container: Header + Expanded User List */}
+  <div className="w-full rounded-lg border border-gray-200 transition-colors duration-200">
+    {/* Header with user count and toggle */}
+    <div
+      className="flex flex-wrap sm:flex-nowrap items-center justify-between px-4 py-3 cursor-pointer"
+      onClick={() => {
+        if (!selectedRole?.id) return;
+        setExpandedItems((prev) => ({
+          ...prev,
+          [String(selectedRole.id)]: !prev[String(selectedRole.id)],
+        }));
       }}
     >
-      {Array.from({ length: selectedRole.noOfUsers || 0 }).map((_, index) => (
-        <li
-          key={index}
-          className="flex items-center gap-3 p-3 bg-white rounded-lg shadow-sm shadow-gray-200 transition-all duration-200"
-        >
-          {/* Avatar */}
-          <div className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-gray-700 font-semibold text-sm shadow-inner flex-shrink-0">
-            {String.fromCharCode(65 + (index % 26))}
-          </div>
+      {/* Left: Label + count */}
+      <div className="flex items-center gap-x-6 min-w-0">
+        <label className="text-[#7A8C96] text-sm sm:text-base whitespace-nowrap">
+          {strings.no_Of_user}
+        </label>
+        <label className="text-sm sm:text-base text-[#3E454C] break-words">
+          {selectedRole.noOfUsers}
+        </label>
+      </div>
 
-          {/* User Info */}
-          <div className="flex flex-col overflow-hidden">
-            <span className="text-sm font-semibold text-gray-800 truncate leading-tight">
-              User {index + 1}
-            </span>
-            <span className="text-xs text-gray-500 truncate mt-0.5 leading-snug">
-              user{index + 1}@example.com
-            </span>
-          </div>
-        </li>
-      ))}
-      <style>{`
-        ul::-webkit-scrollbar {
-          display: none;
-        }
-      `}</style>
-    </ul>
-  )}
+      {/* Right: Toggle Arrow */}
+      {(selectedRole.noOfUsers ?? 0) > 0 && (
+        <img
+          src={
+            expandedItems[String(selectedRole.id)]
+              ? "dropUpArrowIcon.svg"
+              : "dropDownArrowIcon.svg"
+          }
+          alt="toggle"
+          className="w-4 h-auto flex-shrink-0 ml-auto sm:ml-4"
+        />
+      )}
+    </div>
+
+    {/* Expanded User List */}
+    {expandedItems[String(selectedRole.id)] && (
+      <ul
+        className="mt-1 w-full max-h-60 overflow-y-auto bg-white space-y-1.5 px-4 pb-3"
+        style={{
+          scrollbarWidth: "none", // Firefox
+          msOverflowStyle: "none", // IE 10+
+        }}
+      >
+        {Array.from({ length: selectedRole.noOfUsers || 0 }).map((_, index) => (
+          <li
+            key={index}
+            className="flex items-center gap-3 p-3 bg-white rounded-lg shadow-sm shadow-gray-200 transition-all duration-200"
+          >
+            {/* Avatar */}
+            <div className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-gray-700 font-semibold text-sm shadow-inner flex-shrink-0">
+              {String.fromCharCode(65 + (index % 26))}
+            </div>
+
+            {/* User Info */}
+            <div className="flex flex-col overflow-hidden">
+              <span className="text-sm font-semibold text-gray-800 truncate leading-tight">
+                User {index + 1}
+              </span>
+              <span className="text-xs text-gray-500 truncate mt-0.5 leading-snug">
+                user{index + 1}@example.com
+              </span>
+            </div>
+          </li>
+        ))}
+        <style>{`
+          ul::-webkit-scrollbar {
+            display: none;
+          }
+        `}</style>
+      </ul>
+    )}
+  </div>
 </>
 
   )}
@@ -861,7 +865,7 @@ const Role = ({ onToggleMenu }: RoleProps) => {
         )}
 
         {showDeleteModal && (
-          <div className="fixed inset-0 bg-black/50 bg-opacity-30 flex items-center justify-center z-50">
+          <div className="fixed inset-0  md:pl-[272px] bg-black/50 bg-opacity-30 flex items-center justify-center z-50">
             <div className="bg-white rounded-lg shadow-md p-6 w-96 ">
               <div className="relative a flex items-center justify-center">
                 <img src="/DeleteIcon.svg" alt="" />

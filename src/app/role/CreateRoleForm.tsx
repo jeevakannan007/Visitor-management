@@ -389,6 +389,7 @@ const CreateRoleForm: React.FC<CreateRoleFormProps> = ({
           updated[child.id] = newState;
         });
       }
+console.log("updated::",updated);
 
       setSelectedFeatures(updated);
     };
@@ -396,9 +397,14 @@ const CreateRoleForm: React.FC<CreateRoleFormProps> = ({
     const handleChildToggle = (childId: string) => {
       const newState = !selectedFeatures[childId];
       setSelectedFeatures((prev) => ({
+        
+        
         ...prev,
         [childId]: newState,
       }));
+      console.log("newsate:",newState);
+      
+      
     };
     const areAllChildrenChecked = !isSubscription
       ? feature.children?.every((child: any) => selectedFeatures[child.id]) ??
