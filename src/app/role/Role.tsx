@@ -935,7 +935,7 @@ const Role = ({ onToggleMenu }: RoleProps) => {
 
                 { label: "No of Users", width: "204px", hasDropdownIcon: true },
                 { label: "Description", width: "204px" },
-                { label: "", width: "10px" },
+                { label: "", width: "20px" },
               ]}
             />
             {isRoleLoading ? (

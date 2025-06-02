@@ -287,7 +287,7 @@ const CreateRoleForm: React.FC<CreateRoleFormProps> = ({
       setName(roleToEdit.name);
       setDescription(roleToEdit.description);
       setSelectedFeatures(roleToEdit.features);
-      setSelectedRole(roleToEdit.parentRole || "");
+      setSelectedRole(roleToEdit.parentRole ||"SuperAdmin");
       // Set any other fields accordingly
     } else {
       setName("");
