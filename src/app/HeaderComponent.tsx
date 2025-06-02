@@ -8,6 +8,7 @@ import {
   removeAllLocalStorageItem,
 } from "./utils/helpers";
 import { removeToken } from "./utils/CookiesManagement";
+import ProfileImageViewer from "./ProfileImageViewer";
 
 const HeaderComponent = () => {
   const [dropdownModel, setDropDownModel] = useState(false);
@@ -15,6 +16,7 @@ const HeaderComponent = () => {
   const [isSignOutBoxOpened, setIsSignOutBoxOpened] = useState(false);
   const [userFullName, SetUserFullName] = useState<string>("");
   const [profileImage, setProfileImage] = useState<string>("");
+  const [isProfileImageClicked, setIsProfileImageClicked] = useState<boolean>(false);
 
   const dropdownRef = useRef<HTMLDivElement>(null);
 
@@ -61,8 +63,14 @@ const HeaderComponent = () => {
             <img
               src={profileImage || "/defaultUserPic.svg"}
               className="w-8 h-8 mr-2 rounded-full shrink-0"
+              onClick={() => setIsProfileImageClicked(prev => !prev)}
             />
-
+            {isProfileImageClicked && profileImage &&
+              <ProfileImageViewer
+                onClose={() => setIsProfileImageClicked(false)}
+                profileSrc={profileImage}
+              />
+            }
             <span
               className={`cursor-pointer ${styles["responsive-profile-name"]}  whitespace-normal break-words`}
               onClick={(e) => {

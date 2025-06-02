@@ -1,0 +1,5 @@
+{
+    "visitor_view": "visitor.view",
+    "visitor_create": "visitor.create",
+    "visitor_checkout": "visitor.checkout"
+}
