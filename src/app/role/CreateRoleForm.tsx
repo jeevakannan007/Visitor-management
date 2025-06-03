@@ -380,30 +380,53 @@ const CreateRoleForm: React.FC<CreateRoleFormProps> = ({
 
     const isParentSelected = allChildrenSelected;
 
-    const handleParentToggle = () => {
-      const newState = !selectedFeatures[feature.id];
-      const updated = { ...selectedFeatures, [feature.id]: newState };
+   const handleParentToggle = () => {
+  const newState = !selectedFeatures[feature.id];
 
-      if (feature.children) {
-        feature.children.forEach((child) => {
-          updated[child.id] = newState;
-        });
-      }
-console.log("updated::",updated);
+  setSelectedFeatures((prev) => {
+    const updated = { ...prev };
 
-      setSelectedFeatures(updated);
-    };
+    if (newState) {
+      // ✅ Select parent
+      updated[feature.id] = true;
+
+      // ✅ Select children
+      feature.children?.forEach((child) => {
+        if (child.featureIncludedplan) {
+          updated[child.id] = true;
+        }
+      });
+    } else {
+      // ❌ Deselect parent
+      delete updated[feature.id];
+
+      // ❌ Deselect children
+      feature.children?.forEach((child) => {
+        delete updated[child.id];
+      });
+    }
+
+    return updated;
+  });
+};
+
 
     const handleChildToggle = (childId: string) => {
       const newState = !selectedFeatures[childId];
-      setSelectedFeatures((prev) => ({
-        
-        
-        ...prev,
-        [childId]: newState,
-      }));
-      console.log("newsate:",newState);
-      
+
+      setSelectedFeatures((prev) => {
+    const updated = { ...prev };
+
+    if (newState) {
+      // If toggling ON, add the key
+      updated[childId] = true;
+    } else {
+      // If toggling OFF, remove the key
+      delete updated[childId];
+    }
+
+    return updated;
+  });
       
     };
     const areAllChildrenChecked = !isSubscription
@@ -469,16 +492,13 @@ console.log("updated::",updated);
               >
                 <div className="flex items-center gap-2">
                   <input
-                    type="checkbox"
-                    checked={
-                      sub.featureIncludedplan ? selectedFeatures[sub.id] : false
-                    }
-                    disabled={!sub.featureIncludedplan}
-                    onChange={(e) => {
-                      e.stopPropagation();
-
-                      handleChildToggle(sub.id);
-                    }}
+                     type="checkbox"
+  checked={sub.featureIncludedplan ? !!selectedFeatures[sub.id] : false}
+  disabled={!sub.featureIncludedplan}
+  onChange={(e) => {
+    e.stopPropagation();
+    handleChildToggle(sub.id);
+  }}
                     className="w-4 h-4 text-white  bg-white checked:bg-blue-500 border border-gray-300 rounded appearance-none checked:appearance-auto cursor-pointer disabled:cursor-not-allowed"
                   />
                   <span
