@@ -35,10 +35,17 @@ The easiest way to deploy your Next.js app is to use the [Vercel Platform](https
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
 
-## 🚀 Version 2.1.2
+## 🚀 Version 2.2.0
 
-- [x] Hot fix
+- [x] Enchantment
 + Changed the base URL to point to the production environment for the APIs
++ Added responsiveness to modal and table in visitor management
++ Moved string to constant file
++ Used common modal pop component for all modal components
+
+- [x] New Feature
++ Added Image Pop Up
+
 
 ## 🚀 Version 2.1.1
 
