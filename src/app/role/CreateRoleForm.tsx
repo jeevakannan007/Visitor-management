@@ -7,7 +7,7 @@ import { Select } from "react-day-picker";
 interface RoleData {
   id?: number;
   name: string;
-  parentRole?:string;
+  parentRole?: string;
   description: string;
   features: Record<string, boolean>;
   noOfUsers?: number;
@@ -54,12 +54,14 @@ export const features: Feature[] = [
   {
     id: "dashboard",
     label: strings.feature_dashboard,
-    description: "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnpermissionsxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.",
+    description:
+      "Toggle the checkbox state for a role Configure application-wide settings and behaviors.Configure application-wide settings and behaviors.Configure application-wide settings and behaviors.",
     children: [
       {
         id: "analysis",
         label: "Analysis",
-        description: "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhjjvvvvffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff.",
+        description:
+          "Access and generate reportsAccess and generate reportsAccess and generate reportsAccess and generate reportsAccess and generate reports",
         featureIncludedplan: true,
       },
       {
@@ -261,7 +263,6 @@ const CreateRoleForm: React.FC<CreateRoleFormProps> = ({
     useState(true);
   const [isRoleOpen, setIsRoleOpen] = useState(false);
 
-  // State to keep track of checked roles
   const [selectedRoles, setSelectedRoles] = useState({
     role1: false,
     role2: false,
@@ -270,25 +271,19 @@ const CreateRoleForm: React.FC<CreateRoleFormProps> = ({
   const [showRolePropagateModel, setShowRolePropagateModel] = useState(false);
 
   const [selectedRole, setSelectedRole] = useState("");
-    const [selectedParentRole, setSelectedParentRole] = useState("");
-
+  const [selectedParentRole, setSelectedParentRole] = useState("");
 
   const handleSelect = (role: string) => {
-    console.log("333333", role);
-    
     setSelectedRole(role);
     setSelectedParentRole(role);
     setIsRoleOpen(false);
   };
   useEffect(() => {
-    console.log("role",roleToEdit);
-    console.log("role 1",initialData);
     if (roleToEdit) {
       setName(roleToEdit.name);
       setDescription(roleToEdit.description);
       setSelectedFeatures(roleToEdit.features);
-      setSelectedRole(roleToEdit.parentRole ||"SuperAdmin");
-      // Set any other fields accordingly
+      setSelectedRole(roleToEdit.parentRole || "SuperAdmin");
     } else {
       setName("");
       setDescription("");
@@ -296,8 +291,6 @@ const CreateRoleForm: React.FC<CreateRoleFormProps> = ({
     }
   }, [roleToEdit, initialData]);
 
- 
-  // Toggle the checkbox state for a role
   const handlecheckbox = (role: keyof typeof selectedRoles) => {
     setSelectedRoles((prev) => ({
       ...prev,
@@ -305,12 +298,9 @@ const CreateRoleForm: React.FC<CreateRoleFormProps> = ({
     }));
   };
 
-  // Add validation states
   const [errors, setErrors] = useState({
     name: "",
   });
-
-  // Initialize form with data if editing
 
   const toggleFeatureDropdown = (id: string) => {
     setOpenFeatures((prev) =>
@@ -348,9 +338,6 @@ const CreateRoleForm: React.FC<CreateRoleFormProps> = ({
         return;
       }
 
-      console.log("role3", roleData);
-      
-
       onSave(roleData);
     }
   };
@@ -362,12 +349,11 @@ const CreateRoleForm: React.FC<CreateRoleFormProps> = ({
     }
   };
 
-  // Changed to use onClose instead of onSave
   const handleCancel = () => {
     setIsClosing(true);
     setTimeout(() => {
-      onClose(); // call parent's onClose after animation
-      setIsClosing(false); // reset for next open
+      onClose();
+      setIsClosing(false);
     }, 300);
   };
 
@@ -380,54 +366,46 @@ const CreateRoleForm: React.FC<CreateRoleFormProps> = ({
 
     const isParentSelected = allChildrenSelected;
 
-   const handleParentToggle = () => {
-  const newState = !selectedFeatures[feature.id];
+    const handleParentToggle = () => {
+      const newState = !selectedFeatures[feature.id];
 
-  setSelectedFeatures((prev) => {
-    const updated = { ...prev };
+      setSelectedFeatures((prev) => {
+        const updated = { ...prev };
 
-    if (newState) {
-      // ✅ Select parent
-      updated[feature.id] = true;
+        if (newState) {
+          updated[feature.id] = true;
 
-      // ✅ Select children
-      feature.children?.forEach((child) => {
-        if (child.featureIncludedplan) {
-          updated[child.id] = true;
+          feature.children?.forEach((child) => {
+            if (child.featureIncludedplan) {
+              updated[child.id] = true;
+            }
+          });
+        } else {
+          delete updated[feature.id];
+
+          feature.children?.forEach((child) => {
+            delete updated[child.id];
+          });
         }
+
+        return updated;
       });
-    } else {
-      // ❌ Deselect parent
-      delete updated[feature.id];
-
-      // ❌ Deselect children
-      feature.children?.forEach((child) => {
-        delete updated[child.id];
-      });
-    }
-
-    return updated;
-  });
-};
-
+    };
 
     const handleChildToggle = (childId: string) => {
       const newState = !selectedFeatures[childId];
 
       setSelectedFeatures((prev) => {
-    const updated = { ...prev };
+        const updated = { ...prev };
 
-    if (newState) {
-      // If toggling ON, add the key
-      updated[childId] = true;
-    } else {
-      // If toggling OFF, remove the key
-      delete updated[childId];
-    }
+        if (newState) {
+          updated[childId] = true;
+        } else {
+          delete updated[childId];
+        }
 
-    return updated;
-  });
-      
+        return updated;
+      });
     };
     const areAllChildrenChecked = !isSubscription
       ? feature.children?.every((child: any) => selectedFeatures[child.id]) ??
@@ -438,8 +416,6 @@ const CreateRoleForm: React.FC<CreateRoleFormProps> = ({
 
     return (
       <div key={feature.id} className="border border-gray-200 rounded">
-        {/* Parent Feature */}
-
         <div
           className={`flex items-center justify-between px-3 py-2 ${
             feature.children && feature.children.length > 0
@@ -465,7 +441,6 @@ const CreateRoleForm: React.FC<CreateRoleFormProps> = ({
             <span className="text-sm text-[#373D42]">{feature.label}</span>
           </label>
 
-          {/* Toggle arrow */}
           {feature.children && feature.children.length > 0 && (
             <img
               src={isOpen ? "/dropUpArrowIcon.svg" : "/dropDownArrowIcon.svg"}
@@ -475,7 +450,6 @@ const CreateRoleForm: React.FC<CreateRoleFormProps> = ({
           )}
         </div>
 
-        {/* Child Features */}
         {isOpen && feature.children && (
           <div className="pl-6 pr-3 pb-2">
             {feature.children.map((sub) => (
@@ -492,13 +466,17 @@ const CreateRoleForm: React.FC<CreateRoleFormProps> = ({
               >
                 <div className="flex items-center gap-2">
                   <input
-                     type="checkbox"
-  checked={sub.featureIncludedplan ? !!selectedFeatures[sub.id] : false}
-  disabled={!sub.featureIncludedplan}
-  onChange={(e) => {
-    e.stopPropagation();
-    handleChildToggle(sub.id);
-  }}
+                    type="checkbox"
+                    checked={
+                      sub.featureIncludedplan
+                        ? !!selectedFeatures[sub.id]
+                        : false
+                    }
+                    disabled={!sub.featureIncludedplan}
+                    onChange={(e) => {
+                      e.stopPropagation();
+                      handleChildToggle(sub.id);
+                    }}
                     className="w-4 h-4 text-white  bg-white checked:bg-blue-500 border border-gray-300 rounded appearance-none checked:appearance-auto cursor-pointer disabled:cursor-not-allowed"
                   />
                   <span
@@ -570,7 +548,6 @@ const CreateRoleForm: React.FC<CreateRoleFormProps> = ({
 
   return (
     <div className="flex flex-col h-screen bg-white">
-      {/* Header */}
       <div className="px-4 sm:px-6 py-4 ">
         <h2 className="text-[22px] font-semibold">
           {isEditing ? strings.edit_role_details : strings.create_role_details}
@@ -580,7 +557,6 @@ const CreateRoleForm: React.FC<CreateRoleFormProps> = ({
         </p>
       </div>
 
-      {/* Form */}
       <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
           <div className="sm:col-span-2">
@@ -614,7 +590,7 @@ const CreateRoleForm: React.FC<CreateRoleFormProps> = ({
 
           {isRoleHerirachyisrequired && (
             <div className="sm:col-span-2">
-              <label htmlFor="">Parent Role</label>
+              <label htmlFor="Parent Role">{strings.parent_role}</label>
               <div
                 className=" w-full border rounded-md  px-4 py-2 cursor-pointer relative"
                 onClick={() => setIsRoleOpen(!isRoleOpen)}
@@ -625,7 +601,7 @@ const CreateRoleForm: React.FC<CreateRoleFormProps> = ({
                       selectedRole ? "text-black-500" : "text-gray-400"
                     }
                   >
-                    {selectedRole || "Select a parent role"}
+                    {selectedRole || strings.select_a_parent_role}
                   </span>
                   <img
                     src={
@@ -645,9 +621,9 @@ const CreateRoleForm: React.FC<CreateRoleFormProps> = ({
                   >
                     <label
                       className="flex items-center gap-2 cursor-pointer p-2 hover:bg-gray-100"
-                      onClick={() => handleSelect("SuperAdmin")}
+                      onClick={() => handleSelect(strings.superadmin_label)}
                     >
-                      SuperAdmin
+                      {strings.superadmin_label}
                     </label>
                   </div>
                 )}
@@ -668,7 +644,6 @@ const CreateRoleForm: React.FC<CreateRoleFormProps> = ({
         </div>
       </div>
 
-      {/* Footer */}
       <div className="px-4 sm:px-6 py-4 border-t flex justify-end gap-3">
         <button
           className="w-[80px] h-[36px] rounded-[8px] border border-[#03212e]"

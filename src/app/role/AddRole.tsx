@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import CreateRoleForm from "./CreateRoleForm";
 import styles from "./scroll.module.css";
 import { features } from "./CreateRoleForm";
+import strings from "../stringFiles/dashboard/role.json";
 
 interface RoleData {
   id?: number;
@@ -66,42 +67,35 @@ const AddRole = ({
     Record<string, boolean>
   >({});
   const [initialIsDisabled, setInitialIsDisabled] = useState(false);
-  
- 
+
   const [everSelectedFeatures, setEverSelectedFeatures] = useState<
     Record<string, boolean>
   >({});
 
- 
-  const [propagationOpenFeatures, setPropagationOpenFeatures] = useState<string[]>([]);
-  
- 
-  const [initialPropagationOpenFeatures, setInitialPropagationOpenFeatures] = useState<string[]>([]);
-  
+  const [propagationOpenFeatures, setPropagationOpenFeatures] = useState<
+    string[]
+  >([]);
 
-
-
+  const [initialPropagationOpenFeatures, setInitialPropagationOpenFeatures] =
+    useState<string[]>([]);
 
   useEffect(() => {
     if (showRolePropagateModel) {
       setInitialSelectedFeatures(selectedFeatures);
       setInitialIsDisabled(isDisabled);
-      
-     
-      setEverSelectedFeatures(prevEver => ({
+
+      setEverSelectedFeatures((prevEver) => ({
         ...prevEver,
         ...Object.keys(selectedFeatures).reduce((acc, key) => {
           if (selectedFeatures[key]) {
             acc[key] = true;
           }
           return acc;
-        }, {} as Record<string, boolean>)
+        }, {} as Record<string, boolean>),
       }));
-      
-      
+
       const initialDropdownState: string[] = [];
-      
-     
+
       setPropagationOpenFeatures(initialDropdownState);
       setInitialPropagationOpenFeatures(initialDropdownState);
     }
@@ -114,7 +108,6 @@ const AddRole = ({
   };
 
   const handleSave = (roleData: RoleData) => {
-    console.log("role2", roleData);
     setNewRoleData(roleData);
     onSave(roleData);
   };
@@ -148,10 +141,9 @@ const AddRole = ({
   };
 
   const handlePropagationCancel = () => {
-   
     setSelectedFeatures(initialSelectedFeatures);
     setIsDisabled(initialIsDisabled);
-    
+
     setPropagationOpenFeatures([]);
     setShowRolePropagateModel(false);
     setShowCreateRoleModal(true);
@@ -169,65 +161,71 @@ const AddRole = ({
     );
   };
 
-  
   const areAllChildrenSelected = (parentFeature: Feature): boolean => {
-    if (!parentFeature.children || parentFeature.children.length === 0) return false;
-    
-    const eligibleChildren = parentFeature.children.filter(child => 
-      !isSubscription || child.featureIncludedplan
-    );
-    
-    return eligibleChildren.length > 0 && eligibleChildren.every(child => selectedFeatures[child.id]);
-  };
+    if (!parentFeature.children || parentFeature.children.length === 0)
+      return false;
 
+    const eligibleChildren = parentFeature.children.filter(
+      (child) => !isSubscription || child.featureIncludedplan
+    );
+
+    return (
+      eligibleChildren.length > 0 &&
+      eligibleChildren.every((child) => selectedFeatures[child.id])
+    );
+  };
 
   const updateParentSelection = (updatedFeatures: Record<string, boolean>) => {
     const newFeatures = { ...updatedFeatures };
-    
-    features.forEach(parent => {
+
+    features.forEach((parent) => {
       if (parent.children && parent.children.length > 0) {
-        const eligibleChildren = parent.children.filter(child => 
-          !isSubscription || child.featureIncludedplan
+        const eligibleChildren = parent.children.filter(
+          (child) => !isSubscription || child.featureIncludedplan
         );
-        
-        const allChildrenSelected = eligibleChildren.length > 0 && 
-          eligibleChildren.every(child => newFeatures[child.id]);
-        
+
+        const allChildrenSelected =
+          eligibleChildren.length > 0 &&
+          eligibleChildren.every((child) => newFeatures[child.id]);
+
         if (allChildrenSelected) {
-          
           newFeatures[parent.id] = true;
-          setEverSelectedFeatures(prev => ({
+          setEverSelectedFeatures((prev) => ({
             ...prev,
-            [parent.id]: true
+            [parent.id]: true,
           }));
         } else {
-          
           newFeatures[parent.id] = false;
         }
       }
     });
-    
+
     return newFeatures;
   };
 
-  
   const getVisibleFeaturesHierarchy = () => {
-    const hierarchy: { [parentId: string]: { parent: Feature; children: ChildFeature[] } } = {};
+    const hierarchy: {
+      [parentId: string]: { parent: Feature; children: ChildFeature[] };
+    } = {};
 
     features.forEach((parentFeature) => {
       let visibleChildren: ChildFeature[] = [];
       const isParentSelected = selectedFeatures[parentFeature.id];
       const wasParentEverSelected = everSelectedFeatures[parentFeature.id];
 
-     
       if (parentFeature.children && Array.isArray(parentFeature.children)) {
-        visibleChildren = parentFeature.children.filter((child) => 
-          (everSelectedFeatures[child.id] || selectedFeatures[child.id]) && child.featureIncludedplan
+        visibleChildren = parentFeature.children.filter(
+          (child) =>
+            (everSelectedFeatures[child.id] || selectedFeatures[child.id]) &&
+            child.featureIncludedplan
         );
       }
 
-     
-      if (isParentSelected || wasParentEverSelected || visibleChildren.length > 0) {
+      if (
+        isParentSelected ||
+        wasParentEverSelected ||
+        visibleChildren.length > 0
+      ) {
         hierarchy[parentFeature.id] = {
           parent: parentFeature,
           children: visibleChildren,
@@ -239,190 +237,204 @@ const AddRole = ({
   };
 
   const handleChildToggle = (childId: string) => {
-    if (isDisabled) return; 
-    
-    console.log("Toggling child:", childId);
+    if (isDisabled) return;
+
     const newState = !selectedFeatures[childId];
-    
+
     let updatedFeatures = {
       ...selectedFeatures,
       [childId]: newState,
     };
 
-  
     if (newState) {
-      setEverSelectedFeatures(prev => ({
+      setEverSelectedFeatures((prev) => ({
         ...prev,
-        [childId]: true
+        [childId]: true,
       }));
     }
 
-    // Update parent selection based on children (stricter logic)
     updatedFeatures = updateParentSelection(updatedFeatures);
-    
+
     setSelectedFeatures(updatedFeatures);
   };
 
   const handleParentToggle = (parentId: string) => {
-    if (isDisabled) return; // Prevent toggling when disabled
-    
-    const parentFeature = features.find(f => f.id === parentId);
+    if (isDisabled) return;
+
+    const parentFeature = features.find((f) => f.id === parentId);
     if (!parentFeature) return;
 
     const isCurrentlySelected = selectedFeatures[parentId];
-    console.log("isCurrentlySelected::",isCurrentlySelected);
-    
+
     const newParentState = !isCurrentlySelected;
-    
+
     let updatedFeatures = {
-      
       [parentId]: newParentState,
     };
 
-    // If parent has children, update them too
     if (parentFeature.children && Array.isArray(parentFeature.children)) {
       parentFeature.children.forEach((child) => {
-        if (everSelectedFeatures[child.id] &&(!isSubscription || child.featureIncludedplan)) {
+        if (
+          everSelectedFeatures[child.id] &&
+          (!isSubscription || child.featureIncludedplan)
+        ) {
           updatedFeatures[child.id] = newParentState;
-          console.log("newParentState::",newParentState);
-          
-          
-          // If selecting, add to ever selected
+
           if (newParentState) {
-            setEverSelectedFeatures(prev => ({
+            setEverSelectedFeatures((prev) => ({
               ...prev,
-              [child.id]: true
+              [child.id]: true,
             }));
           }
         }
       });
     }
 
-    // Add parent to ever selected if selecting
     if (newParentState) {
-      setEverSelectedFeatures(prev => ({
+      setEverSelectedFeatures((prev) => ({
         ...prev,
-        [parentId]: true
+        [parentId]: true,
       }));
     }
 
     setSelectedFeatures(updatedFeatures);
-    console.log(updatedFeatures);
-    
-    
-    // Auto-open the dropdown when parent is selected and it has children
-    if (newParentState && parentFeature.children && parentFeature.children.length > 0) {
+
+    if (
+      newParentState &&
+      parentFeature.children &&
+      parentFeature.children.length > 0
+    ) {
       if (!propagationOpenFeatures.includes(parentId)) {
-        setPropagationOpenFeatures(prev => [...prev, parentId]);
+        setPropagationOpenFeatures((prev) => [...prev, parentId]);
       }
     }
   };
 
-  // FIXED: Disable shows unchecked state, Enable restores previous state
   const handleDisableToggle = () => {
     if (!isDisabled) {
-      // Going from enabled to disabled
-      console.log("Disabling - saving current state and clearing checkboxes");
-      setPrevSelectedFeatures({ ...selectedFeatures }); // Save current state
-      
-      // Clear all checkboxes to show unchecked state when disabled
+      setPrevSelectedFeatures({ ...selectedFeatures });
+
       const clearedFeatures: Record<string, boolean> = {};
-      Object.keys(selectedFeatures).forEach(key => {
+      Object.keys(selectedFeatures).forEach((key) => {
         clearedFeatures[key] = false;
       });
       setSelectedFeatures(clearedFeatures);
-      
     } else {
-      // Going from disabled to enabled
-      console.log("Enabling - restoring previous state");
-      setSelectedFeatures({ ...prevSelectedFeatures }); // Restore saved state
+      setSelectedFeatures({ ...prevSelectedFeatures });
     }
     setIsDisabled((prev) => !prev);
   };
 
+  const renderPropagationFeature = (
+    parentId: string,
+    data: { parent: Feature; children: ChildFeature[] }
+  ) => {
+    const { parent, children } = data;
+    const isParentSelected = selectedFeatures[parent.id];
+    const wasParentEverSelected = everSelectedFeatures[parent.id];
+    const isOpen = propagationOpenFeatures.includes(parent.id);
+    const hasChildren = children.length > 0;
 
-const renderPropagationFeature = (parentId: string, data: { parent: Feature; children: ChildFeature[] }) => {
-  const { parent, children } = data;
-  const isParentSelected = selectedFeatures[parent.id];
-  const wasParentEverSelected = everSelectedFeatures[parent.id];
-  const isOpen = propagationOpenFeatures.includes(parent.id);
-  const hasChildren = children.length > 0;
+    return (
+      <div key={parentId} className="mb-4 border border-gray-200 rounded-lg">
+        <div
+          className={`bg-gray-50 px-4 py-3 ${
+            hasChildren ? "border-b border-gray-200" : ""
+          } ${hasChildren ? "cursor-pointer" : ""}`}
+          onClick={() => hasChildren && togglePropagationDropdown(parent.id)}
+        >
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <input
+                type="checkbox"
+                checked={isParentSelected || false}
+                onChange={(e) => {
+                  e.stopPropagation();
+                  handleParentToggle(parent.id);
+                }}
+                disabled={isDisabled}
+                className="w-4 h-4 text-blue-500 bg-white border border-gray-300 rounded cursor-pointer disabled:cursor-not-allowed"
+              />
+              <span
+                className={`font-semibold text-gray-800 text-sm ${
+                  isDisabled ? "opacity-60" : ""
+                }`}
+              >
+                {parent.label}
+              </span>
+            </div>
 
-  return (
-    <div key={parentId} className="mb-4 border border-gray-200 rounded-lg">
-     
-      <div 
-        className={`bg-gray-50 px-4 py-3 ${hasChildren ? 'border-b border-gray-200' : ''} ${hasChildren ? 'cursor-pointer' : ''}`}
-        onClick={() => hasChildren && togglePropagationDropdown(parent.id)} 
-      >
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <input
-              type="checkbox"
-              checked={isParentSelected || false}
-              onChange={(e) => {
-                e.stopPropagation();
-                handleParentToggle(parent.id);
-              }}
-              disabled={isDisabled} 
-              className="w-4 h-4 text-blue-500 bg-white border border-gray-300 rounded cursor-pointer disabled:cursor-not-allowed"
-            />
-            <span className={`font-semibold text-gray-800 text-sm ${isDisabled ? 'opacity-60' : ''}`}>
-              {parent.label}
-            </span>
+            {hasChildren && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  togglePropagationDropdown(parent.id);
+                }}
+                className="text-gray-500 hover:text-gray-700"
+              >
+                {isOpen ? (
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="16"
+                    height="16"
+                    fill="currentColor"
+                    viewBox="0 0 16 16"
+                  >
+                    <path
+                      fillRule="evenodd"
+                      d="M7.646 4.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1-.708.708L8 5.707l-5.646 5.647a.5.5 0 0 1-.708-.708l6-6z"
+                    />
+                  </svg>
+                ) : (
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="16"
+                    height="16"
+                    fill="currentColor"
+                    viewBox="0 0 16 16"
+                  >
+                    <path
+                      fillRule="evenodd"
+                      d="M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z"
+                    />
+                  </svg>
+                )}
+              </button>
+            )}
           </div>
-          
-          {hasChildren && (
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                togglePropagationDropdown(parent.id); 
-              }}
-             
-              className="text-gray-500 hover:text-gray-700"
-            >
-              {isOpen ? (
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
-                  <path fillRule="evenodd" d="M7.646 4.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1-.708.708L8 5.707l-5.646 5.647a.5.5 0 0 1-.708-.708l6-6z"/>
-                </svg>
-              ) : (
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
-                  <path fillRule="evenodd" d="M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z"/>
-                </svg>
-              )}
-            </button>
-          )}
         </div>
+
+        {isOpen && children.length > 0 && (
+          <div className="p-3">
+            <div className="space-y-2">
+              {children.map((child) => {
+                const isChildSelected = selectedFeatures[child.id];
+                return (
+                  <div key={child.id} className="flex items-center gap-3 pl-4">
+                    <input
+                      type="checkbox"
+                      checked={isChildSelected || false}
+                      onChange={() => handleChildToggle(child.id)}
+                      disabled={isDisabled}
+                      className="w-4 h-4 text-blue-500 bg-white border border-gray-300 rounded cursor-pointer disabled:cursor-not-allowed"
+                    />
+                    <span
+                      className={`text-sm text-gray-700 ${
+                        isDisabled ? "opacity-60" : ""
+                      }`}
+                    >
+                      {child.label}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
       </div>
-
-      {/* Children Features */}
-      {isOpen && children.length > 0 && (
-        <div className="p-3">
-          <div className="space-y-2">
-            {children.map((child) => {
-              const isChildSelected = selectedFeatures[child.id];
-              return (
-                <div key={child.id} className="flex items-center gap-3 pl-4">
-                  <input
-                    type="checkbox"
-                    checked={isChildSelected || false}
-                    onChange={() => handleChildToggle(child.id)}
-                    disabled={isDisabled} // Only checkbox disabled
-                    className="w-4 h-4 text-blue-500 bg-white border border-gray-300 rounded cursor-pointer disabled:cursor-not-allowed"
-                  />
-                  <span className={`text-sm text-gray-700 ${isDisabled ? 'opacity-60' : ''}`}>
-                    {child.label}
-                  </span>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      )}
-    </div>
-  );
-};
+    );
+  };
   const visibleHierarchy = getVisibleFeaturesHierarchy();
   const hasVisibleFeatures = Object.keys(visibleHierarchy).length > 0;
 
@@ -442,10 +454,9 @@ const renderPropagationFeature = (parentId: string, data: { parent: Feature; chi
               isClickedOutOfModal ? "scale-105" : "scale-100"
             }`}
           >
-            {/* Header */}
             <div className="flex flex-row sm:flex-row sm:items-center justify-between gap-2 mb-4">
               <h2 className="text-base sm:text-xl font-semibold">
-                Following Permission Propagate
+                {strings.following_permission_propagate}
               </h2>
               <button
                 onClick={handleDisableToggle}
@@ -456,13 +467,14 @@ const renderPropagationFeature = (parentId: string, data: { parent: Feature; chi
               </button>
             </div>
 
-            <p className="text-sm sm:text-base mb-4">Selected permissions</p>
+            <p className="text-sm sm:text-base mb-4">
+              {strings.selected_permissions}
+            </p>
 
-            {/* Features Display */}
             <div
-              className={`space-y-3 overflow-y-auto max-h-[60vh] pr-2 ${styles["hide-scrollbar"]} ${
-                isDisabled ? "opacity-50" : ""
-              }`}
+              className={`space-y-3 overflow-y-auto max-h-[60vh] pr-2 ${
+                styles["hide-scrollbar"]
+              } ${isDisabled ? "opacity-50" : ""}`}
             >
               {hasVisibleFeatures ? (
                 Object.entries(visibleHierarchy).map(([parentId, data]) =>
@@ -470,24 +482,25 @@ const renderPropagationFeature = (parentId: string, data: { parent: Feature; chi
                 )
               ) : (
                 <div className="text-center py-8">
-                  <p className="text-sm text-gray-400">No features selected.</p>
+                  <p className="text-sm text-gray-400">
+                    {strings.no_features_selected}
+                  </p>
                 </div>
               )}
             </div>
 
-            {/* Footer Buttons */}
             <div className="flex justify-end mt-6 space-x-2">
               <button
                 onClick={handlePropagationCancel}
                 className="px-4 py-2 bg-gray-200 rounded-[8px] hover:bg-gray-300 text-sm sm:text-base"
               >
-                Cancel
+                {strings.cancel_button}
               </button>
               <button
                 onClick={handleSubmit}
                 className="px-4 py-2 bg-[#285D76] rounded-[8px] text-white hover:bg-[#1e4a5f] text-sm sm:text-base"
               >
-                Confirm
+                {strings.confirm_btn}
               </button>
             </div>
           </div>

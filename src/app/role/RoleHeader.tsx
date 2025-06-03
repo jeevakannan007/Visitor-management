@@ -38,7 +38,7 @@ const TableHeader: React.FC<Props> = ({ headers }) => {
                   : "hover:bg-gray-200"
                 : ""
             }`}
-            onClick={() => header.label && handleIconToggle(index)} // Only allow click if label present
+            onClick={() => header.label && handleIconToggle(index)}
           >
             <div className="flex items-center justify-start truncate whitespace-nowrap overflow-hidden">
               {header.label}

@@ -1,6 +1,8 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { Dialog } from "@headlessui/react";
 import { XMarkIcon } from "@heroicons/react/24/outline";
+import strings from "../stringFiles/dashboard/role.json";
+
 import ReactFlow, {
   Node,
   Edge,
@@ -77,12 +79,10 @@ const RoleHierarchyView: React.FC<RoleHierarchyViewProps> = ({
   };
 
   const handleOutModal2 = () => {
-    // if (e.target === e.currentTarget) {
     setIsClickedOutOfModal(true);
     setTimeout(() => {
       setIsClickedOutOfModal(false);
     }, 300);
-    // }
   };
 
   const createHierarchy = useCallback(() => {
@@ -91,7 +91,6 @@ const RoleHierarchyView: React.FC<RoleHierarchyViewProps> = ({
     const levelMap = new Map<number, number>();
     const nodeMap = new Map<number, Node>();
 
-    // First pass: create level mapping
     roles.forEach((role) => {
       const level = role.roleParentId
         ? (levelMap.get(role.roleParentId) || 0) + 1
@@ -99,7 +98,6 @@ const RoleHierarchyView: React.FC<RoleHierarchyViewProps> = ({
       levelMap.set(role.roleId, level);
     });
 
-    // Second pass: create nodes
     roles.forEach((role) => {
       const level = levelMap.get(role.roleId) || 0;
       const node: Node = {
@@ -136,7 +134,6 @@ const RoleHierarchyView: React.FC<RoleHierarchyViewProps> = ({
       nodeMap.set(role.roleId, node);
     });
 
-    // Third pass: create edges
     roles.forEach((role) => {
       if (
         role.roleParentId !== null &&
@@ -154,7 +151,6 @@ const RoleHierarchyView: React.FC<RoleHierarchyViewProps> = ({
       }
     });
 
-    // Fourth pass: adjust vertical positions to avoid overlap
     const levelCounts = new Map<number, number>();
     roles.forEach((role) => {
       const level = levelMap.get(role.roleId) || 0;
@@ -197,7 +193,7 @@ const RoleHierarchyView: React.FC<RoleHierarchyViewProps> = ({
         >
           <div className="flex flex-row justify-between items-center gap-2">
             <Dialog.Title className="text-base sm:text-lg md:text-xl font-semibold">
-              Role Hierarchy
+              {strings.role_hierarchy}
             </Dialog.Title>
             <button
               onClick={onClose}
