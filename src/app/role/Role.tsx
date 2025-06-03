@@ -753,7 +753,7 @@ const Role = ({ onToggleMenu }: RoleProps) => {
                                     >
                                       <div className="flex flex-col text-sm sm:text-base bg-gray-50 border border-gray-300 rounded-md p-2 w-full min-w-0">
                                         {" "}
-                                        {/* Added min-w-0 */}
+                                        
                                         <span className="text-[15px] text-[#212529] ml-3 break-words">
                                           {child.label}
                                         </span>

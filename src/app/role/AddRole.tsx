@@ -308,7 +308,7 @@ const AddRole = ({
     const isOpen = propagationOpenFeatures.includes(parent.id);
     const hasChildren = children.length > 0;
 
-    // ✅ Calculate selection based on existing `everSelectedFeatures`
+   
     const eligibleChildren = children.filter(
       (child) =>
         everSelectedFeatures[child.id] &&
