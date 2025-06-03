@@ -35,6 +35,11 @@ The easiest way to deploy your Next.js app is to use the [Vercel Platform](https
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
 
+## 🚀 Version 2.1.2
+
+- [x] Hot fix
++ Changed the base URL to point to the production environment for the APIs
+
 ## 🚀 Version 2.1.1
 
 - [x] Hot fix
