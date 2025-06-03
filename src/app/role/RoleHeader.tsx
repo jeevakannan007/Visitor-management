@@ -16,9 +16,8 @@ const TableHeader: React.FC<Props> = ({ headers }) => {
   const [activeIndex, setActiveIndex] = React.useState<number | null>(null);
 
   const handleIconToggle = (index: number) => {
-    setActiveIndex((prev) => (prev === index ? null : index));
+    setActiveIndex( index);
     setToggledIcons((prev) => ({
-      ...prev,
       [index]: !prev[index],
     }));
   };
@@ -31,16 +30,17 @@ const TableHeader: React.FC<Props> = ({ headers }) => {
             key={index}
             className={`pl-3 pr-2 py-3 select-none box-border ${
               header.responsive ? "w-auto" : `w-[${header.width}]`
-            } bg-[#F4F6F7] cursor-pointer ${
+            } bg-[#F4F6F7]  ${
               header.label
                 ? activeIndex === index
                   ? "bg-gray-200"
-                  : "hover:bg-gray-200"
+                  : ""
                 : ""
-            }`}
+            } ${header.hasDropdownIcon && 'cursor-pointer'}`}
             onClick={() => header.label && handleIconToggle(index)}
+            title={`${header.hasDropdownIcon ? (activeIndex === index ? (!toggledIcons[index] ? 'Arrange in descending order' : 'Arrange in Ascending order') : "click to sort") : '' }`}
           >
-            <div className="flex items-center justify-start truncate whitespace-nowrap overflow-hidden">
+            <div className="flex items-center justify-start truncate whitespace-nowrap overflow-hidden" >
               {header.label}
               {header.hasDropdownIcon && (
                 <img
@@ -50,7 +50,7 @@ const TableHeader: React.FC<Props> = ({ headers }) => {
                       : "/sortDescIcon.svg"
                   }
                   alt="Toggle Icon"
-                  className="w-[12px] h-[12px] ml-2 mr-4 cursor-pointer"
+                  className="w-[12px] h-[12px] ml-2 mr-4"
                 />
               )}
             </div>
