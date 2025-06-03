@@ -436,7 +436,7 @@ const CreateRoleForm: React.FC<CreateRoleFormProps> = ({
               type="checkbox"
               checked={areAllChildrenChecked}
               onChange={handleParentToggle}
-              className="w-4 h-4 text-white bg-white  checked:bg-blue-500 border border-gray-300 rounded appearance-none checked:appearance-auto cursor-pointer"
+              className="w-4 h-4  min-w-4 min-h-4  text-white bg-white  checked:bg-blue-500 border border-gray-300 rounded appearance-none checked:appearance-auto cursor-pointer"
             />
             <span className="text-sm text-[#373D42]">{feature.label}</span>
           </label>
@@ -477,7 +477,7 @@ const CreateRoleForm: React.FC<CreateRoleFormProps> = ({
                       e.stopPropagation();
                       handleChildToggle(sub.id);
                     }}
-                    className="w-4 h-4 text-white  bg-white checked:bg-blue-500 border border-gray-300 rounded appearance-none checked:appearance-auto cursor-pointer disabled:cursor-not-allowed"
+                    className="w-4 h-4  min-w-4 min-h-4  text-white  bg-white checked:bg-blue-500 border border-gray-300 rounded appearance-none checked:appearance-auto cursor-pointer disabled:cursor-not-allowed"
                   />
                   <span
                     className={`text-sm  text-[#373D42] ${

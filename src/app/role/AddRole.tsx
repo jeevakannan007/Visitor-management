@@ -84,15 +84,7 @@ const AddRole = ({
       setInitialSelectedFeatures(selectedFeatures);
       setInitialIsDisabled(isDisabled);
 
-      setEverSelectedFeatures((prevEver) => ({
-        ...prevEver,
-        ...Object.keys(selectedFeatures).reduce((acc, key) => {
-          if (selectedFeatures[key]) {
-            acc[key] = true;
-          }
-          return acc;
-        }, {} as Record<string, boolean>),
-      }));
+      setEverSelectedFeatures(selectedFeatures);
 
       const initialDropdownState: string[] = [];
 
@@ -108,6 +100,7 @@ const AddRole = ({
   };
 
   const handleSave = (roleData: RoleData) => {
+    console.log("role2", roleData);
     setNewRoleData(roleData);
     onSave(roleData);
   };
@@ -239,6 +232,7 @@ const AddRole = ({
   const handleChildToggle = (childId: string) => {
     if (isDisabled) return;
 
+    console.log("Toggling child:", childId);
     const newState = !selectedFeatures[childId];
 
     let updatedFeatures = {
@@ -265,10 +259,12 @@ const AddRole = ({
     if (!parentFeature) return;
 
     const isCurrentlySelected = selectedFeatures[parentId];
+    console.log("isCurrentlySelected::", isCurrentlySelected);
 
     const newParentState = !isCurrentlySelected;
 
     let updatedFeatures = {
+      ...selectedFeatures,
       [parentId]: newParentState,
     };
 
@@ -279,6 +275,7 @@ const AddRole = ({
           (!isSubscription || child.featureIncludedplan)
         ) {
           updatedFeatures[child.id] = newParentState;
+          console.log("newParentState::", newParentState);
 
           if (newParentState) {
             setEverSelectedFeatures((prev) => ({
@@ -298,6 +295,7 @@ const AddRole = ({
     }
 
     setSelectedFeatures(updatedFeatures);
+    console.log(updatedFeatures);
 
     if (
       newParentState &&
@@ -312,6 +310,7 @@ const AddRole = ({
 
   const handleDisableToggle = () => {
     if (!isDisabled) {
+      console.log("Disabling - saving current state and clearing checkboxes");
       setPrevSelectedFeatures({ ...selectedFeatures });
 
       const clearedFeatures: Record<string, boolean> = {};
@@ -320,6 +319,7 @@ const AddRole = ({
       });
       setSelectedFeatures(clearedFeatures);
     } else {
+      console.log("Enabling - restoring previous state");
       setSelectedFeatures({ ...prevSelectedFeatures });
     }
     setIsDisabled((prev) => !prev);
@@ -489,6 +489,7 @@ const AddRole = ({
               )}
             </div>
 
+            {/* Footer Buttons */}
             <div className="flex justify-end mt-6 space-x-2">
               <button
                 onClick={handlePropagationCancel}

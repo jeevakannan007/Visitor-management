@@ -507,27 +507,28 @@ const Role = ({ onToggleMenu }: RoleProps) => {
           </div>
 
           <div className="flex sm:w-[157px] w-[77px] h-[40px] my-auto mr-4 justify-end">
-            <button
-              className={`primary-btn w-[149px] h-[40px]  rounded-md flex items-center ml-4`}
-              onClick={() => {
-                setRoleToEdit(null);
-                setShowAddRole(true);
-              }}
-            >
-              <i className="flex items-center justify-center pl-2 min-w-[14px] min-h-[14px]">
-                <img
-                  src="/AddVisitorBtnIcon.svg"
-                  alt="icon"
-                  className="w-[14px] h-[14px] mr-[8px] ml-[12px]"
-                />
-              </i>
+           <button
+  className="primary-btn w-[149px] h-[40px] rounded-md flex items-center ml-4"
+  onClick={() => {
+    setRoleToEdit(null);
+    setShowAddRole(true);
+  }}
+  title="Add Role"  
+>
+  <i className="flex items-center justify-center pl-2 min-w-[14px] min-h-[14px]">
+    <img
+      src="/AddVisitorBtnIcon.svg"
+      alt="icon"
+      className="w-[14px] h-[14px] mr-[8px] ml-[12px]"
+    />
+  </i>
 
-              <div className="font-medium ml-1 mr-3">
-                {strings.add_btn}
+  <div className="font-medium ml-1 mr-3">
+    {strings.add_btn}
 
-                <span className="sm:inline hidden ">{strings.role_btn}</span>
-              </div>
-            </button>
+    <span className="sm:inline hidden">{strings.role_btn}</span>
+  </div>
+</button>
 
             {isroleherrarchy && (
               <RoleHeirarchy onClose={() => setIsRoleHierarchy(false)} />
