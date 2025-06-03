@@ -100,7 +100,6 @@ const AddRole = ({
   };
 
   const handleSave = (roleData: RoleData) => {
-    console.log("role2", roleData);
     setNewRoleData(roleData);
     onSave(roleData);
   };
@@ -142,29 +141,9 @@ const AddRole = ({
     setShowCreateRoleModal(true);
   };
 
-  const toggleFeatureDropdown = (id: string) => {
-    setOpenFeatures((prev) =>
-      prev.includes(id) ? prev.filter((f) => f !== id) : [...prev, id]
-    );
-  };
-
   const togglePropagationDropdown = (id: string) => {
     setPropagationOpenFeatures((prev) =>
       prev.includes(id) ? prev.filter((f) => f !== id) : [...prev, id]
-    );
-  };
-
-  const areAllChildrenSelected = (parentFeature: Feature): boolean => {
-    if (!parentFeature.children || parentFeature.children.length === 0)
-      return false;
-
-    const eligibleChildren = parentFeature.children.filter(
-      (child) => !isSubscription || child.featureIncludedplan
-    );
-
-    return (
-      eligibleChildren.length > 0 &&
-      eligibleChildren.every((child) => selectedFeatures[child.id])
     );
   };
 
@@ -174,7 +153,9 @@ const AddRole = ({
     features.forEach((parent) => {
       if (parent.children && parent.children.length > 0) {
         const eligibleChildren = parent.children.filter(
-          (child) => !isSubscription || child.featureIncludedplan
+          (child) =>
+            everSelectedFeatures[child.id] &&
+            (!isSubscription || child.featureIncludedplan)
         );
 
         const allChildrenSelected =
@@ -232,7 +213,6 @@ const AddRole = ({
   const handleChildToggle = (childId: string) => {
     if (isDisabled) return;
 
-    console.log("Toggling child:", childId);
     const newState = !selectedFeatures[childId];
 
     let updatedFeatures = {
@@ -259,7 +239,6 @@ const AddRole = ({
     if (!parentFeature) return;
 
     const isCurrentlySelected = selectedFeatures[parentId];
-    console.log("isCurrentlySelected::", isCurrentlySelected);
 
     const newParentState = !isCurrentlySelected;
 
@@ -275,7 +254,6 @@ const AddRole = ({
           (!isSubscription || child.featureIncludedplan)
         ) {
           updatedFeatures[child.id] = newParentState;
-          console.log("newParentState::", newParentState);
 
           if (newParentState) {
             setEverSelectedFeatures((prev) => ({
@@ -295,7 +273,6 @@ const AddRole = ({
     }
 
     setSelectedFeatures(updatedFeatures);
-    console.log(updatedFeatures);
 
     if (
       newParentState &&
@@ -310,7 +287,6 @@ const AddRole = ({
 
   const handleDisableToggle = () => {
     if (!isDisabled) {
-      console.log("Disabling - saving current state and clearing checkboxes");
       setPrevSelectedFeatures({ ...selectedFeatures });
 
       const clearedFeatures: Record<string, boolean> = {};
@@ -319,7 +295,6 @@ const AddRole = ({
       });
       setSelectedFeatures(clearedFeatures);
     } else {
-      console.log("Enabling - restoring previous state");
       setSelectedFeatures({ ...prevSelectedFeatures });
     }
     setIsDisabled((prev) => !prev);
@@ -330,10 +305,21 @@ const AddRole = ({
     data: { parent: Feature; children: ChildFeature[] }
   ) => {
     const { parent, children } = data;
-    const isParentSelected = selectedFeatures[parent.id];
-    const wasParentEverSelected = everSelectedFeatures[parent.id];
     const isOpen = propagationOpenFeatures.includes(parent.id);
     const hasChildren = children.length > 0;
+
+    // ✅ Calculate selection based on existing `everSelectedFeatures`
+    const eligibleChildren = children.filter(
+      (child) =>
+        everSelectedFeatures[child.id] &&
+        (!isSubscription || child.featureIncludedplan)
+    );
+
+    const allChildrenSelected =
+      eligibleChildren.length > 0 &&
+      eligibleChildren.every((child) => selectedFeatures[child.id]);
+
+    const isParentSelected = allChildrenSelected || selectedFeatures[parent.id];
 
     return (
       <div key={parentId} className="mb-4 border border-gray-200 rounded-lg">
@@ -489,7 +475,6 @@ const AddRole = ({
               )}
             </div>
 
-            {/* Footer Buttons */}
             <div className="flex justify-end mt-6 space-x-2">
               <button
                 onClick={handlePropagationCancel}

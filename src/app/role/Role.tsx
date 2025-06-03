@@ -236,7 +236,7 @@ const Role = ({ onToggleMenu }: RoleProps) => {
       setTotalRoles(predefinedRoles.length);
       setTotalPages(Math.ceil(predefinedRoles.length / ITEMS_PER_PAGE));
       setIsRoleLoading(false);
-    }, 500); // Simulate API delay
+    }, 500); 
   }, []);
 
   useEffect(() => {
@@ -329,7 +329,7 @@ const Role = ({ onToggleMenu }: RoleProps) => {
   };
 
   const handleSaveRole = (role: RoleData) => {
-    console.log(role);
+    
 
     setIsRoleLoading(true);
 

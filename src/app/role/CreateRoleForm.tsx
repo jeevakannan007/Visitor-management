@@ -2,7 +2,6 @@ import React, { Children, useEffect, useState } from "react";
 import strings from "../stringFiles/dashboard/role.json";
 import styles from "./scroll.module.css";
 import toast from "react-hot-toast";
-import { Select } from "react-day-picker";
 
 interface RoleData {
   id?: number;
@@ -38,17 +37,6 @@ type Feature = {
     featureIncludedplan: boolean;
   }[];
 };
-
-function getAllChildrenIds(feature: Feature): string[] {
-  let ids: string[] = [];
-  if (feature.children) {
-    for (const child of feature.children) {
-      ids.push(child.id);
-      ids = ids.concat(getAllChildrenIds(child));
-    }
-  }
-  return ids;
-}
 
 export const features: Feature[] = [
   {
@@ -262,6 +250,7 @@ const CreateRoleForm: React.FC<CreateRoleFormProps> = ({
   const [isRoleHerirachyisrequired, setIsRoleHierarchyisRequired] =
     useState(true);
   const [isRoleOpen, setIsRoleOpen] = useState(false);
+  const roles = [strings.superadmin_label, "ADMIN", "User"];
 
   const [selectedRoles, setSelectedRoles] = useState({
     role1: false,
@@ -270,7 +259,7 @@ const CreateRoleForm: React.FC<CreateRoleFormProps> = ({
   });
   const [showRolePropagateModel, setShowRolePropagateModel] = useState(false);
 
-  const [selectedRole, setSelectedRole] = useState("");
+  const [selectedRole, setSelectedRole] = React.useState("");
   const [selectedParentRole, setSelectedParentRole] = useState("");
 
   const handleSelect = (role: string) => {
@@ -290,13 +279,6 @@ const CreateRoleForm: React.FC<CreateRoleFormProps> = ({
       setSelectedFeatures({});
     }
   }, [roleToEdit, initialData]);
-
-  const handlecheckbox = (role: keyof typeof selectedRoles) => {
-    setSelectedRoles((prev) => ({
-      ...prev,
-      [role]: !prev[role],
-    }));
-  };
 
   const [errors, setErrors] = useState({
     name: "",
@@ -363,8 +345,6 @@ const CreateRoleForm: React.FC<CreateRoleFormProps> = ({
     const allChildrenSelected =
       feature.children?.length &&
       feature.children.every((child) => selectedFeatures[child.id]);
-
-    const isParentSelected = allChildrenSelected;
 
     const handleParentToggle = () => {
       const newState = !selectedFeatures[feature.id];
@@ -619,12 +599,19 @@ const CreateRoleForm: React.FC<CreateRoleFormProps> = ({
                     onClick={(e) => e.stopPropagation()}
                     className="mt-2 bg-white  border rounded-md  shadow-sm"
                   >
-                    <label
-                      className="flex items-center gap-2 cursor-pointer p-2 hover:bg-gray-100"
-                      onClick={() => handleSelect(strings.superadmin_label)}
-                    >
-                      {strings.superadmin_label}
-                    </label>
+                    <div>
+                      {roles.map((role) => (
+                        <label
+                          key={role}
+                          className={`flex items-center gap-2 cursor-pointer p-2 hover:bg-gray-100 ${
+                            selectedRole === role ? "bg-blue-100" : ""
+                          }`}
+                          onClick={() => handleSelect(role)}
+                        >
+                          {role}
+                        </label>
+                      ))}
+                    </div>
                   </div>
                 )}
               </div>
