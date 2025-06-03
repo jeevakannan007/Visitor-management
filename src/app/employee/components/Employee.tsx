@@ -89,20 +89,6 @@ function Employee({ onToggleMenu }: EmployeeProps) {
     setIsEmployeePageLoading(false);
   }, []);
 
-  useEffect(() => {
-    fetchPermissionList();
-  }, []);
-
-  const fetchPermissionList = async () => {
-    const response = await getFeaturePermissionList();
-
-    if (response.status_code === 200) {
-      setLocalStorageItem(
-        "Permission_list",
-        JSON.stringify(response.body.feature_permission_list)
-      );
-    }
-  };
 
   useEffect(() => {fetchEmployees()}, [columnSortValue])
 
@@ -155,9 +141,11 @@ function Employee({ onToggleMenu }: EmployeeProps) {
       sortKey === key && sortOrder === strings.asc_order ? "desc" : "asc";
     setSortKey(key);
     setSortOrder(order);
+    
     const columnKey =
       (order === strings.desc_order ? "-" : "") + employeeColumnName[key];
     setColumnSortValue(columnKey);
+    setCurrentPage(1);
   };
 
   const handleSearchIconClick = () => {
@@ -582,7 +570,7 @@ function Employee({ onToggleMenu }: EmployeeProps) {
                                   setDeleteEmployeeId(null);
                                   setShowDeleteEmployeePopUp(false);
                                 }}
-                                className="p-auto border border-[#A6B4BA] md:w-[208px] w-[120px] h-[40px] rounded-[8px] cursor-pointer"
+                                className="p-auto border border-[#A6B4BA] md:w-[208px] w-[145px] h-[40px] rounded-[8px] cursor-pointer"
                               >
                                 {strings.cancel_button}
                               </button>
@@ -591,7 +579,7 @@ function Employee({ onToggleMenu }: EmployeeProps) {
                                   e.stopPropagation();
                                   handleConfirmedDelete(deleteEmployeeId);
                                 }}
-                                className="p-auto  bg-blue-500 rounded-[8px] primary-btn md:w-[208px] w-[120px] h-[40px] flex items-center justify-center cursor-pointer"
+                                className="p-auto  bg-blue-500 rounded-[8px] primary-btn md:w-[208px] w-[145px] h-[40px] flex items-center justify-center cursor-pointer"
                               >
                                 {isDeleteBtnLoading ? (
                                   <svg

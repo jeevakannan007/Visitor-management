@@ -3,11 +3,13 @@
 import React, { useState, useEffect } from "react";
 import ConfirmSignOut from "./ConfirmSignOut";
 import strings from "./stringFiles/dashboard/sideMenu.json";
-import { removeAllLocalStorageItem } from "./utils/helpers";
+import { removeAllLocalStorageItem, setLocalStorageItem } from "./utils/helpers";
 import { removeToken } from "./utils/CookiesManagement";
 import { usePathname, useRouter } from "next/navigation";
 import { hasPagePermission } from "./RBAC-utilities/permission";
 import MainSkeletonLoader from "../Loader/MainSkeletonLoader";
+import { getFeaturePermissionList } from "./utils/apiServices";
+import toast from "react-hot-toast";
 
 const DoorwayLayout = ({ children }: { children: React.ReactNode }) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -30,6 +32,30 @@ const DoorwayLayout = ({ children }: { children: React.ReactNode }) => {
     else if (pathname.startsWith("/dashboard")) setActiveComponent("dashboard");
     else setActiveComponent("");
   }, [pathname]);
+
+  useEffect(() => {
+    fetchPermissionList();
+  }, [pathname]);
+
+  const fetchPermissionList = async () => {
+    try {
+      const response = await getFeaturePermissionList();
+
+      if (response.status_code === 200) {
+        setLocalStorageItem(
+          "Permission_list",
+          JSON.stringify(response.body.feature_permission_list)
+        );
+      }
+      else {
+        toast.dismiss();
+        toast.error(response.message);
+      }
+    } catch (error) {
+      toast.dismiss();
+      toast.error((error as Error)?.message);
+    }
+  };
 
   const handleNavigation = (path: string) => {
     router.push(path);

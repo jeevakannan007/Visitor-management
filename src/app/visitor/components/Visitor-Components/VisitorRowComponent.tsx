@@ -6,6 +6,8 @@ import strings from "../../../stringFiles/dashboard/visitor.json";
 import { updateCheckOutVisitorById } from "@/src/app/utils/apiServices";
 import toast from "react-hot-toast";
 import { hasPermission } from "@/src/app/RBAC-utilities/permission";
+import commonStrings from '../../../stringFiles/common-strings.json';
+import ProfileImageViewer from "@/src/app/ProfileImageViewer";
 
 interface VisitorData {
     entry_id: string;
@@ -39,7 +41,7 @@ const VisitorRowComponent: React.FC<Props> = ({ visitorData, index }) => {
     const [isProfileBoxOpen, setIsProfileBoxOpen] = useState(false);
     const [isDropdownOpen, setIsDropdownOpen] = useState(false);
     const [position, setPosition] = useState({ top: 0, left: 0 });
-
+    const [isImageClicked, setIsImageClicked] = useState<boolean>(false);
     const nameRef = useRef<HTMLSpanElement>(null);
     const hostNameRef = useRef<HTMLTableCellElement>(null);
     const dropdownRef = useRef<HTMLDivElement>(null);
@@ -81,7 +83,7 @@ const VisitorRowComponent: React.FC<Props> = ({ visitorData, index }) => {
                 let menuHeight = 0;
                 let aboveHeight = 0;
                
-                if(hasPermission("visitor.checkout") && status !== strings.check_out_value) {
+                if(hasPermission(commonStrings.visitor_checkout) && status !== strings.check_out_value) {
                     menuHeight += 44;
                     aboveHeight -= 40;
                 }
@@ -148,6 +150,12 @@ const VisitorRowComponent: React.FC<Props> = ({ visitorData, index }) => {
                         <img
                             src={visitorData.visitor_image || "/defaultUserPic.svg"}
                             className="w-[24px] h-[24px] rounded-full shrink-0"
+                             onClick={(e) => {
+                                if(visitorData.visitor_image) {
+                                    e.stopPropagation();
+                                    setIsImageClicked(true);
+                                }
+                            }}
                         />
                         <span
                             ref={nameRef}
@@ -181,29 +189,25 @@ const VisitorRowComponent: React.FC<Props> = ({ visitorData, index }) => {
 
 
                 <td
-                    className={`pl-2 pr-3  py-[0.73%] w-[52px] text-blue-500  relative ${(hasPermission("visitor.update") || (hasPermission("visitor.checkout") && status !== strings.check_out_value) || hasPermission("visitor.delete")) ? 'cursor-pointer' : 'pointer-events-none'}`}
-                    ref={buttonRef} onClick={(e) => {
+                        className={`pl-2 pr-3  py-[0.73%] w-[52px] text-blue-500  relative ${(hasPermission(commonStrings.visitor_checkout) && status !== strings.check_out_value)  ? 'cursor-pointer' : 'pointer-events-none'}`}                    
+                        ref={buttonRef} onClick={(e) => {
                         e.stopPropagation();
                         toggleMenu();
                     }}>
-                    <img src="/optionsVisitorIcon.svg" className="w-8 h-8" />
+                    <img src="/optionsVisitorIcon.svg" className="min-w-8 min-h-8" />
 
                     {isDropdownOpen && (
                         <div
                             ref={dropdownRef}
-                            className={`absolute w-[174px] font-normal bg-white shadow-lg rounded-lg border border-gray-300 z-50 transition-all  ${(status === strings.check_out_value || !hasPermission("visitor.checkout")) && 'hidden'}`}
+                            className={`absolute w-[174px] font-normal bg-white shadow-lg rounded-lg border border-gray-300 z-50 transition-all  ${(status === strings.check_out_value || !hasPermission(commonStrings.visitor_checkout)) && 'hidden'}`}                            
                             style={{ top: `${position.top}px`, left: `${position.left}px` }}
                         >
                             <div className={`px-1 py-2 `}>
-                                <div className={`hover:bg-blue-100 text-blue-600 rounded-md  px-2 py-2 cursor-pointer hidden ${!hasPermission("visitor.update") && 'hidden'}`}>
-                                    {strings.modify_option}
-                                </div>
-                                <div className={`hover:bg-gray-100 text-gray-800 px-2 py-2 rounded-md cursor-pointer ${(status === strings.check_out_value || !hasPermission("visitor.checkout")) && 'hidden'}`} onClick={handleConfirmCheckOutOpen}>
+                               
+                                <div className={`hover:bg-gray-100 text-gray-800 px-2 py-2 rounded-md cursor-pointer ${(status === strings.check_out_value || !hasPermission(commonStrings.visitor_checkout)) && 'hidden'}`} onClick={handleConfirmCheckOutOpen}>
                                     {strings.mark_checkout_options}
                                 </div>
-                                <div className={`hover:bg-red-100 text-red-600 px-2 py-2 rounded-md cursor-pointer hidden ${!hasPermission("visitor.delete") && 'hidden'}`}>
-                                    {strings.delete_options}
-                                </div>
+                               
                             </div>
                         </div>
                     )}
@@ -221,6 +225,12 @@ const VisitorRowComponent: React.FC<Props> = ({ visitorData, index }) => {
                     visitor={visitorData}
                     onClose={() => setIsProfileBoxOpen(false)}
                 />
+            )}
+             {isImageClicked && (
+                <ProfileImageViewer
+                onClose={() => setIsImageClicked(false)}
+                profileSrc={visitorData.visitor_image}
+ />
             )}
         </>
     );
