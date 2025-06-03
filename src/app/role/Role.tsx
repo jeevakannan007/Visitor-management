@@ -492,17 +492,12 @@ const Role = ({ onToggleMenu }: RoleProps) => {
               }}
             >
               <div
-                className="font-medium ml-4 mr-4 block sm:hidden"
+                className="font-medium ml-4 mr-4 flex"
                 title="Role Hierarchy"
               >
                 {strings.role_btn}
-                <span className="hidden">{strings.heirarchy_btn}</span>
-              </div>
-
-              <div className="font-medium ml-4 mr-4 hidden sm:block">
-                {strings.role_btn}
-                <span className="sm:inline">{strings.heirarchy_btn}</span>
-              </div>
+                <span className="hidden sm:inline ml-1">{strings.heirarchy_btn}</span>
+              </div>             
             </button>
           </div>
 

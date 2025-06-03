@@ -370,3 +370,7 @@ input[type="checkbox" i] {
 .password_input {
   padding-right: 35px !important;
 }
+
+.react-flow {
+  overflow: auto !important;
+} 
