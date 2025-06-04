@@ -28,7 +28,7 @@ const DoorwayLayout = ({ children }: { children: React.ReactNode }) => {
 
   useEffect(() => {
     if (pathname.startsWith("/employee")) setActiveComponent("employee");
-    if (pathname.startsWith("/role")) setActiveComponent("role");
+    else if (pathname.startsWith("/role")) setActiveComponent("role");
     else if (pathname.startsWith("/visitor")) setActiveComponent("visitor");
     else if (pathname.startsWith("/dashboard")) setActiveComponent("dashboard");
     else setActiveComponent("");

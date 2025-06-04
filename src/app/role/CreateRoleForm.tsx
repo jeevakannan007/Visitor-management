@@ -2,7 +2,6 @@ import React, { Children, useEffect, useState } from "react";
 import strings from "../stringFiles/dashboard/role.json";
 import styles from "./scroll.module.css";
 import toast from "react-hot-toast";
-import RoleHeirarchy from "./RoleHeirarchyModel";
 
 interface RoleData {
   id?: number;
@@ -25,7 +24,6 @@ interface CreateRoleFormProps {
     React.SetStateAction<Record<string, boolean>>
   >;
   roleHirerchy: boolean;
-
 }
 
 type Feature = {
@@ -240,7 +238,7 @@ const CreateRoleForm: React.FC<CreateRoleFormProps> = ({
   initialData,
   selectedFeatures,
   setSelectedFeatures,
-  roleHirerchy
+  roleHirerchy,
 }) => {
   const [name, setName] = useState("");
   const [isClosing, setIsClosing] = useState(false);
@@ -249,13 +247,11 @@ const CreateRoleForm: React.FC<CreateRoleFormProps> = ({
 
   const [openFeatures, setOpenFeatures] = useState<string[]>([]);
 
-  const [isEditing, setIsEditing] = useState(false);
-  const [isSubscription, setIsSubscription] = useState(!true);
-  
+  const [isSubscription, setIsSubscription] = useState(true);
+
   const [isRoleOpen, setIsRoleOpen] = useState(false);
   const roles = [strings.superadmin_label, "ADMIN", "User"];
 
-  
   const [showRolePropagateModel, setShowRolePropagateModel] = useState(false);
 
   const [selectedRole, setSelectedRole] = React.useState("");
@@ -341,10 +337,6 @@ const CreateRoleForm: React.FC<CreateRoleFormProps> = ({
   const renderFeature = (feature: Feature) => {
     const isOpen = openFeatures.includes(feature.id);
 
-    const allChildrenSelected =
-      feature.children?.length &&
-      feature.children.every((child) => selectedFeatures[child.id]);
-
     const handleParentToggle = () => {
       const newState = !selectedFeatures[feature.id];
 
@@ -355,7 +347,7 @@ const CreateRoleForm: React.FC<CreateRoleFormProps> = ({
           updated[feature.id] = true;
 
           feature.children?.forEach((child) => {
-            if (child.featureIncludedplan) {
+            if (!isSubscription || child.featureIncludedplan) {
               updated[child.id] = true;
             }
           });
@@ -434,11 +426,12 @@ const CreateRoleForm: React.FC<CreateRoleFormProps> = ({
             {feature.children.map((sub) => (
               <label
                 key={sub.id}
-                title={ isSubscription ?
-                  sub.featureIncludedplan
-                    ? "this feature is included your  subscribed plan "
-                    : "this feature is not included in your subscribed plan" 
-                  : ''
+                title={
+                  isSubscription
+                    ? sub.featureIncludedplan
+                      ? "this feature is included your  subscribed plan "
+                      : "this feature is not included in your subscribed plan"
+                    : ""
                 }
                 className={`flex items-center justify-between gap-2 ${
                   sub.featureIncludedplan ? "cursor-pointer" : " "
@@ -448,10 +441,10 @@ const CreateRoleForm: React.FC<CreateRoleFormProps> = ({
                   <input
                     type="checkbox"
                     checked={
-                      isSubscription ?
-                      sub.featureIncludedplan
-                        ? !!selectedFeatures[sub.id]
-                        : false
+                      isSubscription
+                        ? sub.featureIncludedplan
+                          ? !!selectedFeatures[sub.id]
+                          : false
                         : !!selectedFeatures[sub.id]
                     }
                     disabled={isSubscription ? !sub.featureIncludedplan : false}
@@ -463,14 +456,16 @@ const CreateRoleForm: React.FC<CreateRoleFormProps> = ({
                   />
                   <span
                     className={`text-sm  text-[#373D42] ${
-                      isSubscription && !sub.featureIncludedplan && "opacity-60 "
+                      isSubscription &&
+                      !sub.featureIncludedplan &&
+                      "opacity-60 "
                     }  `}
                   >
                     {sub.label}
                   </span>
                 </div>
 
-                <div className={`ml-auto ${!isSubscription && 'invisible'}`}>
+                <div className={`ml-auto ${!isSubscription && "invisible"}`}>
                   {sub.featureIncludedplan ? (
                     <svg
                       className="w-6 h-6"

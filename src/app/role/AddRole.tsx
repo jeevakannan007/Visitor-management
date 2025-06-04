@@ -46,10 +46,7 @@ const AddRole = ({
   onSave,
   onClose,
   roleToEdit,
-  expandedItems,
-  setExpandedItems,
-  selectedRole,
-  roleHirerchy
+  roleHirerchy,
 }: AddRoleProps) => {
   const [isClickedOutOfModal, setIsClickedOutOfModal] = useState(false);
   const [isClosing, setIsClosing] = useState(false);
@@ -61,7 +58,7 @@ const AddRole = ({
   const [prevSelectedFeatures, setPrevSelectedFeatures] = useState<
     Record<string, boolean>
   >({});
-  const [openFeatures, setOpenFeatures] = useState<string[]>([]);
+
   const [isSubscription, setIsSubscription] = useState(true);
   const [newRoleData, setNewRoleData] = useState<RoleData | null>(null);
   const [showCreateRoleModal, setShowCreateRoleModal] = useState(true);
@@ -310,7 +307,6 @@ const AddRole = ({
     const isOpen = propagationOpenFeatures.includes(parent.id);
     const hasChildren = children.length > 0;
 
-   
     const eligibleChildren = children.filter(
       (child) =>
         everSelectedFeatures[child.id] &&
@@ -346,7 +342,8 @@ const AddRole = ({
               <span
                 className={`font-semibold text-gray-800 text-sm ${
                   isDisabled ? "opacity-60" : ""
-                } `} onClick={(e) => {
+                } `}
+                onClick={(e) => {
                   e.stopPropagation();
                   handleParentToggle(parent.id);
                 }}
@@ -414,8 +411,7 @@ const AddRole = ({
                       className={`text-sm text-gray-700 ${
                         isDisabled ? "opacity-60" : " cursor-pointer"
                       }`}
-                       onClick={() => handleChildToggle(child.id)}
-
+                      onClick={() => handleChildToggle(child.id)}
                     >
                       {child.label}
                     </span>
@@ -521,7 +517,7 @@ const AddRole = ({
               onOpenPropagationModal={openPropagationModal}
               selectedFeatures={selectedFeatures}
               setSelectedFeatures={setSelectedFeatures}
-                roleHirerchy={roleHirerchy}
+              roleHirerchy={roleHirerchy}
             />
           )}
         </div>
