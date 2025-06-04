@@ -54,7 +54,7 @@ export default function Login() {
       storeToken(JSON.stringify(response.body.token));
       setLocalStorageItem("userInfo", JSON.stringify(response.body.userInfo));
       if(hasPagePermission("visitor"))
-        { 
+      { 
         router.replace("/visitor");
       }
       else if(hasPagePermission("employee")) {
