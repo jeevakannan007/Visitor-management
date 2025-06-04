@@ -3,7 +3,7 @@ import ContentLoader from 'react-content-loader';
 
 const MainSkeletonLoader = () => (
     <div className='flex flex-row h-screen bg-gray-200'>
-        <div className='w-[262px] h-full'>
+        <div className='w-[262px] h-full  hidden  md:block'>
             <ContentLoader
                 height="100%"
                 width="100%"
@@ -15,7 +15,7 @@ const MainSkeletonLoader = () => (
                 </rect>
             </ContentLoader>
         </div>
-        <div className='flex mx-4 my-5 h-[97%] w-full flex flex-col '>
+        <div className='flex mx-4 my-5 h-[97%] w-full flex-col '>
             <div className='flex mb-7 flex-row justify-between h-[35px]'>
                 <ContentLoader
                     height="100%"

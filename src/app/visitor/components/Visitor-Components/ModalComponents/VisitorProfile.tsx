@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import strings from "../../../../stringFiles/dashboard/visitor.json"
+import CommonModalComponent from '@/src/app/CommonModalComponent';
 
 
 interface VisitorForm {
@@ -39,8 +40,9 @@ const VisitorProfile: React.FC<Props> = ({ visitor, onClose }) => {
     };
 
     return (
-        <div className={`fixed inset-0 bg-black/50 flex justify-center items-center z-20 pl-[272px] box-border`} onClick={handleOutModal}>
-            <div className={`bg-white p-6 rounded-lg shadow-lg w-[492px] h-[365px] transition-all duration-300
+    <CommonModalComponent>
+      {(isClickedOutOfModal) => (            
+        <div className={`bg-white p-6 rounded-lg shadow-lg w-[372px] md:w-[492px] h-[365px] transition-all duration-300
             ${isClickedOutOfModal ? "scale-105" : "scale-100"}`}>
                 <div className='h-full w-full flex flex-col text-black font-inter'>
                     <div className=' h-[32px] w-full flex justify-between items-center'>
@@ -63,8 +65,8 @@ const VisitorProfile: React.FC<Props> = ({ visitor, onClose }) => {
                         <div className='w-[380px] h-full ml-3 flex justify-between items-center font-inter'>
 
                             <div className='flex flex-col justify-center'>
-                                <div className='text-[18px] font-medium text-[#373D42]'>{visitor.visitor_name.length > 25 ? visitor.visitor_name.slice(0, 25) + "..." : visitor.visitor_name}</div>
-                                <div className='text-[12px] font-normal text-[#7A8C96]'>{visitor.visitor_email && visitor.visitor_email.length > 35 ? visitor.visitor_email.slice(0, 35) +"...": visitor.visitor_email }</div>
+                               <div className='text-[18px] font-medium text-[#373D42]' title={visitor.visitor_name}>{visitor.visitor_name.length > 25 ? visitor.visitor_name.slice(0, 25) + "..." : visitor.visitor_name}</div>
+                                <div className='text-[12px] font-normal text-[#7A8C96]' title={visitor.visitor_email}>{visitor.visitor_email && visitor.visitor_email.length > 30 ? visitor.visitor_email.slice(0, 30) +"...": visitor.visitor_email }</div>
                             </div>
 
 
@@ -80,7 +82,7 @@ const VisitorProfile: React.FC<Props> = ({ visitor, onClose }) => {
                             </div>
                         </div>
                     </div>
-                    <div className='w-[444px] h-[181px] border border-[#A6B4BA] rounded-md mt-5'>
+                    <div className=' border border-[#A6B4BA] rounded-md mt-5'>
                         <div className='h-[53px] flex items-center ml-6 font-inter font-semibold '>
                             {strings.visitor_details_title}
                         </div>
@@ -122,7 +124,9 @@ const VisitorProfile: React.FC<Props> = ({ visitor, onClose }) => {
                     </div>
                 </div>
             </div>
-        </div>
+      )}
+      </CommonModalComponent>
+
     )
 }
 
