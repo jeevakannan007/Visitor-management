@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from "react";
 import CreateRoleForm from "./CreateRoleForm";
-import styles from "./scroll.module.css";
+import styles from "../scroll.module.css";
 import { features } from "./CreateRoleForm";
-import strings from "../stringFiles/dashboard/role.json";
+import strings from "../../stringFiles/dashboard/role.json";
 
 interface RoleData {
   id?: number;
@@ -452,7 +452,7 @@ const AddRole = ({
                 className="self-start sm:self-auto px-3 py-1 sm:px-4 sm:py-2 bg-gray-200 text-gray-600 text-xs sm:text-sm rounded-md border hover:bg-gray-300 transition-all"
                 aria-label="Toggle"
               >
-                {isDisabled ? "Enable" : "Disable"}
+                {isDisabled ? strings.enable : strings.disable}
               </button>
             </div>
 

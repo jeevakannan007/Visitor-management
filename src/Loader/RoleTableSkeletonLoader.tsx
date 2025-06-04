@@ -3,10 +3,9 @@ import ContentLoader from "react-content-loader";
 
 const RoleTableSkeletonLoader = () => {
   const columnConfigs = [
-    { width: "124px" },
-    { width: "164px" },
-    { width: "180px" },
-    
+    { width: "204px" },
+    { width: "204px" },
+    { width: "204px" },
     { width: "52px" },
   ];
   return (

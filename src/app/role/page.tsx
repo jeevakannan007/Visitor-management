@@ -1,13 +1,13 @@
-import React from 'react'
-import DoorwayLayout from '../DoorwaySideMenu'
-import Role from './Role'
+import React from "react";
+import DoorwayLayout from "../DoorwaySideMenu";
+import Role from "./component/Role";
 
 const page = () => {
   return (
     <DoorwayLayout>
-        <Role/>
+      <Role />
     </DoorwayLayout>
-  )
-}
+  );
+};
 
-export default page
+export default page;

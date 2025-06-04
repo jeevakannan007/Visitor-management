@@ -1,6 +1,6 @@
 import React, { Children, useEffect, useState } from "react";
-import strings from "../stringFiles/dashboard/role.json";
-import styles from "./scroll.module.css";
+import strings from "../../stringFiles/dashboard/role.json";
+import styles from "../scroll.module.css";
 import toast from "react-hot-toast";
 
 interface RoleData {
@@ -267,7 +267,7 @@ const CreateRoleForm: React.FC<CreateRoleFormProps> = ({
       setName(roleToEdit.name);
       setDescription(roleToEdit.description);
       setSelectedFeatures(roleToEdit.features);
-      setSelectedRole(roleToEdit.parentRole || "SuperAdmin");
+      setSelectedRole(roleToEdit.parentRole || strings.superadmin_label);
     } else {
       setName("");
       setDescription("");
@@ -290,7 +290,7 @@ const CreateRoleForm: React.FC<CreateRoleFormProps> = ({
     const newErrors = { name: "" };
 
     if (!name.trim()) {
-      newErrors.name = "Role name is required";
+      newErrors.name = strings.role_name_is_required;
       toast.error(newErrors.name, { id: "error1" });
       isValid = false;
     }
@@ -429,8 +429,8 @@ const CreateRoleForm: React.FC<CreateRoleFormProps> = ({
                 title={
                   isSubscription
                     ? sub.featureIncludedplan
-                      ? "this feature is included your  subscribed plan "
-                      : "this feature is not included in your subscribed plan"
+                      ? strings.this_feature_is_included_your_subscribed_plan
+                      : strings.this_feature_is_not_included_your_subscribed_plan
                     : ""
                 }
                 className={`flex items-center justify-between gap-2 ${

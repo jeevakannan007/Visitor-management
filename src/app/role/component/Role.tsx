@@ -1,15 +1,15 @@
 "use client";
 import React, { useEffect, useRef, useState } from "react";
-import strings from "../stringFiles/dashboard/role.json";
+import strings from "../../stringFiles/dashboard/role.json";
 import NavigationSkeletonLoader from "@/src/Loader/NavigationSkeletonLoader";
-import Pagination from "../visitor/components/Visitor-Components/VisitorPagination";
+import Pagination from "../../visitor/components/Visitor-Components/VisitorPagination";
 import { hasPermission } from "@/src/app/RBAC-utilities/permission";
 import AddRole from "./AddRole";
 import ContentLoader from "react-content-loader";
-import RoleTableSkeletonLoader from "../../Loader/RoleTableSkeletonLoader";
+import RoleTableSkeletonLoader from "../../../Loader/RoleTableSkeletonLoader";
 import TableHeader from "./RoleHeader";
-import styles from "./scroll.module.css";
-import HeaderComponent from "../HeaderComponent";
+import styles from "../scroll.module.css";
+import HeaderComponent from "../../HeaderComponent";
 import RoleHeirarchy from "./RoleHeirarchyModel";
 import { features } from "./CreateRoleForm";
 
@@ -67,7 +67,7 @@ const Role = ({ onToggleMenu }: RoleProps) => {
   const [menuVisible, setMenuVisible] = useState<number | null>(null);
   const [isAddRoleClosing, setIsAddRoleClosing] = useState(false);
   const [isRoleherrarchyRequired, setIsRoleHierarchyRequired] = useState(true);
-    const [isShowRoleherrarchy, setIsShowRoleHierarchy] = useState(false);
+  const [isShowRoleherrarchy, setIsShowRoleHierarchy] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [isDeleteBtnLoading, setIsDeleteBtnLoading] = useState<boolean>(false);
@@ -237,7 +237,7 @@ const Role = ({ onToggleMenu }: RoleProps) => {
       setTotalRoles(predefinedRoles.length);
       setTotalPages(Math.ceil(predefinedRoles.length / ITEMS_PER_PAGE));
       setIsRoleLoading(false);
-    }, 500); 
+    }, 500);
   }, []);
 
   useEffect(() => {
@@ -249,11 +249,11 @@ const Role = ({ onToggleMenu }: RoleProps) => {
         let valueA, valueB;
 
         switch (sortKey) {
-          case "roleName":
+          case strings.role_Name:
             valueA = a.name;
             valueB = b.name;
             break;
-          case "noOfUsers":
+          case strings.no_Of_Users:
             valueA = a.noOfUsers || 0;
             valueB = b.noOfUsers || 0;
             break;
@@ -330,8 +330,6 @@ const Role = ({ onToggleMenu }: RoleProps) => {
   };
 
   const handleSaveRole = (role: RoleData) => {
-    
-
     setIsRoleLoading(true);
 
     if (roleToEdit && roleToEdit.id !== undefined) {
@@ -484,10 +482,12 @@ const Role = ({ onToggleMenu }: RoleProps) => {
             </div>
           </div>
 
-{}
+          {}
           <div className="flex sm:w-[157px] w-[77px] h-[40px] my-auto mr-4 justify-end">
             <button
-              className={`primary-btn w-[149px] h-[40px] rounded-md flex items-center ml-4 ${!isRoleherrarchyRequired && 'hidden'}`}
+              className={`primary-btn w-[149px] h-[40px] rounded-md flex items-center ml-4 ${
+                !isRoleherrarchyRequired && "hidden"
+              }`}
               onClick={() => {
                 setIsShowRoleHierarchy(true);
                 setActiveDropdownId(null);
@@ -495,39 +495,41 @@ const Role = ({ onToggleMenu }: RoleProps) => {
             >
               <div
                 className="font-medium ml-4 mr-4 flex"
-                title="Role Hierarchy"
+                title={strings.role_hierarchy}
               >
                 {strings.role_btn}
-                <span className="hidden sm:inline ml-1">{strings.heirarchy_btn}</span>
-              </div>             
+                <span className="hidden sm:inline ml-1">
+                  {strings.heirarchy_btn}
+                </span>
+              </div>
             </button>
           </div>
 
           <div className="flex sm:w-[157px] w-[77px] h-[40px] my-auto mr-4 justify-end">
-           <button
-  className="primary-btn w-[149px] h-[40px] rounded-md flex items-center ml-4"
-  onClick={() => {
-    setRoleToEdit(null);
-    setShowAddRole(true);
-  }}
-  title="Add Role"  
->
-  <i className="flex items-center justify-center pl-2 min-w-[14px] min-h-[14px]">
-    <img
-      src="/AddVisitorBtnIcon.svg"
-      alt="icon"
-      className="w-[14px] h-[14px] mr-[8px] ml-[12px]"
-    />
-  </i>
+            <button
+              className="primary-btn w-[149px] h-[40px] rounded-md flex items-center ml-4"
+              onClick={() => {
+                setRoleToEdit(null);
+                setShowAddRole(true);
+              }}
+              title={strings.add_role}
+            >
+              <i className="flex items-center justify-center pl-2 min-w-[14px] min-h-[14px]">
+                <img
+                  src="/AddVisitorBtnIcon.svg"
+                  alt="icon"
+                  className="w-[14px] h-[14px] mr-[8px] ml-[12px]"
+                />
+              </i>
 
-  <div className="font-medium ml-1 mr-3">
-    {strings.add_btn}
+              <div className="font-medium ml-1 mr-3">
+                {strings.add_btn}
 
-    <span className="sm:inline hidden">{strings.role_btn}</span>
-  </div>
-</button>
+                <span className="sm:inline hidden">{strings.role_btn}</span>
+              </div>
+            </button>
 
-            { isShowRoleherrarchy && (
+            {isShowRoleherrarchy && (
               <RoleHeirarchy onClose={() => setIsShowRoleHierarchy(false)} />
             )}
             {showAddRole && (
@@ -751,7 +753,6 @@ const Role = ({ onToggleMenu }: RoleProps) => {
                                     >
                                       <div className="flex flex-col text-sm sm:text-base bg-gray-50 border border-gray-300 rounded-md p-2 w-full min-w-0">
                                         {" "}
-                                        
                                         <span className="text-[15px] text-[#212529] ml-3 break-words">
                                           {child.label}
                                         </span>
@@ -909,7 +910,7 @@ const Role = ({ onToggleMenu }: RoleProps) => {
                   hasDropdownIcon: true,
                 },
                 { label: strings.role_description_label, width: "204px" },
-                { label: "",  width: "10px" },
+                { label: "", width: "10px" },
               ]}
             />
             {isRoleLoading ? (
@@ -1034,7 +1035,7 @@ const Role = ({ onToggleMenu }: RoleProps) => {
                 ) : (
                   <tr>
                     <td colSpan={7} className="text-center p-6 text-gray-400">
-                      {isRoleLoading ? "Loading..." : strings.no_role}
+                      {isRoleLoading ? strings.loading : strings.no_role}
                     </td>
                   </tr>
                 )}
@@ -1059,7 +1060,7 @@ const Role = ({ onToggleMenu }: RoleProps) => {
               totalPages={totalPages}
               totalCount={totalRoles}
               onPageChange={handlePageChange}
-              pageComponent="visitor"
+              pageComponent={strings.role}
             />
           )}
         </div>
