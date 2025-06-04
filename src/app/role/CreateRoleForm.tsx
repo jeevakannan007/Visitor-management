@@ -250,7 +250,7 @@ const CreateRoleForm: React.FC<CreateRoleFormProps> = ({
   const [openFeatures, setOpenFeatures] = useState<string[]>([]);
 
   const [isEditing, setIsEditing] = useState(false);
-  const [isSubscription, setIsSubscription] = useState(true);
+  const [isSubscription, setIsSubscription] = useState(!true);
   
   const [isRoleOpen, setIsRoleOpen] = useState(false);
   const roles = [strings.superadmin_label, "ADMIN", "User"];
@@ -434,10 +434,11 @@ const CreateRoleForm: React.FC<CreateRoleFormProps> = ({
             {feature.children.map((sub) => (
               <label
                 key={sub.id}
-                title={
+                title={ isSubscription ?
                   sub.featureIncludedplan
                     ? "this feature is included your  subscribed plan "
-                    : "this feature is not included in your subscribed plan"
+                    : "this feature is not included in your subscribed plan" 
+                  : ''
                 }
                 className={`flex items-center justify-between gap-2 ${
                   sub.featureIncludedplan ? "cursor-pointer" : " "
@@ -447,11 +448,13 @@ const CreateRoleForm: React.FC<CreateRoleFormProps> = ({
                   <input
                     type="checkbox"
                     checked={
+                      isSubscription ?
                       sub.featureIncludedplan
                         ? !!selectedFeatures[sub.id]
                         : false
+                        : !!selectedFeatures[sub.id]
                     }
-                    disabled={!sub.featureIncludedplan}
+                    disabled={isSubscription ? !sub.featureIncludedplan : false}
                     onChange={(e) => {
                       e.stopPropagation();
                       handleChildToggle(sub.id);
@@ -460,14 +463,14 @@ const CreateRoleForm: React.FC<CreateRoleFormProps> = ({
                   />
                   <span
                     className={`text-sm  text-[#373D42] ${
-                      sub.featureIncludedplan ? "" : "opacity-60 "
+                      isSubscription && !sub.featureIncludedplan && "opacity-60 "
                     }  `}
                   >
                     {sub.label}
                   </span>
                 </div>
 
-                <div className="ml-auto">
+                <div className={`ml-auto ${!isSubscription && 'invisible'}`}>
                   {sub.featureIncludedplan ? (
                     <svg
                       className="w-6 h-6"
