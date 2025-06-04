@@ -66,7 +66,8 @@ const Role = ({ onToggleMenu }: RoleProps) => {
 
   const [menuVisible, setMenuVisible] = useState<number | null>(null);
   const [isAddRoleClosing, setIsAddRoleClosing] = useState(false);
-  const [isroleherrarchy, setIsRoleHierarchy] = useState(false);
+  const [isRoleherrarchyRequired, setIsRoleHierarchyRequired] = useState(true);
+    const [isShowRoleherrarchy, setIsShowRoleHierarchy] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [isDeleteBtnLoading, setIsDeleteBtnLoading] = useState<boolean>(false);
@@ -477,17 +478,18 @@ const Role = ({ onToggleMenu }: RoleProps) => {
                 name="search"
                 autoComplete="off"
                 placeholder={strings.search_here}
-                className="font-bold w-full search-input p-0 !p-0"
+                className="font-bold w-full search-input !p-0"
                 onChange={handleSearchChange}
               />
             </div>
           </div>
 
+{}
           <div className="flex sm:w-[157px] w-[77px] h-[40px] my-auto mr-4 justify-end">
             <button
-              className="primary-btn w-[149px] h-[40px] rounded-md flex items-center ml-4"
+              className={`primary-btn w-[149px] h-[40px] rounded-md flex items-center ml-4 ${!isRoleherrarchyRequired && 'hidden'}`}
               onClick={() => {
-                setIsRoleHierarchy(true);
+                setIsShowRoleHierarchy(true);
                 setActiveDropdownId(null);
               }}
             >
@@ -525,8 +527,8 @@ const Role = ({ onToggleMenu }: RoleProps) => {
   </div>
 </button>
 
-            {isroleherrarchy && (
-              <RoleHeirarchy onClose={() => setIsRoleHierarchy(false)} />
+            { isShowRoleherrarchy && (
+              <RoleHeirarchy onClose={() => setIsShowRoleHierarchy(false)} />
             )}
             {showAddRole && (
               <AddRole
@@ -540,6 +542,7 @@ const Role = ({ onToggleMenu }: RoleProps) => {
                 expandedItems={expandedItems}
                 setExpandedItems={setExpandedItems}
                 selectedRole={selectedRole}
+                roleHirerchy={isRoleherrarchyRequired}
               />
             )}
           </div>
@@ -589,7 +592,7 @@ const Role = ({ onToggleMenu }: RoleProps) => {
                         {selectedRole.name}
                       </div>
 
-                      <div className="w-full rounded-lg border border-gray-200 transition-colors duration-200">
+                      <div className="w-full rounded-lg border-[2px] pr-1 border-gray-200 transition-colors duration-200">
                         <div
                           className="flex flex-wrap sm:flex-nowrap items-center justify-between px-4 py-3 cursor-pointer"
                           onClick={() => {
@@ -704,9 +707,9 @@ const Role = ({ onToggleMenu }: RoleProps) => {
                               </span>
                               {feature.description && (
                                 <div
-                                  className={`mt-1 max-h-[60px] overflow-y-auto ${styles["hide-scrollbar"]}`}
+                                  className={`mt-2  max-h-[60px] overflow-y-auto ${styles["hide-scrollbar"]}`}
                                 >
-                                  <span className="text-xs sm:text-sm text-[#5F717B] break-words block leading-snug">
+                                  <span className="text-xs  sm:text-sm text-[#5F717B] break-words block leading-snug">
                                     {feature.description}
                                   </span>
                                 </div>
@@ -848,7 +851,7 @@ const Role = ({ onToggleMenu }: RoleProps) => {
                     setDeleteRoleId(null);
                   }}
                 >
-                  Cancel
+                  {strings.cancel_button}
                 </button>
                 <button
                   className="w-full px-6 py-2 bg-red-600 text-white rounded-[12px] hover:bg-red-700"
@@ -906,7 +909,7 @@ const Role = ({ onToggleMenu }: RoleProps) => {
                   hasDropdownIcon: true,
                 },
                 { label: strings.role_description_label, width: "204px" },
-                { label: "", width: "10px" },
+                { label: "",  width: "10px" },
               ]}
             />
             {isRoleLoading ? (
@@ -959,7 +962,7 @@ const Role = ({ onToggleMenu }: RoleProps) => {
                       </td>
 
                       <td
-                        className={`pl-2  pr-3  py-[0.73%] min-w-[52px] text-blue-500  relative cursor-pointer`}
+                        className={`pl-2   pr-3  py-[0.73%] min-w-[52px] text-blue-500  relative cursor-pointer`}
                         ref={(el) => {
                           if (role.id !== undefined) {
                             buttonRefs.current[role.id] = el;
@@ -978,7 +981,7 @@ const Role = ({ onToggleMenu }: RoleProps) => {
                       >
                         <img
                           src="/optionsVisitorIcon.svg"
-                          className="w-8 h-8"
+                          className="ml-4 min-w-4 min-h-8"
                         />
 
                         {activeDropdownId === role.id && (

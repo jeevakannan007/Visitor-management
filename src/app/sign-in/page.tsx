@@ -47,7 +47,6 @@ export default function Login() {
       return;
     }
     setIsSubmitLoading(true);
-    router.replace("/visitor");
     const response = await signin(signInFormData);
     
     if (response.status_code === 200) {
@@ -55,7 +54,8 @@ export default function Login() {
       storeToken(JSON.stringify(response.body.token));
       setLocalStorageItem("userInfo", JSON.stringify(response.body.userInfo));
       if(hasPagePermission("visitor"))
-      { 
+        { 
+        router.replace("/visitor");
       }
       else if(hasPagePermission("employee")) {
         router.replace("/employee");

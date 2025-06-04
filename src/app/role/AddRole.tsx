@@ -39,6 +39,7 @@ interface AddRoleProps {
     React.SetStateAction<Record<string, boolean>>
   >;
   selectedRole?: any;
+  roleHirerchy: boolean;
 }
 
 const AddRole = ({
@@ -48,6 +49,7 @@ const AddRole = ({
   expandedItems,
   setExpandedItems,
   selectedRole,
+  roleHirerchy
 }: AddRoleProps) => {
   const [isClickedOutOfModal, setIsClickedOutOfModal] = useState(false);
   const [isClosing, setIsClosing] = useState(false);
@@ -344,7 +346,10 @@ const AddRole = ({
               <span
                 className={`font-semibold text-gray-800 text-sm ${
                   isDisabled ? "opacity-60" : ""
-                }`}
+                } `} onClick={(e) => {
+                  e.stopPropagation();
+                  handleParentToggle(parent.id);
+                }}
               >
                 {parent.label}
               </span>
@@ -407,8 +412,10 @@ const AddRole = ({
                     />
                     <span
                       className={`text-sm text-gray-700 ${
-                        isDisabled ? "opacity-60" : ""
+                        isDisabled ? "opacity-60" : " cursor-pointer"
                       }`}
+                       onClick={() => handleChildToggle(child.id)}
+
                     >
                       {child.label}
                     </span>
@@ -514,6 +521,7 @@ const AddRole = ({
               onOpenPropagationModal={openPropagationModal}
               selectedFeatures={selectedFeatures}
               setSelectedFeatures={setSelectedFeatures}
+                roleHirerchy={roleHirerchy}
             />
           )}
         </div>

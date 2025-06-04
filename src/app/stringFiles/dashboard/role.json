@@ -1,5 +1,6 @@
 {
     "edit_role_details": "Edit Role ",
+    "update_btn":"Update",
     "create_role_details": "Create New Role",
     "role_form_subTitle": "Enter a visitor's information and select a time slot for.",
     "name_label": "Role Name",

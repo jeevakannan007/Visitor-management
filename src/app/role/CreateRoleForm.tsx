@@ -2,6 +2,7 @@ import React, { Children, useEffect, useState } from "react";
 import strings from "../stringFiles/dashboard/role.json";
 import styles from "./scroll.module.css";
 import toast from "react-hot-toast";
+import RoleHeirarchy from "./RoleHeirarchyModel";
 
 interface RoleData {
   id?: number;
@@ -23,6 +24,8 @@ interface CreateRoleFormProps {
   setSelectedFeatures: React.Dispatch<
     React.SetStateAction<Record<string, boolean>>
   >;
+  roleHirerchy: boolean;
+
 }
 
 type Feature = {
@@ -237,6 +240,7 @@ const CreateRoleForm: React.FC<CreateRoleFormProps> = ({
   initialData,
   selectedFeatures,
   setSelectedFeatures,
+  roleHirerchy
 }) => {
   const [name, setName] = useState("");
   const [isClosing, setIsClosing] = useState(false);
@@ -247,16 +251,11 @@ const CreateRoleForm: React.FC<CreateRoleFormProps> = ({
 
   const [isEditing, setIsEditing] = useState(false);
   const [isSubscription, setIsSubscription] = useState(true);
-  const [isRoleHerirachyisrequired, setIsRoleHierarchyisRequired] =
-    useState(true);
+  
   const [isRoleOpen, setIsRoleOpen] = useState(false);
   const roles = [strings.superadmin_label, "ADMIN", "User"];
 
-  const [selectedRoles, setSelectedRoles] = useState({
-    role1: false,
-    role2: false,
-    role3: false,
-  });
+  
   const [showRolePropagateModel, setShowRolePropagateModel] = useState(false);
 
   const [selectedRole, setSelectedRole] = React.useState("");
@@ -314,7 +313,7 @@ const CreateRoleForm: React.FC<CreateRoleFormProps> = ({
     };
 
     if (isValid) {
-      if (isRoleHerirachyisrequired && selectedRole) {
+      if (roleHirerchy && selectedRole) {
         setShowRolePropagateModel(true);
         onOpenPropagationModal(roleData);
         return;
@@ -530,7 +529,7 @@ const CreateRoleForm: React.FC<CreateRoleFormProps> = ({
     <div className="flex flex-col h-screen bg-white">
       <div className="px-4 sm:px-6 py-4 ">
         <h2 className="text-[22px] font-semibold">
-          {isEditing ? strings.edit_role_details : strings.create_role_details}
+          {roleToEdit ? strings.edit_role_details : strings.create_role_details}
         </h2>
         <p className="text-gray-500 font-semibold">
           {strings.role_form_subTitle}
@@ -568,7 +567,7 @@ const CreateRoleForm: React.FC<CreateRoleFormProps> = ({
             />
           </div>
 
-          {isRoleHerirachyisrequired && (
+          {roleHirerchy && (
             <div className="sm:col-span-2">
               <label htmlFor="Parent Role">{strings.parent_role}</label>
               <div
@@ -643,7 +642,7 @@ const CreateRoleForm: React.FC<CreateRoleFormProps> = ({
           style={{ backgroundColor: "#285D76" }}
           onClick={handleSubmit}
         >
-          {strings.create_button}
+          {roleToEdit ? strings.update_btn : strings.create_button}
         </button>
       </div>
     </div>

@@ -8,7 +8,6 @@ interface Permission {
 
 
 export function hasPermission(required: string): boolean {
-    return true;
 
     const userInfoString = getLocalStorageItem("userInfo");
     const userInfo = JSON.parse(userInfoString || "[]");
@@ -31,7 +30,6 @@ export function hasPermission(required: string): boolean {
 }
 
 export function hasPagePermission(required: string): boolean {
-    return true;
 
     const userInfoString = getLocalStorageItem("userInfo");
     const userInfo = JSON.parse(userInfoString || "[]");

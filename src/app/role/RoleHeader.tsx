@@ -37,7 +37,7 @@ const TableHeader: React.FC<Props> = ({ headers }) => {
                   : ""
                 : ""
             } ${header.hasDropdownIcon && 'cursor-pointer'}`}
-            onClick={() => header.label && handleIconToggle(index)}
+            onClick={() => header.hasDropdownIcon && handleIconToggle(index)}
             title={`${header.hasDropdownIcon ? (activeIndex === index ? (!toggledIcons[index] ? 'Arrange in descending order' : 'Arrange in Ascending order') : "click to sort") : '' }`}
           >
             <div className="flex items-center justify-start truncate whitespace-nowrap overflow-hidden" >
