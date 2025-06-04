@@ -183,10 +183,6 @@ const DoorwayLayout = ({ children }: { children: React.ReactNode }) => {
 
 
           </div>
-
-          <div
-            className={`flex mt-auto h-[24px] w-full cursor-pointer  items-end`}
-            >
             
             
           <div >
@@ -194,7 +190,6 @@ const DoorwayLayout = ({ children }: { children: React.ReactNode }) => {
             <img src="/BlueWingsLogo.png" className="h-6" />
           </div>
           
-        </div>
         </div>
         </div>
       </div>
